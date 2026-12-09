@@ -51,6 +51,8 @@ export const listingFields = {
   county: v.string(),
   city: v.string(),
   images: v.array(v.id("_storage")),
+  /** 400 px copies of `images` for cards and thumbnails, in the same order; null where none could be made. Missing on older listings. */
+  thumbs: v.optional(v.array(v.union(v.id("_storage"), v.null()))),
   phone: v.optional(v.string()),
   // Category specific attributes
   year: v.optional(v.number()),

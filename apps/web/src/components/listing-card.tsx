@@ -31,6 +31,7 @@ export function ListingCard({ listing, isFavorite }: { listing: Card; isFavorite
               src={listing.imageUrl}
               alt=""
               loading="lazy"
+              decoding="async"
               className="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (

@@ -44,9 +44,10 @@ export const Route = createFileRoute("/listing/$id")({
   component: ListingPage,
 });
 
-function Gallery({ images, title }: { images: { url: string | null }[]; title: string }) {
+function Gallery({ images, title }: { images: { url: string | null; thumbUrl: string | null }[]; title: string }) {
   const [index, setIndex] = useState(0);
-  const urls = images.map((i) => i.url).filter((u): u is string => !!u);
+  const shown = images.flatMap((i) => (i.url ? [{ url: i.url, thumb: i.thumbUrl ?? i.url }] : []));
+  const urls = shown.map((i) => i.url);
   if (urls.length === 0) {
     return (
       <div className="surface flex aspect-[4/3] items-center justify-center rounded-3xl text-muted-foreground">
@@ -58,7 +59,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
   return (
     <div>
       <div className="surface relative aspect-square overflow-hidden rounded-3xl sm:aspect-[4/3]">
-        <img src={urls[index]} alt={title} className="size-full object-contain" />
+        <img src={urls[index]} alt={title} fetchPriority={index === 0 ? "high" : "auto"} className="size-full object-contain" />
         {urls.length > 1 && (
           <>
             <button type="button" aria-label="Poza anterioară" onClick={() => go(-1)} className="icon-btn absolute top-1/2 left-3 -translate-y-1/2">
@@ -76,7 +77,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
       <ImageDots count={urls.length} active={index} className="mt-3 sm:hidden" />
       {urls.length > 1 && (
         <div className="mt-3 hidden gap-2 overflow-x-auto pb-1 sm:flex">
-          {urls.map((url, i) => (
+          {shown.map(({ url, thumb }, i) => (
             <button
               key={url}
               type="button"
@@ -87,7 +88,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
                 i === index ? "ring-foreground" : "opacity-70 ring-transparent hover:opacity-100",
               )}
             >
-              <img src={url} alt="" className="size-full object-cover" />
+              <img src={thumb} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
             </button>
           ))}
         </div>
@@ -265,7 +266,7 @@ function ListingPage() {
   useEffect(() => {
     if (!listing || listing.isOwner || listing.status !== "active") return;
     const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area } = listing;
-    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area, imageUrl: listing.images[0]?.url ?? null });
+    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
   }, [listing]);
 
   if (listing === undefined) return <Loader />;
