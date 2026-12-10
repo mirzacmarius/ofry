@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+  # A merge queue's run of what main would become: the full suite, before it reaches main.
+  merge_group:
   push:
     branches: [main]
   # Restart a run by hand when GitHub drops one.
@@ -96,11 +98,22 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: Setup
         uses: ./.github/actions/setup
+      # The full suite, unless this is a pull request into a branch with a merge queue, which
+      # then runs only the tests its changes can reach (docs/CI.md, "Test selection").
+      - name: Choose tests
+        id: select
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/scripts/select-tests.ts
       # In random order (the seed is printed, and --seed=<it> replays it), each file with its
       # own modules. One shard: the suite takes 0.2 s of its 30 s budget on 4 cores.
       - name: Tests
-        run: bash .github/scripts/within.sh 30 tests -- bun run test --reporter=junit --reporter-outfile="$RUNNER_TEMP/tests.xml"
+        env:
+          CHANGED_SINCE: ${{ steps.select.outputs.changed-since }}
+        run: bash .github/scripts/within.sh 30 tests -- bun run test ${CHANGED_SINCE:+"--changed=$CHANGED_SINCE"} --reporter=junit --reporter-outfile="$RUNNER_TEMP/tests.xml"
       - name: Every test file ran, none skipped
+        env:
+          CHANGED_SINCE: ${{ steps.select.outputs.changed-since }}
         run: bun .github/scripts/ran-every-test.ts packages/backend "$RUNNER_TEMP/tests.xml"
       - name: Budgets
         env:
