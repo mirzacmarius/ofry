@@ -1,5 +1,17 @@
 import { cn } from "@ofry/ui/lib/utils";
-import { BadgeCheck, Check, ChevronLeft, ChevronRight, Clock, Crown, MapPin, Sparkles, Star, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  BadgeCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Crown,
+  MapPin,
+  Sparkles,
+  Star,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import type * as React from "react";
 
 const lei = new Intl.NumberFormat("ro-RO");
@@ -10,7 +22,13 @@ const formatLei = (n: number) => (n === 0 ? "Gratuit" : `${lei.format(n)} lei`);
 /* ------------------------------------------------------------------ */
 
 const AVATAR_TINTS = ["lavender", "butter", "mint", "peach", "sky", "pink", "periwinkle"];
-const AVATAR_SIZES = { xs: "size-7 text-[10px]", sm: "size-9 text-xs", md: "size-12 text-sm", lg: "size-16 text-lg", xl: "size-24 text-2xl" };
+const AVATAR_SIZES = {
+  xs: "size-7 text-[10px]",
+  sm: "size-9 text-xs",
+  md: "size-12 text-sm",
+  lg: "size-16 text-lg",
+  xl: "size-24 text-2xl",
+};
 
 function initials(name: string) {
   return name
@@ -41,12 +59,17 @@ function Avatar({
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
       <span
-        className={cn("flex items-center justify-center overflow-hidden rounded-full font-bold text-neutral-900", AVATAR_SIZES[size])}
+        className={cn(
+          "flex items-center justify-center overflow-hidden rounded-full font-bold text-neutral-900",
+          AVATAR_SIZES[size],
+        )}
         style={{ background: `var(--ofry-tint-${tint})` }}
       >
         {src ? <img src={src} alt="" className="size-full object-cover" /> : initials(name)}
       </span>
-      {online && <span className="absolute top-0 right-0 size-[28%] min-h-2.5 min-w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />}
+      {online && (
+        <span className="absolute top-0 right-0 size-[28%] min-h-2.5 min-w-2.5 rounded-full bg-emerald-500 ring-2 ring-background" />
+      )}
       {verified && (
         <span className="absolute -right-0.5 -bottom-0.5 rounded-full bg-background p-px">
           <BadgeCheck className="size-[max(1rem,30%)] fill-primary text-primary-foreground" />
@@ -56,7 +79,17 @@ function Avatar({
   );
 }
 
-function AvatarStack({ names, max = 4, size = "sm", className }: { names: string[]; max?: number; size?: keyof typeof AVATAR_SIZES; className?: string }) {
+function AvatarStack({
+  names,
+  max = 4,
+  size = "sm",
+  className,
+}: {
+  names: string[];
+  max?: number;
+  size?: keyof typeof AVATAR_SIZES;
+  className?: string;
+}) {
   const shown = names.slice(0, max);
   const rest = names.length - shown.length;
   return (
@@ -67,7 +100,12 @@ function AvatarStack({ names, max = 4, size = "sm", className }: { names: string
         </span>
       ))}
       {rest > 0 && (
-        <span className={cn("-ml-2.5 flex items-center justify-center rounded-full bg-primary font-bold text-primary-foreground ring-2 ring-background", AVATAR_SIZES[size])}>
+        <span
+          className={cn(
+            "-ml-2.5 flex items-center justify-center rounded-full bg-primary font-bold text-primary-foreground ring-2 ring-background",
+            AVATAR_SIZES[size],
+          )}
+        >
           +{rest}
         </span>
       )}
@@ -79,10 +117,25 @@ function AvatarStack({ names, max = 4, size = "sm", className }: { names: string
 /* Trust badges and seller card                                        */
 /* ------------------------------------------------------------------ */
 
-function TrustBadge({ icon, children, className }: { icon: React.ReactNode; children: React.ReactNode; className?: string }) {
+function TrustBadge({
+  icon,
+  children,
+  className,
+}: {
+  icon: React.ReactNode;
+  children: React.ReactNode;
+  className?: string;
+}) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-brand-soft py-1 pr-3 pl-1 text-xs font-medium text-brand-ink", className)}>
-      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-3">{icon}</span>
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full bg-brand-soft py-1 pr-3 pl-1 text-xs font-medium text-brand-ink",
+        className,
+      )}
+    >
+      <span className="flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground [&_svg]:size-3">
+        {icon}
+      </span>
       {children}
     </span>
   );
@@ -180,7 +233,12 @@ function PriceTag({
   const drop = oldPrice && oldPrice > price ? Math.round(((oldPrice - price) / oldPrice) * 100) : 0;
   return (
     <div className={cn("flex flex-wrap items-baseline gap-x-2 gap-y-1", className)}>
-      <span className={cn("font-bold text-price tabular-nums", size === "sm" ? "text-base" : size === "md" ? "text-xl" : "text-title")}>
+      <span
+        className={cn(
+          "font-bold text-price tabular-nums",
+          size === "sm" ? "text-base" : size === "md" ? "text-xl" : "text-title",
+        )}
+      >
         {formatLei(price)}
       </span>
       {drop > 0 && (
@@ -200,7 +258,17 @@ function PriceTag({
  * Where this price sits against similar listings: a gradient track from
  * "good deal" to "above market" with a marker and a verdict.
  */
-function FairPriceMeter({ price, low, high, className }: { price: number; low: number; high: number; className?: string }) {
+function FairPriceMeter({
+  price,
+  low,
+  high,
+  className,
+}: {
+  price: number;
+  low: number;
+  high: number;
+  className?: string;
+}) {
   const span = high - low;
   const pos = Math.max(2, Math.min(98, ((price - (low - span * 0.5)) / (span * 2)) * 100));
   const verdict =
@@ -312,7 +380,10 @@ function PromotedCard({
           {facts && (
             <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
               {facts.map((f) => (
-                <span key={f.label} className="flex items-center gap-1.5 text-foreground/80 [&_svg]:size-4 [&_svg]:text-muted-foreground">
+                <span
+                  key={f.label}
+                  className="flex items-center gap-1.5 text-foreground/80 [&_svg]:size-4 [&_svg]:text-muted-foreground"
+                >
                   {f.icon}
                   {f.label}
                 </span>
@@ -326,14 +397,26 @@ function PromotedCard({
 }
 
 /** Icon + value facts row, for the top of a listing (3 camere · 72 m² · etaj 4). */
-function KeyFacts({ facts, className }: { facts: { icon: React.ReactNode; label: string; value: string }[]; className?: string }) {
+function KeyFacts({
+  facts,
+  className,
+}: {
+  facts: { icon: React.ReactNode; label: string; value: string }[];
+  className?: string;
+}) {
   return (
     <dl className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4", className)}>
       {/* Each group holds only its dt and dd, as a dl requires; the icon sits inside the dt. */}
       {facts.map((f) => (
-        <div key={f.label} className="surface relative flex min-h-15 min-w-0 flex-col justify-center rounded-xl p-3 pl-15">
+        <div
+          key={f.label}
+          className="surface relative flex min-h-15 min-w-0 flex-col justify-center rounded-xl p-3 pl-15"
+        >
           <dt className="truncate text-[11px] text-muted-foreground">
-            <span aria-hidden className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg bg-background text-brand-ink [&_svg]:size-[1.125rem]">
+            <span
+              aria-hidden
+              className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg bg-background text-brand-ink [&_svg]:size-[1.125rem]"
+            >
               {f.icon}
             </span>
             {f.label}
@@ -371,12 +454,21 @@ function CollectionTile({
       )}
       style={violet ? undefined : ({ "--tile-tint": `var(--ofry-tint-${tint})` } as React.CSSProperties)}
     >
-      <span className={cn("w-fit rounded-md px-2 py-1 text-[10px] font-semibold tracking-wider uppercase", violet ? "bg-highlight text-highlight-foreground" : "bg-ink text-ink-foreground")}>
+      <span
+        className={cn(
+          "w-fit rounded-md px-2 py-1 text-[10px] font-semibold tracking-wider uppercase",
+          violet ? "bg-highlight text-highlight-foreground" : "bg-ink text-ink-foreground",
+        )}
+      >
         {label}
       </span>
       <div className="mt-auto">
         <div className="text-lg leading-tight font-semibold">{title}</div>
-        {count !== undefined && <div className={cn("text-xs", violet ? "text-promo-foreground/80" : "text-muted-foreground")}>{lei.format(count)} anunțuri</div>}
+        {count !== undefined && (
+          <div className={cn("text-xs", violet ? "text-promo-foreground/80" : "text-muted-foreground")}>
+            {lei.format(count)} anunțuri
+          </div>
+        )}
       </div>
       {art && <div className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2">{art}</div>}
     </div>
@@ -386,7 +478,12 @@ function CollectionTile({
 /** "Expires in" pill that turns urgent under a day. */
 function Countdown({ hoursLeft, className }: { hoursLeft: number; className?: string }) {
   const urgent = hoursLeft < 24;
-  const label = hoursLeft < 1 ? "Expiră curând" : hoursLeft < 24 ? `Expiră în ${Math.round(hoursLeft)} h` : `Expiră în ${Math.round(hoursLeft / 24)} zile`;
+  const label =
+    hoursLeft < 1
+      ? "Expiră curând"
+      : hoursLeft < 24
+        ? `Expiră în ${Math.round(hoursLeft)} h`
+        : `Expiră în ${Math.round(hoursLeft / 24)} zile`;
   return (
     <span className={cn("badge", urgent ? "bg-destructive/10 text-destructive" : "", className)}>
       <Clock /> {label}
@@ -431,15 +528,24 @@ function PlanCard({
           <Sparkles /> Cel mai ales
         </span>
       )}
-      <div className={cn("text-sm font-semibold", popular ? "text-promo-foreground/80" : "text-muted-foreground")}>{name}</div>
+      <div className={cn("text-sm font-semibold", popular ? "text-promo-foreground/80" : "text-muted-foreground")}>
+        {name}
+      </div>
       <div className="mt-1 flex items-baseline gap-1">
         <span className="text-3xl font-bold tabular-nums">{lei.format(price)}</span>
-        <span className={cn("text-sm", popular ? "text-promo-foreground/80" : "text-muted-foreground")}>lei / {period}</span>
+        <span className={cn("text-sm", popular ? "text-promo-foreground/80" : "text-muted-foreground")}>
+          lei / {period}
+        </span>
       </div>
       <ul className="mt-4 flex-1 space-y-2 text-sm">
         {features.map((f) => (
           <li key={f} className="flex gap-2">
-            <span className={cn("mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full", popular ? "bg-highlight text-highlight-foreground" : "bg-brand-soft text-brand-ink")}>
+            <span
+              className={cn(
+                "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full",
+                popular ? "bg-highlight text-highlight-foreground" : "bg-brand-soft text-brand-ink",
+              )}
+            >
               <Check className="size-3" strokeWidth={3} />
             </span>
             {f}
@@ -461,16 +567,19 @@ function MapPreview({ place, detail, className }: { place: string; detail?: stri
     <div className={cn("relative overflow-hidden rounded-2xl bg-[var(--ofry-tint-sky)] dark:bg-surface", className)}>
       <svg viewBox="0 0 400 220" className="block h-auto w-full" aria-hidden>
         <rect width="400" height="220" fill="transparent" />
-        <path d="M0 150 C 80 130, 120 170, 200 150 S 320 110, 400 130 L400 220 L0 220Z" fill="var(--ofry-tint-mint)" className="opacity-90 dark:opacity-15" />
-        <path d="M250 0 C 240 60, 300 90, 290 140 S 330 200, 320 220" stroke="#9fc6ff" strokeWidth="14" fill="none" className="opacity-70 dark:opacity-30" />
-        {[
-          "M0 60 H400",
-          "M0 110 H400",
-          "M60 0 V220",
-          "M150 0 V220",
-          "M360 0 V220",
-          "M0 0 L220 220",
-        ].map((d) => (
+        <path
+          d="M0 150 C 80 130, 120 170, 200 150 S 320 110, 400 130 L400 220 L0 220Z"
+          fill="var(--ofry-tint-mint)"
+          className="opacity-90 dark:opacity-15"
+        />
+        <path
+          d="M250 0 C 240 60, 300 90, 290 140 S 330 200, 320 220"
+          stroke="#9fc6ff"
+          strokeWidth="14"
+          fill="none"
+          className="opacity-70 dark:opacity-30"
+        />
+        {["M0 60 H400", "M0 110 H400", "M60 0 V220", "M150 0 V220", "M360 0 V220", "M0 0 L220 220"].map((d) => (
           <path key={d} d={d} stroke="var(--background)" strokeWidth="6" opacity=".9" />
         ))}
         {[
@@ -483,7 +592,16 @@ function MapPreview({ place, detail, className }: { place: string; detail?: stri
           <rect key={`${x}-${y}`} x={x} y={y} width={w} height={h} rx="6" fill="var(--background)" opacity=".55" />
         ))}
         <circle cx="200" cy="105" r="62" fill="var(--primary)" opacity=".14" />
-        <circle cx="200" cy="105" r="62" fill="none" stroke="var(--primary)" strokeWidth="2" strokeDasharray="6 6" opacity=".6" />
+        <circle
+          cx="200"
+          cy="105"
+          r="62"
+          fill="none"
+          stroke="var(--primary)"
+          strokeWidth="2"
+          strokeDasharray="6 6"
+          opacity=".6"
+        />
       </svg>
       <span className="absolute top-[47%] left-1/2 flex -translate-x-1/2 -translate-y-full flex-col items-center">
         <span className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background">
@@ -511,7 +629,9 @@ function Sparkline({ data, className, fill = true }: { data: number[]; className
   const h = 36;
   const max = Math.max(...data);
   const min = Math.min(...data);
-  const pts = data.map((d, i) => [(i / (data.length - 1)) * w, h - 3 - ((d - min) / (max - min || 1)) * (h - 6)] as const);
+  const pts = data.map(
+    (d, i) => [(i / (data.length - 1)) * w, h - 3 - ((d - min) / (max - min || 1)) * (h - 6)] as const,
+  );
   const line = pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join(" ");
   const id = `spark-${data.join("-")}`;
   const [lx, ly] = pts.at(-1)!;
@@ -525,7 +645,15 @@ function Sparkline({ data, className, fill = true }: { data: number[]; className
           </linearGradient>
         </defs>
         {fill && <path d={`${line} L${w} ${h} L0 ${h}Z`} fill={`url(#${id})`} />}
-        <path d={line} fill="none" stroke="var(--primary)" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path
+          d={line}
+          fill="none"
+          stroke="var(--primary)"
+          strokeWidth="2.25"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+        />
       </svg>
       <span
         className="absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-background"
@@ -554,13 +682,22 @@ function StatTile({
   return (
     <div className={cn("panel flex flex-col gap-3 p-4", className)}>
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-        {icon && <span className="flex size-7 items-center justify-center rounded-lg bg-brand-soft text-brand-ink [&_svg]:size-4">{icon}</span>}
+        {icon && (
+          <span className="flex size-7 items-center justify-center rounded-lg bg-brand-soft text-brand-ink [&_svg]:size-4">
+            {icon}
+          </span>
+        )}
         {label}
       </div>
       <div className="flex items-end justify-between gap-3">
         <div className="text-2xl font-bold tabular-nums">{value}</div>
         {delta !== undefined && (
-          <span className={cn("flex items-center gap-0.5 text-xs font-semibold", up ? "text-emerald-600 dark:text-emerald-400" : "text-destructive")}>
+          <span
+            className={cn(
+              "flex items-center gap-0.5 text-xs font-semibold",
+              up ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
+            )}
+          >
             {up ? <TrendingUp className="size-3.5" /> : <TrendingDown className="size-3.5" />}
             {up ? "+" : ""}
             {delta}%
@@ -603,8 +740,21 @@ function NotificationItem({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-start gap-3 rounded-2xl p-3 transition hover:bg-surface", unread && "bg-brand-soft/60", className)}>
-      <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-[1.125rem]", NOTE_TONES[tone])}>{icon}</span>
+    <div
+      className={cn(
+        "flex items-start gap-3 rounded-2xl p-3 transition hover:bg-surface",
+        unread && "bg-brand-soft/60",
+        className,
+      )}
+    >
+      <span
+        className={cn(
+          "flex size-10 shrink-0 items-center justify-center rounded-full [&_svg]:size-[1.125rem]",
+          NOTE_TONES[tone],
+        )}
+      >
+        {icon}
+      </span>
       <div className="min-w-0 flex-1">
         <div className="text-sm">
           <span className="font-semibold">{title}</span>
@@ -641,7 +791,9 @@ function StepProgress({ steps, current, className }: { steps: string[]; current:
               >
                 {done ? <Check className="size-4" strokeWidth={3} /> : i + 1}
               </span>
-              <span className={cn("text-xs whitespace-nowrap", active ? "font-semibold" : "text-muted-foreground")}>{s}</span>
+              <span className={cn("text-xs whitespace-nowrap", active ? "font-semibold" : "text-muted-foreground")}>
+                {s}
+              </span>
             </span>
             {i < steps.length - 1 && (
               <span className="mx-2 mb-6 h-1 flex-1 overflow-hidden rounded-full bg-surface">
@@ -659,7 +811,17 @@ function StepProgress({ steps, current, className }: { steps: string[]; current:
 /* Pagination                                                          */
 /* ------------------------------------------------------------------ */
 
-function Pagination({ page, pages, onPage, className }: { page: number; pages: number; onPage?: (p: number) => void; className?: string }) {
+function Pagination({
+  page,
+  pages,
+  onPage,
+  className,
+}: {
+  page: number;
+  pages: number;
+  onPage?: (p: number) => void;
+  className?: string;
+}) {
   const list: (number | "…")[] = [];
   for (let p = 1; p <= pages; p++) {
     if (p === 1 || p === pages || Math.abs(p - page) <= 1) list.push(p);
@@ -668,7 +830,13 @@ function Pagination({ page, pages, onPage, className }: { page: number; pages: n
   const btn = "flex size-10 items-center justify-center rounded-full text-sm font-semibold transition";
   return (
     <nav aria-label="Pagini" className={cn("flex items-center gap-1", className)}>
-      <button type="button" aria-label="Pagina anterioară" disabled={page <= 1} onClick={() => onPage?.(page - 1)} className={cn(btn, "bg-surface hover:bg-surface-strong disabled:opacity-40")}>
+      <button
+        type="button"
+        aria-label="Pagina anterioară"
+        disabled={page <= 1}
+        onClick={() => onPage?.(page - 1)}
+        className={cn(btn, "bg-surface hover:bg-surface-strong disabled:opacity-40")}
+      >
         <ChevronLeft className="size-4" />
       </button>
       {list.map((p, i) =>
@@ -688,7 +856,13 @@ function Pagination({ page, pages, onPage, className }: { page: number; pages: n
           </button>
         ),
       )}
-      <button type="button" aria-label="Pagina următoare" disabled={page >= pages} onClick={() => onPage?.(page + 1)} className={cn(btn, "bg-surface hover:bg-surface-strong disabled:opacity-40")}>
+      <button
+        type="button"
+        aria-label="Pagina următoare"
+        disabled={page >= pages}
+        onClick={() => onPage?.(page + 1)}
+        className={cn(btn, "bg-surface hover:bg-surface-strong disabled:opacity-40")}
+      >
         <ChevronRight className="size-4" />
       </button>
     </nav>

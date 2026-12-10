@@ -46,7 +46,11 @@ export function layoutsOf(route: string, known: Set<string>) {
   return out.filter((r) => r !== route && known.has(r));
 }
 
-export function measure(outDir: string, chunks: Map<string, Chunk>, routes: Map<string, string>): { shell: number; pages: PageSize[] } {
+export function measure(
+  outDir: string,
+  chunks: Map<string, Chunk>,
+  routes: Map<string, string>,
+): { shell: number; pages: PageSize[] } {
   const sizes = new Map<string, number>();
   const brotli = (file: string) => {
     let size = sizes.get(file);
@@ -65,12 +69,14 @@ export function measure(outDir: string, chunks: Map<string, Chunk>, routes: Map<
     for (const css of chunk.css) into.add(css);
     for (const dep of chunk.imports) closure(dep, into);
   };
-  const sum = (files: Set<string>, ext: string) => [...files].filter((f) => f.endsWith(ext)).reduce((n, f) => n + brotli(f), 0);
+  const sum = (files: Set<string>, ext: string) =>
+    [...files].filter((f) => f.endsWith(ext)).reduce((n, f) => n + brotli(f), 0);
 
   // The shell is exactly what index.html asks for.
   const html = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
   const shellFiles = new Set<string>();
-  for (const [, href] of html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g)) if (href) closure(href, shellFiles);
+  for (const [, href] of html.matchAll(/(?:src|href)="\/(assets\/[^"]+\.(?:js|css))"/g))
+    if (href) closure(href, shellFiles);
   const shellScript = sum(shellFiles, ".js");
   const shellCss = sum(shellFiles, ".css");
 
@@ -82,7 +88,12 @@ export function measure(outDir: string, chunks: Map<string, Chunk>, routes: Map<
     for (const layout of layoutsOf(route, known)) closure(routes.get(layout) ?? "", files);
     closure(file, files);
     const coldScript = sum(files, ".js");
-    pages.push({ page: pageOf(route), coldScript: kB(coldScript), pageScript: kB(coldScript - shellScript), firstViewCss: kB(sum(files, ".css")) });
+    pages.push({
+      page: pageOf(route),
+      coldScript: kB(coldScript),
+      pageScript: kB(coldScript - shellScript),
+      firstViewCss: kB(sum(files, ".css")),
+    });
   }
   pages.sort((a, b) => b.coldScript - a.coldScript);
   return { shell: kB(shellScript + shellCss), pages };
@@ -97,7 +108,8 @@ export function overBudget(pages: PageSize[]) {
   const lines: string[] = [];
   for (const p of pages)
     for (const key of ["coldScript", "pageScript", "firstViewCss"] as const)
-      if (p[key] > BUDGETS[key]) lines.push(`${p.page}: ${key} ${p[key]} kB is over the ${BUDGETS[key]} kB budget (${why[key]}).`);
+      if (p[key] > BUDGETS[key])
+        lines.push(`${p.page}: ${key} ${p[key]} kB is over the ${BUDGETS[key]} kB budget (${why[key]}).`);
   return lines;
 }
 
@@ -116,10 +128,15 @@ export function budgets(): Plugin {
       outDir = options.dir;
       for (const item of Object.values(bundle)) {
         if (item.type !== "chunk") continue;
-        chunks.set(item.fileName, { fileName: item.fileName, imports: item.imports, css: [...(item.viteMetadata?.importedCss ?? [])] });
+        chunks.set(item.fileName, {
+          fileName: item.fileName,
+          imports: item.imports,
+          css: [...(item.viteMetadata?.importedCss ?? [])],
+        });
         const id = item.facadeModuleId ?? "";
         const at = id.indexOf("/src/routes/");
-        if (at >= 0 && id.endsWith(SPLIT)) routes.set(id.slice(at + "/src/routes/".length, -SPLIT.length).replace(/\.tsx?$/, ""), item.fileName);
+        if (at >= 0 && id.endsWith(SPLIT))
+          routes.set(id.slice(at + "/src/routes/".length, -SPLIT.length).replace(/\.tsx?$/, ""), item.fileName);
       }
     },
     closeBundle() {
@@ -132,7 +149,8 @@ export function budgets(): Plugin {
         `budgets (Brotli kB): shell ${shell}; cold script max ${first.coldScript} (${first.page}) of ${BUDGETS.coldScript}; ` +
           `page script max ${top.pageScript} (${top.page}) of ${BUDGETS.pageScript}; first-view CSS ${first.firstViewCss} of ${BUDGETS.firstViewCss}`,
       );
-      if (process.env.BUDGETS_TABLE) for (const p of pages) console.log(`  ${p.page}\t${p.coldScript}\t${p.pageScript}\t${p.firstViewCss}`);
+      if (process.env.BUDGETS_TABLE)
+        for (const p of pages) console.log(`  ${p.page}\t${p.coldScript}\t${p.pageScript}\t${p.firstViewCss}`);
       const over = overBudget(pages);
       if (over.length)
         throw new Error(

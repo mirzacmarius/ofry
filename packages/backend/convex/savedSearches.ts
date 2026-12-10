@@ -39,7 +39,13 @@ export const save = mutation({
     const existing = mine.find((s) => filterKey(s) === filterKey(params));
     if (existing) return existing._id;
     if (mine.length >= MAX_SAVED) throw new ConvexError(`Poți salva cel mult ${MAX_SAVED} căutări.`);
-    return await ctx.db.insert("savedSearches", { userId: user.id, ...params, notify: true, newCount: 0, lastSeenAt: Date.now() });
+    return await ctx.db.insert("savedSearches", {
+      userId: user.id,
+      ...params,
+      notify: true,
+      newCount: 0,
+      lastSeenAt: Date.now(),
+    });
   },
 });
 
@@ -87,18 +93,28 @@ export const onListingCreated = internalMutation({
     const listing = await ctx.db.get(args.listingId);
     if (!listing) return;
     const [inCategory, anyCategory] = await Promise.all([
-      ctx.db.query("savedSearches").withIndex("by_category", (i) => i.eq("category", listing.category)).take(2000),
-      ctx.db.query("savedSearches").withIndex("by_category", (i) => i.eq("category", undefined)).take(2000),
+      ctx.db
+        .query("savedSearches")
+        .withIndex("by_category", (i) => i.eq("category", listing.category))
+        .take(2000),
+      ctx.db
+        .query("savedSearches")
+        .withIndex("by_category", (i) => i.eq("category", undefined))
+        .take(2000),
     ]);
     for (const s of [...inCategory, ...anyCategory]) {
       if (s.userId === listing.sellerId || !matchesSearch(listing, s)) continue;
       await ctx.db.patch(s._id, { newCount: s.newCount + 1 });
       if (!s.notify) continue;
       const what = s.q ? `„${s.q}”` : (getCategory(s.category)?.name ?? "căutarea ta");
-      await notifyGrouped(ctx, { userId: s.userId, kind: "saved_search", title: "", body: "", savedSearchId: s._id, listingId: listing._id }, (count) => ({
-        title: count === 1 ? "Un anunț nou" : `${count} anunțuri noi`,
-        body: `pentru ${what}${s.county ? ` în ${s.county}` : ""}`,
-      }));
+      await notifyGrouped(
+        ctx,
+        { userId: s.userId, kind: "saved_search", title: "", body: "", savedSearchId: s._id, listingId: listing._id },
+        (count) => ({
+          title: count === 1 ? "Un anunț nou" : `${count} anunțuri noi`,
+          body: `pentru ${what}${s.county ? ` în ${s.county}` : ""}`,
+        }),
+      );
     }
   },
 });

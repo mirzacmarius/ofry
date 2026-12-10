@@ -60,7 +60,10 @@ export const attach = internalMutation({
   },
   handler: async (ctx, args) => {
     const listing = await ctx.db.get(args.listingId);
-    const unchanged = listing && listing.images.length === args.expected.length && listing.images.every((id, i) => id === args.expected[i]);
+    const unchanged =
+      listing &&
+      listing.images.length === args.expected.length &&
+      listing.images.every((id, i) => id === args.expected[i]);
     if (!unchanged) {
       // The seller changed the photos meanwhile: their new upload already has its copies.
       const made = new Set<Id<"_storage">>([...args.images, ...args.thumbs.filter((t) => t !== null)]);

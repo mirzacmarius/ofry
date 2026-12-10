@@ -1,7 +1,7 @@
 import { ConvexError, v } from "convex/values";
 
 import type { Id } from "./_generated/dataModel";
-import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { internalMutation, mutation, type MutationCtx, query } from "./_generated/server";
 import { filesOf } from "./lib/cards";
 import { COUNTIES, DAY_MS } from "./lib/constants";
 import { getProfile } from "./lib/profile";
@@ -92,8 +92,14 @@ export const syncName = mutation({
 
 async function renameInConversations(ctx: MutationCtx, userId: string, name: string) {
   const [asBuyer, asSeller] = await Promise.all([
-    ctx.db.query("conversations").withIndex("by_buyer", (i) => i.eq("buyerId", userId)).collect(),
-    ctx.db.query("conversations").withIndex("by_seller", (i) => i.eq("sellerId", userId)).collect(),
+    ctx.db
+      .query("conversations")
+      .withIndex("by_buyer", (i) => i.eq("buyerId", userId))
+      .collect(),
+    ctx.db
+      .query("conversations")
+      .withIndex("by_seller", (i) => i.eq("sellerId", userId))
+      .collect(),
   ]);
   for (const c of asBuyer) if (c.buyerName !== name) await ctx.db.patch(c._id, { buyerName: name });
   for (const c of asSeller) if (c.sellerName !== name) await ctx.db.patch(c._id, { sellerName: name });
@@ -155,7 +161,11 @@ export const stats = query({
     const cumulative = (s: number[]) => s.map((_, i) => s.slice(0, i + 1).reduce((a, b) => a + b, 0));
 
     return {
-      views: { total: (await Promise.all(listings.map((l) => viewsOf(ctx, l)))).reduce((a, b) => a + b, 0), data: cumulative(views), delta: delta(views) },
+      views: {
+        total: (await Promise.all(listings.map((l) => viewsOf(ctx, l)))).reduce((a, b) => a + b, 0),
+        data: cumulative(views),
+        delta: delta(views),
+      },
       saves: { total: totalSaves, data: cumulative(saves), delta: delta(saves) },
       buyers: { total: conversations.length, data: cumulative(buyers), delta: delta(buyers) },
       sold: listings.filter((l) => l.status === "sold").length,
@@ -178,17 +188,73 @@ export const purgeUserData = internalMutation({
       .collect();
     for (const l of listings) {
       for (const file of filesOf(l)) await ctx.storage.delete(file);
-      await deleteAll(ctx, "favorites", await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
-      await deleteAll(ctx, "reports", await ctx.db.query("reports").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
+      await deleteAll(
+        ctx,
+        "favorites",
+        await ctx.db
+          .query("favorites")
+          .withIndex("by_listing", (i) => i.eq("listingId", l._id))
+          .collect(),
+      );
+      await deleteAll(
+        ctx,
+        "reports",
+        await ctx.db
+          .query("reports")
+          .withIndex("by_listing", (i) => i.eq("listingId", l._id))
+          .collect(),
+      );
       await deleteViews(ctx, l._id);
       await ctx.db.delete(l._id);
     }
-    await deleteAll(ctx, "favorites", await ctx.db.query("favorites").withIndex("by_user", (i) => i.eq("userId", userId)).collect());
-    await deleteAll(ctx, "savedSearches", await ctx.db.query("savedSearches").withIndex("by_user", (i) => i.eq("userId", userId)).collect());
-    await deleteAll(ctx, "notifications", await ctx.db.query("notifications").withIndex("by_user", (i) => i.eq("userId", userId)).collect());
-    await deleteAll(ctx, "reports", await ctx.db.query("reports").withIndex("by_reporter_listing", (i) => i.eq("reporterId", userId)).collect());
-    await deleteAll(ctx, "reviews", await ctx.db.query("reviews").withIndex("by_seller", (i) => i.eq("sellerId", userId)).collect());
-    await deleteAll(ctx, "reviews", await ctx.db.query("reviews").withIndex("by_reviewer", (i) => i.eq("reviewerId", userId)).collect());
+    await deleteAll(
+      ctx,
+      "favorites",
+      await ctx.db
+        .query("favorites")
+        .withIndex("by_user", (i) => i.eq("userId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "savedSearches",
+      await ctx.db
+        .query("savedSearches")
+        .withIndex("by_user", (i) => i.eq("userId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "notifications",
+      await ctx.db
+        .query("notifications")
+        .withIndex("by_user", (i) => i.eq("userId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "reports",
+      await ctx.db
+        .query("reports")
+        .withIndex("by_reporter_listing", (i) => i.eq("reporterId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "reviews",
+      await ctx.db
+        .query("reviews")
+        .withIndex("by_seller", (i) => i.eq("sellerId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "reviews",
+      await ctx.db
+        .query("reviews")
+        .withIndex("by_reviewer", (i) => i.eq("reviewerId", userId))
+        .collect(),
+    );
     const profile = await getProfile(ctx, userId);
     if (profile) {
       if (profile.avatarId) await ctx.storage.delete(profile.avatarId);

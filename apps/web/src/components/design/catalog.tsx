@@ -8,9 +8,29 @@ import {
   QuickReplies,
   TypingBubble,
 } from "@ofry/ui/components/ofry-chat";
-import { Alert, DialogCard, EmptyArt, ProgressBar, ProgressRing, SafetyTip, SheetCard, ToastCard, TooltipBubble } from "@ofry/ui/components/ofry-feedback";
+import {
+  Alert,
+  DialogCard,
+  EmptyArt,
+  ProgressBar,
+  ProgressRing,
+  SafetyTip,
+  SheetCard,
+  ToastCard,
+  TooltipBubble,
+} from "@ofry/ui/components/ofry-feedback";
 import { ChoiceTile, PhotoUploader, SearchSuggest } from "@ofry/ui/components/ofry-flows";
-import { AffixField, Checkbox, PriceRange, RadioCards, RatingInput, Segmented, Stepper, Switch, Tabs } from "@ofry/ui/components/ofry-forms";
+import {
+  AffixField,
+  Checkbox,
+  PriceRange,
+  RadioCards,
+  RatingInput,
+  Segmented,
+  Stepper,
+  Switch,
+  Tabs,
+} from "@ofry/ui/components/ofry-forms";
 import {
   Avatar,
   AvatarStack,
@@ -31,18 +51,22 @@ import {
   TrustBadge,
 } from "@ofry/ui/components/ofry-market";
 import {
-  BellRing,
   ArrowLeft,
+  Baby,
   BadgeCheck,
   Bath,
-  Bell,
   BedDouble,
+  Bell,
+  BellRing,
   Bike,
   Bookmark,
+  CalendarDays,
   Car,
   CheckCircle2,
   Eye,
+  Fuel,
   Gauge,
+  Handshake,
   Heart,
   Home,
   Layers,
@@ -50,7 +74,9 @@ import {
   MessageCircle,
   MoreVertical,
   Package,
+  PawPrint,
   Phone,
+  Ruler,
   Search,
   Shirt,
   SlidersHorizontal,
@@ -61,13 +87,7 @@ import {
   Tag,
   Trash2,
   Truck,
-  Handshake,
-  Ruler,
-  CalendarDays,
-  Fuel,
   Zap,
-  Baby,
-  PawPrint,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -105,7 +125,11 @@ export const CATALOG_SECTIONS = [
 function FormsBlock() {
   const [condition, setCondition] = useState<"all" | "new" | "used">("all");
   return (
-    <Block id="formulare" title="Formulare" description="Controale cu personalitate: comutatoare rotunde, carduri mari pentru alegeri, un slider de preț care arată unde e piața.">
+    <Block
+      id="formulare"
+      title="Formulare"
+      description="Controale cu personalitate: comutatoare rotunde, carduri mari pentru alegeri, un slider de preț care arată unde e piața."
+    >
       <div className="grid gap-8 lg:grid-cols-3">
         <Specimen label="Comutatoare">
           <div className="panel space-y-4 p-5">
@@ -143,7 +167,13 @@ function FormsBlock() {
         </Specimen>
         <Specimen label="Interval de preț cu histogramă" className="lg:col-span-2">
           <div className="panel p-5">
-            <PriceRange min={0} max={5000} step={50} defaultValue={[600, 2800]} histogram={[2, 4, 9, 14, 22, 30, 26, 19, 15, 12, 9, 7, 6, 5, 3, 3, 2, 2, 1, 1]} />
+            <PriceRange
+              min={0}
+              max={5000}
+              step={50}
+              defaultValue={[600, 2800]}
+              histogram={[2, 4, 9, 14, 22, 30, 26, 19, 15, 12, 9, 7, 6, 5, 3, 3, 2, 2, 1, 1]}
+            />
           </div>
         </Specimen>
         <Specimen label="Câmpuri cu prefix și sufix">
@@ -158,8 +188,20 @@ function FormsBlock() {
             columns={2}
             defaultValue="meet"
             options={[
-              { value: "meet", label: "Predare personală", description: "Vă vedeți și verifici produsul pe loc", icon: <Handshake />, aside: "Gratuit" },
-              { value: "courier", label: "Livrare prin curier", description: "1–2 zile lucrătoare, cu verificare la livrare", icon: <Truck />, aside: "19 lei" },
+              {
+                value: "meet",
+                label: "Predare personală",
+                description: "Vă vedeți și verifici produsul pe loc",
+                icon: <Handshake />,
+                aside: "Gratuit",
+              },
+              {
+                value: "courier",
+                label: "Livrare prin curier",
+                description: "1–2 zile lucrătoare, cu verificare la livrare",
+                icon: <Truck />,
+                aside: "19 lei",
+              },
             ]}
           />
         </Specimen>
@@ -184,12 +226,20 @@ function FormsBlock() {
 
 function FeedbackBlock() {
   return (
-    <Block id="feedback" title="Feedback" description="Mesaje care se văd dar nu sperie: tonuri pastel, iconițe rotunde, dialoguri aerisite și foi care urcă de jos.">
+    <Block
+      id="feedback"
+      title="Feedback"
+      description="Mesaje care se văd dar nu sperie: tonuri pastel, iconițe rotunde, dialoguri aerisite și foi care urcă de jos."
+    >
       <div className="grid gap-4 lg:grid-cols-2">
         <Alert tone="info" title="Anunțul tău e în verificare">
           Durează de obicei sub 10 minute. Îți trimitem o notificare când e live.
         </Alert>
-        <Alert tone="success" title="Publicat! Anunțul e live" action={<span className="btn btn-primary btn-sm">Vezi anunțul</span>}>
+        <Alert
+          tone="success"
+          title="Publicat! Anunțul e live"
+          action={<span className="btn btn-primary btn-sm">Vezi anunțul</span>}
+        >
           L-au văzut deja 12 oameni din Cluj.
         </Alert>
         <Alert tone="warning" title="Anunțul expiră în 3 zile" onDismiss={() => {}}>
@@ -203,12 +253,21 @@ function FeedbackBlock() {
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
         <Specimen label="Sfat de siguranță">
           <SafetyTip
-            tips={["Nu plăti în avans și nu trimite coduri primite prin SMS.", "Vezi produsul înainte să plătești.", "Vorbește doar prin mesajele Ofry."]}
+            tips={[
+              "Nu plăti în avans și nu trimite coduri primite prin SMS.",
+              "Vezi produsul înainte să plătești.",
+              "Vorbește doar prin mesajele Ofry.",
+            ]}
           />
         </Specimen>
         <Specimen label="Toast-uri">
           <Stage className="flex-col gap-3 p-5">
-            <ToastCard icon={<Heart className="fill-current" />} title="Salvat la favorite" description="Îl găsești în Contul meu" action="Anulează" />
+            <ToastCard
+              icon={<Heart className="fill-current" />}
+              title="Salvat la favorite"
+              description="Îl găsești în Contul meu"
+              action="Anulează"
+            />
             <ToastCard icon={<CheckCircle2 />} title="Mesaj trimis către Andrei" />
             <ToastCard icon={<Zap />} title="Preț redus la 1.650 lei" description="iPhone 13, 128 GB" action="Vezi" />
           </Stage>
@@ -262,7 +321,9 @@ function FeedbackBlock() {
           <div className="panel flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
             <EmptyArt icon={<Bookmark />} />
             <div className="font-semibold">Nicio căutare salvată</div>
-            <p className="max-w-xs text-sm text-muted-foreground">Salvează o căutare și te anunțăm primii când apare ceva nou.</p>
+            <p className="max-w-xs text-sm text-muted-foreground">
+              Salvează o căutare și te anunțăm primii când apare ceva nou.
+            </p>
             <div className="mt-2 flex items-center gap-3">
               <TooltipBubble>Salvează căutarea</TooltipBubble>
               <span className="btn btn-secondary btn-icon">
@@ -280,7 +341,11 @@ function FeedbackBlock() {
 
 function ListingsBlock() {
   return (
-    <Block id="anunturi" title="Anunțuri, prețuri, colecții" description="Variante de card pentru fiecare context, prețuri care spun povestea (reduceri, negociere, analiză de piață) și colecții colorate.">
+    <Block
+      id="anunturi"
+      title="Anunțuri, prețuri, colecții"
+      description="Variante de card pentru fiecare context, prețuri care spun povestea (reduceri, negociere, analiză de piață) și colecții colorate."
+    >
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <Specimen label="Anunț promovat">
           <PromotedCard
@@ -367,10 +432,34 @@ function ListingsBlock() {
         </Specimen>
         <Specimen label="Colecții" className="lg:col-span-2">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <CollectionTile tint="periwinkle" label="Te muți?" title="Totul pentru casă nouă" count={3480} art={<Sofa className="size-16 opacity-80" strokeWidth={1.25} />} />
-            <CollectionTile tint="butter" label="Sub 50 lei" title="Chilipiruri de weekend" count={1290} art={<Tag className="size-14 opacity-80" strokeWidth={1.25} />} />
-            <CollectionTile tint="violet" label="Studenți" title="Start de an universitar" count={860} art={<Smartphone className="size-14 opacity-80" strokeWidth={1.25} />} />
-            <CollectionTile tint="mint" label="Sezon" title="Pe două roți" count={540} art={<Bike className="size-16 opacity-80" strokeWidth={1.25} />} />
+            <CollectionTile
+              tint="periwinkle"
+              label="Te muți?"
+              title="Totul pentru casă nouă"
+              count={3480}
+              art={<Sofa className="size-16 opacity-80" strokeWidth={1.25} />}
+            />
+            <CollectionTile
+              tint="butter"
+              label="Sub 50 lei"
+              title="Chilipiruri de weekend"
+              count={1290}
+              art={<Tag className="size-14 opacity-80" strokeWidth={1.25} />}
+            />
+            <CollectionTile
+              tint="violet"
+              label="Studenți"
+              title="Start de an universitar"
+              count={860}
+              art={<Smartphone className="size-14 opacity-80" strokeWidth={1.25} />}
+            />
+            <CollectionTile
+              tint="mint"
+              label="Sezon"
+              title="Pe două roți"
+              count={540}
+              art={<Bike className="size-16 opacity-80" strokeWidth={1.25} />}
+            />
           </div>
         </Specimen>
         <Specimen label="Hartă">
@@ -415,7 +504,11 @@ function ListingsBlock() {
 
 function SellersBlock() {
   return (
-    <Block id="vanzatori" title="Vânzători și încredere" description="Fețe prietenoase pentru oameni: avatare pastel generate din nume, insigne de verificare și o carte de vizită care răspunde la „pot avea încredere?”.">
+    <Block
+      id="vanzatori"
+      title="Vânzători și încredere"
+      description="Fețe prietenoase pentru oameni: avatare pastel generate din nume, insigne de verificare și o carte de vizită care răspunde la „pot avea încredere?”."
+    >
       <div className="grid gap-6 lg:grid-cols-3">
         <SellerCard
           name="Ioana Popescu"
@@ -469,7 +562,9 @@ function SellersBlock() {
               </div>
             </div>
             <div className="mt-3 flex gap-0.5 text-rating">{"★★★★★"}</div>
-            <p className="mt-2 text-sm text-foreground/85">„Exact ca în poze, Ioana a fost super de treabă și m-a ajutat să-l duc la mașină. Recomand!”</p>
+            <p className="mt-2 text-sm text-foreground/85">
+              „Exact ca în poze, Ioana a fost super de treabă și m-a ajutat să-l duc la mașină. Recomand!”
+            </p>
             <div className="mt-3 flex flex-wrap gap-1.5">
               <span className="badge">Comunicare rapidă</span>
               <span className="badge">Ca în descriere</span>
@@ -485,7 +580,11 @@ function SellersBlock() {
 
 function ChatBlock() {
   return (
-    <Block id="chat" title="Chat și oferte" description="Conversații calde: bule violet pentru tine, gri pentru celălalt, oferte de preț ca niște bilete și răspunsuri rapide pentru începuturi ușoare.">
+    <Block
+      id="chat"
+      title="Chat și oferte"
+      description="Conversații calde: bule violet pentru tine, gri pentru celălalt, oferte de preț ca niște bilete și răspunsuri rapide pentru începuturi ușoare."
+    >
       <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
         <Specimen label="Inbox">
           <div className="panel space-y-1 p-2">
@@ -503,12 +602,54 @@ function ChatBlock() {
               size="sm"
               className="mx-2 mb-2"
             />
-            <ConversationRow name="Andrei Ionescu" listing="iPhone 13, 128 GB" last="Pot să trec diseară după 6?" time="14:32" unread={2} online thumb={P.phone} />
-            <ConversationRow name="Maria Dumitru" listing="Fotoliu tapițat" last="" typing time="13:05" thumb={P.sofa} active />
-            <ConversationRow name="Radu Stan" listing="Bicicletă de oraș" last="Mulțumesc, o iau mâine!" time="ieri" thumb={P.bike} />
-            <ConversationRow name="Elena Marin" listing="Apartament 3 camere" last="Ofertă: 482.000 lei" time="ieri" unread={1} thumb={P.flat} />
-            <ConversationRow name="Victor Pop" listing="Dacia Logan 1.0 SCe" last="Ai trimis: Se poate vedea sâmbătă?" time="lun." thumb={P.car} />
-            <ConversationRow name="Sorin Florea" listing="Cărucior 3 în 1" last="Mersi, l-am luat deja." time="12 oct." online thumb={P.stroller} />
+            <ConversationRow
+              name="Andrei Ionescu"
+              listing="iPhone 13, 128 GB"
+              last="Pot să trec diseară după 6?"
+              time="14:32"
+              unread={2}
+              online
+              thumb={P.phone}
+            />
+            <ConversationRow
+              name="Maria Dumitru"
+              listing="Fotoliu tapițat"
+              last=""
+              typing
+              time="13:05"
+              thumb={P.sofa}
+              active
+            />
+            <ConversationRow
+              name="Radu Stan"
+              listing="Bicicletă de oraș"
+              last="Mulțumesc, o iau mâine!"
+              time="ieri"
+              thumb={P.bike}
+            />
+            <ConversationRow
+              name="Elena Marin"
+              listing="Apartament 3 camere"
+              last="Ofertă: 482.000 lei"
+              time="ieri"
+              unread={1}
+              thumb={P.flat}
+            />
+            <ConversationRow
+              name="Victor Pop"
+              listing="Dacia Logan 1.0 SCe"
+              last="Ai trimis: Se poate vedea sâmbătă?"
+              time="lun."
+              thumb={P.car}
+            />
+            <ConversationRow
+              name="Sorin Florea"
+              listing="Cărucior 3 în 1"
+              last="Mersi, l-am luat deja."
+              time="12 oct."
+              online
+              thumb={P.stroller}
+            />
           </div>
         </Specimen>
         <Specimen label="Conversație">
@@ -526,12 +667,23 @@ function ChatBlock() {
             <MessageBubble mine time="13:01" status="read">
               Da, e disponibil. Îl poți vedea oricând după-amiaza 🙂
             </MessageBubble>
-            <OfferBubble amount={400} listPrice={450} actions={<><span className="btn btn-primary btn-sm">Accept</span><span className="btn btn-secondary btn-sm">Refuz</span></>} />
+            <OfferBubble
+              amount={400}
+              listPrice={450}
+              actions={
+                <>
+                  <span className="btn btn-primary btn-sm">Accept</span>
+                  <span className="btn btn-secondary btn-sm">Refuz</span>
+                </>
+              }
+            />
             <MessageBubble mine time="13:04" status="sent">
               Hai să zicem 420 și e al tău.
             </MessageBubble>
             <TypingBubble name="Maria" />
-            <QuickReplies replies={["Mai e disponibil?", "Care e prețul final?", "Unde se poate ridica?", "Faceți livrare?"]} />
+            <QuickReplies
+              replies={["Mai e disponibil?", "Care e prețul final?", "Unde se poate ridica?", "Faceți livrare?"]}
+            />
             <ChatComposer extras />
           </div>
         </Specimen>
@@ -545,14 +697,23 @@ function ChatBlock() {
 function PostingBlock() {
   const [cat, setCat] = useState("casa");
   return (
-    <Block id="publicare" title="Publicare și căutare" description="Fluxul de adăugare anunț în patru pași, cu poze care se rearanjează, categorii pastel de ales și sugestii de căutare care ghicesc ce vrei.">
+    <Block
+      id="publicare"
+      title="Publicare și căutare"
+      description="Fluxul de adăugare anunț în patru pași, cu poze care se rearanjează, categorii pastel de ales și sugestii de căutare care ghicesc ce vrei."
+    >
       <div className="panel p-5">
         <StepProgress steps={["Categorie", "Detalii", "Poze", "Preț"]} current={2} />
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <Specimen label="Încărcare poze">
           <div className="panel p-5">
-            <PhotoUploader photos={[P.sofa, P.lamp, P.flat].map((src, i) => ({ id: String(i), src }))} uploading={1} onRemove={() => {}} onMakeCover={() => {}} />
+            <PhotoUploader
+              photos={[P.sofa, P.lamp, P.flat].map((src, i) => ({ id: String(i), src }))}
+              uploading={1}
+              onRemove={() => {}}
+              onMakeCover={() => {}}
+            />
           </div>
         </Specimen>
         <Specimen label="Alege categoria">
@@ -568,7 +729,14 @@ function PostingBlock() {
               ["anim", "Animale", <PawPrint key="p" />, "butter"],
               ["alte", "Altele", <Package key="o" />, "sky"],
             ].map(([id, label, icon, tint]) => (
-              <ChoiceTile key={id as string} icon={icon} label={label as string} tint={tint as string} selected={cat === id} onSelect={() => setCat(id as string)} />
+              <ChoiceTile
+                key={id as string}
+                icon={icon}
+                label={label as string}
+                tint={tint as string}
+                selected={cat === id}
+                onSelect={() => setCat(id as string)}
+              />
             ))}
           </div>
         </Specimen>
@@ -582,7 +750,10 @@ function PostingBlock() {
                 { label: "iphone husă", category: "Accesorii", count: 318 },
               ]}
             />
-            <SearchSuggest recent={["bicicletă copii", "apartament 2 camere Cluj"]} trending={["PS5", "Cărucior", "Rochie de mireasă", "Golf 7", "Canapea extensibilă"]} />
+            <SearchSuggest
+              recent={["bicicletă copii", "apartament 2 camere Cluj"]}
+              trending={["PS5", "Cărucior", "Rochie de mireasă", "Golf 7", "Canapea extensibilă"]}
+            />
           </div>
         </Specimen>
       </div>
@@ -594,9 +765,19 @@ function PostingBlock() {
 
 function AccountBlock() {
   return (
-    <Block id="cont" title="Cont, statistici, notificări" description="Ce vede vânzătorul despre anunțurile lui și cum îl ajutăm să vândă mai repede: grafice mici, notificări clare, pachete de promovare.">
+    <Block
+      id="cont"
+      title="Cont, statistici, notificări"
+      description="Ce vede vânzătorul despre anunțurile lui și cum îl ajutăm să vândă mai repede: grafice mici, notificări clare, pachete de promovare."
+    >
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <StatTile icon={<Eye />} label="Vizualizări" value="1.248" delta={18} data={[12, 18, 15, 22, 30, 26, 38, 41, 37, 52]} />
+        <StatTile
+          icon={<Eye />}
+          label="Vizualizări"
+          value="1.248"
+          delta={18}
+          data={[12, 18, 15, 22, 30, 26, 38, 41, 37, 52]}
+        />
         <StatTile icon={<Heart />} label="Salvări" value="86" delta={9} data={[3, 4, 4, 6, 5, 7, 9, 8, 10, 12]} />
         <StatTile icon={<MessageCircle />} label="Mesaje" value="23" delta={-4} data={[5, 6, 4, 7, 5, 4, 6, 3, 4, 3]} />
         <StatTile icon={<Store />} label="Vândute" value="7" data={[0, 1, 1, 1, 2, 3, 3, 4, 6, 7]} />
@@ -604,15 +785,48 @@ function AccountBlock() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_1.4fr]">
         <Specimen label="Notificări">
           <div className="panel space-y-1 p-2">
-            <NotificationItem icon={<MessageCircle />} title="Andrei" body="ți-a trimis un mesaj despre iPhone 13" time="acum 2 min" unread thumb={P.phone} />
-            <NotificationItem icon={<Zap />} tone="highlight" title="Preț redus" body="la un anunț salvat: Fotoliu tapițat, acum 400 lei" time="acum 1 oră" unread thumb={P.sofa} />
-            <NotificationItem icon={<Search />} tone="mint" title="12 anunțuri noi" body="pentru „bicicletă copii” în Iași" time="azi, 09:00" />
-            <NotificationItem icon={<Bell />} tone="peach" title="Anunțul expiră" body="Lampă de birou retro expiră mâine" time="ieri" />
+            <NotificationItem
+              icon={<MessageCircle />}
+              title="Andrei"
+              body="ți-a trimis un mesaj despre iPhone 13"
+              time="acum 2 min"
+              unread
+              thumb={P.phone}
+            />
+            <NotificationItem
+              icon={<Zap />}
+              tone="highlight"
+              title="Preț redus"
+              body="la un anunț salvat: Fotoliu tapițat, acum 400 lei"
+              time="acum 1 oră"
+              unread
+              thumb={P.sofa}
+            />
+            <NotificationItem
+              icon={<Search />}
+              tone="mint"
+              title="12 anunțuri noi"
+              body="pentru „bicicletă copii” în Iași"
+              time="azi, 09:00"
+            />
+            <NotificationItem
+              icon={<Bell />}
+              tone="peach"
+              title="Anunțul expiră"
+              body="Lampă de birou retro expiră mâine"
+              time="ieri"
+            />
           </div>
         </Specimen>
         <Specimen label="Promovează anunțul">
           <div className="grid gap-4 pt-3 sm:grid-cols-3">
-            <PlanCard name="Reînnoire" price={9} period="o dată" features={["Urcă din nou în top", "Ideal după o reducere de preț"]} cta={<span className="btn btn-secondary w-full">Alege</span>} />
+            <PlanCard
+              name="Reînnoire"
+              price={9}
+              period="o dată"
+              features={["Urcă din nou în top", "Ideal după o reducere de preț"]}
+              cta={<span className="btn btn-secondary w-full">Alege</span>}
+            />
             <PlanCard
               popular
               name="Evidențiat"
@@ -621,7 +835,13 @@ function AccountBlock() {
               features={["Chenar și insignă Promovat", "Primele locuri în categorie", "De 4× mai multe vizualizări"]}
               cta={<span className="btn btn-inverse w-full">Promovează</span>}
             />
-            <PlanCard name="Top oraș" price={59} period="14 zile" features={["Pe prima pagină în orașul tău", "Inclus în newsletter", "Raport săptămânal"]} cta={<span className="btn btn-secondary w-full">Alege</span>} />
+            <PlanCard
+              name="Top oraș"
+              price={59}
+              period="14 zile"
+              features={["Pe prima pagină în orașul tău", "Inclus în newsletter", "Raport săptămânal"]}
+              cta={<span className="btn btn-secondary w-full">Alege</span>}
+            />
           </div>
         </Specimen>
       </div>
@@ -649,12 +869,17 @@ function AccountBlock() {
         </Specimen>
         <Specimen label="Completează profilul">
           <div className="flex h-full items-center gap-5 rounded-3xl bg-linear-to-br from-promo to-promo-to p-5 text-promo-foreground">
-            <ProgressRing value={71} className="[&_circle:first-child]:stroke-white/20 [&_circle:last-child]:stroke-highlight">
+            <ProgressRing
+              value={71}
+              className="[&_circle:first-child]:stroke-white/20 [&_circle:last-child]:stroke-highlight"
+            >
               <span className="text-lg font-bold">5/7</span>
             </ProgressRing>
             <div>
               <div className="text-lg font-semibold">Mai ai 2 pași</div>
-              <p className="text-sm text-promo-foreground/90">Adaugă o poză de profil și verifică telefonul. Cumpărătorii răspund de 3× mai des.</p>
+              <p className="text-sm text-promo-foreground/90">
+                Adaugă o poză de profil și verifică telefonul. Cumpărătorii răspund de 3× mai des.
+              </p>
               <span className="btn btn-inverse btn-sm mt-3">Continuă</span>
             </div>
           </div>
@@ -668,7 +893,11 @@ function AccountBlock() {
 
 function ScreensBlock() {
   return (
-    <Block id="ecrane" title="Ecrane pe telefon" description="Piesele de mai sus puse cap la cap: filtre într-o foaie, o conversație cu ofertă și pagina unui anunț promovat.">
+    <Block
+      id="ecrane"
+      title="Ecrane pe telefon"
+      description="Piesele de mai sus puse cap la cap: filtre într-o foaie, o conversație cu ofertă și pagina unui anunț promovat."
+    >
       <div className="flex gap-8 overflow-x-auto pb-4">
         <PhoneFrame>
           <div className="flex items-center gap-2 px-4 pt-3">
@@ -679,11 +908,26 @@ function ScreensBlock() {
           <div className="flex-1 space-y-5 overflow-hidden px-4 pt-5">
             <div>
               <div className="mb-2 text-sm font-semibold">Stare</div>
-              <Segmented options={[{ value: "a", label: "Toate" }, { value: "n", label: "Nou" }, { value: "u", label: "Folosit" }]} defaultValue="u" size="sm" className="w-full" />
+              <Segmented
+                options={[
+                  { value: "a", label: "Toate" },
+                  { value: "n", label: "Nou" },
+                  { value: "u", label: "Folosit" },
+                ]}
+                defaultValue="u"
+                size="sm"
+                className="w-full"
+              />
             </div>
             <div>
               <div className="mb-1 text-sm font-semibold">Preț</div>
-              <PriceRange min={0} max={3000} step={50} defaultValue={[200, 1600]} histogram={[3, 6, 10, 16, 20, 18, 12, 9, 6, 4, 3, 2]} />
+              <PriceRange
+                min={0}
+                max={3000}
+                step={50}
+                defaultValue={[200, 1600]}
+                histogram={[3, 6, 10, 16, 20, 18, 12, 9, 6, 4, 3, 2]}
+              />
             </div>
             <div className="space-y-3">
               <Switch label="Doar cu livrare" defaultChecked />

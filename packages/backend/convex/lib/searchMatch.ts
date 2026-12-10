@@ -2,15 +2,33 @@ import type { Doc } from "../_generated/dataModel";
 
 export type SearchFilters = Pick<
   Doc<"savedSearches">,
-  "q" | "category" | "subcategory" | "county" | "condition" | "minPrice" | "maxPrice" | "minYear" | "maxYear" | "maxMileage" | "fuel" | "gearbox" | "minRooms" | "minArea" | "maxArea"
+  | "q"
+  | "category"
+  | "subcategory"
+  | "county"
+  | "condition"
+  | "minPrice"
+  | "maxPrice"
+  | "minYear"
+  | "maxYear"
+  | "maxMileage"
+  | "fuel"
+  | "gearbox"
+  | "minRooms"
+  | "minArea"
+  | "maxArea"
 >;
 
 const within = (value: number | undefined, min: number | undefined, max: number | undefined) =>
-  (min === undefined && max === undefined) || (value !== undefined && (min === undefined || value >= min) && (max === undefined || value <= max));
+  (min === undefined && max === undefined) ||
+  (value !== undefined && (min === undefined || value >= min) && (max === undefined || value <= max));
 
 /** Lowercase without diacritics, so "bicicleta" finds "bicicletă". */
 export function normalize(text: string) {
-  return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+  return text
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase();
 }
 
 /**
@@ -34,7 +52,9 @@ export function matchesSearch(l: Doc<"listings">, s: SearchFilters) {
   const q = s.q?.trim();
   if (q) {
     const words = new Set(normalize(l.searchText).split(/[^\p{L}\p{N}]+/u));
-    const terms = normalize(q).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+    const terms = normalize(q)
+      .split(/[^\p{L}\p{N}]+/u)
+      .filter(Boolean);
     if (!terms.every((t) => [...words].some((w) => w.startsWith(t)))) return false;
   }
   return true;
@@ -44,6 +64,21 @@ export function matchesSearch(l: Doc<"listings">, s: SearchFilters) {
 export function filterKey(s: SearchFilters) {
   return JSON.stringify([
     s.q?.trim().toLowerCase() || null,
-    ...[s.category, s.subcategory, s.county, s.condition, s.minPrice, s.maxPrice, s.minYear, s.maxYear, s.maxMileage, s.fuel, s.gearbox, s.minRooms, s.minArea, s.maxArea].map((x) => x ?? null),
+    ...[
+      s.category,
+      s.subcategory,
+      s.county,
+      s.condition,
+      s.minPrice,
+      s.maxPrice,
+      s.minYear,
+      s.maxYear,
+      s.maxMileage,
+      s.fuel,
+      s.gearbox,
+      s.minRooms,
+      s.minArea,
+      s.maxArea,
+    ].map((x) => x ?? null),
   ]);
 }

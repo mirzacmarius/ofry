@@ -1,19 +1,19 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
+import { DAY_MS, RENEW_WINDOW_DAYS } from "@ofry/backend/convex/lib/constants";
 import { Alert } from "@ofry/ui/components/ofry-feedback";
 import { Tabs } from "@ofry/ui/components/ofry-forms";
-import { DAY_MS, RENEW_WINDOW_DAYS } from "@ofry/backend/convex/lib/constants";
 import { Countdown, ListingRow, StatTile } from "@ofry/ui/components/ofry-market";
 import { cn } from "@ofry/ui/lib/utils";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Eye, Heart, MessageCircle, Plus, RefreshCw, Store, Tag, Trash2, TrendingUp } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { errorMessage, formatNumber, timeAgo } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/_auth/my-ads")({
   component: MyAdsPage,
@@ -65,9 +65,27 @@ function MyAdsPage() {
 
       {listings && listings.length > 0 && (
         <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <StatTile icon={<Eye />} label="Vizualizări" value={formatNumber(stats?.views.total ?? 0)} delta={stats?.views.delta} data={stats?.views.data} />
-          <StatTile icon={<Heart />} label="Salvări" value={formatNumber(stats?.saves.total ?? 0)} delta={stats?.saves.delta} data={stats?.saves.data} />
-          <StatTile icon={<MessageCircle />} label="Cumpărători" value={formatNumber(stats?.buyers.total ?? buyers.length)} delta={stats?.buyers.delta} data={stats?.buyers.data} />
+          <StatTile
+            icon={<Eye />}
+            label="Vizualizări"
+            value={formatNumber(stats?.views.total ?? 0)}
+            delta={stats?.views.delta}
+            data={stats?.views.data}
+          />
+          <StatTile
+            icon={<Heart />}
+            label="Salvări"
+            value={formatNumber(stats?.saves.total ?? 0)}
+            delta={stats?.saves.delta}
+            data={stats?.saves.data}
+          />
+          <StatTile
+            icon={<MessageCircle />}
+            label="Cumpărători"
+            value={formatNumber(stats?.buyers.total ?? buyers.length)}
+            delta={stats?.buyers.delta}
+            data={stats?.buyers.data}
+          />
           <StatTile icon={<Tag />} label="Vândute" value={formatNumber(count("sold"))} />
         </div>
       )}
@@ -75,7 +93,9 @@ function MyAdsPage() {
       {waiting > 0 ? (
         <Alert
           className="mb-6"
-          title={waiting === 1 ? "Un cumpărător așteaptă răspunsul tău" : `${waiting} cumpărători așteaptă răspunsul tău`}
+          title={
+            waiting === 1 ? "Un cumpărător așteaptă răspunsul tău" : `${waiting} cumpărători așteaptă răspunsul tău`
+          }
           action={
             <Link to="/messages" className="btn btn-primary btn-sm">
               <MessageCircle /> Vezi mesajele
@@ -127,15 +147,23 @@ function MyAdsPage() {
             const id = l._id;
             return (
               <li key={l._id} className="panel p-3 sm:p-4">
-                <Link to="/listing/$id" params={{ id }} className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+                <Link
+                  to="/listing/$id"
+                  params={{ id }}
+                  className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                >
                   <ListingRow
                     image={l.imageUrl}
                     title={l.title}
                     price={l.price}
                     badges={
                       <>
-                        <span className={cn("badge", STATUS[l.status].className)}>{l.expiredAt ? "Expirat" : STATUS[l.status].label}</span>
-                        {l.status === "active" && l.expiresAt !== undefined && <Countdown hoursLeft={Math.max(0, (l.expiresAt - now) / 3_600_000)} />}
+                        <span className={cn("badge", STATUS[l.status].className)}>
+                          {l.expiredAt ? "Expirat" : STATUS[l.status].label}
+                        </span>
+                        {l.status === "active" && l.expiresAt !== undefined && (
+                          <Countdown hoursLeft={Math.max(0, (l.expiresAt - now) / 3_600_000)} />
+                        )}
                       </>
                     }
                     meta={
@@ -154,8 +182,13 @@ function MyAdsPage() {
                 <div>
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
                     {l.status !== "sold" &&
-                      (l.expiredAt !== undefined || (l.expiresAt !== undefined && l.expiresAt - now <= RENEW_WINDOW_DAYS * DAY_MS)) && (
-                        <button type="button" className="btn btn-primary btn-sm" onClick={() => run(() => renew({ id }), "Anunț reînnoit pentru încă 30 de zile")}>
+                      (l.expiredAt !== undefined ||
+                        (l.expiresAt !== undefined && l.expiresAt - now <= RENEW_WINDOW_DAYS * DAY_MS)) && (
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          onClick={() => run(() => renew({ id }), "Anunț reînnoit pentru încă 30 de zile")}
+                        >
                           <RefreshCw /> Reînnoiește gratuit
                         </button>
                       )}
@@ -163,16 +196,28 @@ function MyAdsPage() {
                       Editează
                     </Link>
                     {l.status !== "sold" && (
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => run(() => setStatus({ id, status: "sold" }), "Marcat ca vândut")}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => run(() => setStatus({ id, status: "sold" }), "Marcat ca vândut")}
+                      >
                         Marchează vândut
                       </button>
                     )}
                     {l.expiredAt !== undefined ? null : l.status === "active" ? (
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => run(() => setStatus({ id, status: "inactive" }), "Anunț dezactivat")}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => run(() => setStatus({ id, status: "inactive" }), "Anunț dezactivat")}
+                      >
                         Dezactivează
                       </button>
                     ) : (
-                      <button type="button" className="btn btn-outline btn-sm" onClick={() => run(() => setStatus({ id, status: "active" }), "Anunț reactivat")}>
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        onClick={() => run(() => setStatus({ id, status: "active" }), "Anunț reactivat")}
+                      >
                         Reactivează
                       </button>
                     )}

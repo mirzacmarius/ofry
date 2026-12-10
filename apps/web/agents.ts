@@ -1,6 +1,5 @@
-import type { Plugin } from "vite";
-
 import { CATEGORIES, COUNTIES, FUELS, GEARBOXES } from "@ofry/backend/convex/lib/constants";
+import type { Plugin } from "vite";
 
 /**
  * Files for AI agents, written at build from the same constants the app uses, so the category
@@ -13,7 +12,10 @@ import { CATEGORIES, COUNTIES, FUELS, GEARBOXES } from "@ofry/backend/convex/lib
  */
 
 /** The site's address. Links in the catalog must be absolute; set SITE_URL when the domain changes. */
-const SITE = (process.env.SITE_URL || "https://ofry-web-prod-3ipqixvmzjxvhjfn.mirzacmarius.workers.dev").replace(/\/+$/, "");
+const SITE = (process.env.SITE_URL || "https://ofry-web-prod-3ipqixvmzjxvhjfn.mirzacmarius.workers.dev").replace(
+  /\/+$/,
+  "",
+);
 
 const SKILL_PATH = "/skills/search-ofry/SKILL.md";
 
@@ -82,7 +84,8 @@ const catalog = JSON.stringify(
         displayName: "Search Ofry.ro classifieds",
         type: 'text/markdown; profile="urn:air:agent-skills"',
         url: `${SITE}${SKILL_PATH}`,
-        description: "How to search Romanian classifieds on Ofry.ro by category, county, price and condition, with car and property filters.",
+        description:
+          "How to search Romanian classifieds on Ofry.ro by category, county, price and condition, with car and property filters.",
         representativeQueries: [
           "find a used car for sale in Romania",
           "apartments for rent in Cluj",

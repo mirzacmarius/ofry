@@ -7,10 +7,10 @@ import { ChevronRight, Gift, Heart, Home, MessageCircle, Phone, Plus, Search, Ta
 import type { ReactNode } from "react";
 
 import { CategoryRailItem, CategoryTile } from "@/components/category-tile";
-import { ListingCard } from "@/components/listing-card";
-import { Logo } from "@/components/logo";
 import { CATALOG_SECTIONS, CatalogSections } from "@/components/design/catalog";
 import { Block } from "@/components/design/kit";
+import { ListingCard } from "@/components/listing-card";
+import { Logo } from "@/components/logo";
 import { SearchBar } from "@/components/search-bar";
 
 export const Route = createFileRoute("/design")({
@@ -25,10 +25,46 @@ function photo(category: string, subcategory: string, seed: number) {
 
 const HOUR = 3_600_000;
 const SAMPLE: Card[] = [
-  { title: "Fotoliu tapițat, verde, ca nou", price: 450, previousPrice: 520, category: "casa-gradina", subcategory: "mobila", city: "Cluj-Napoca", county: "Cluj", age: 2 },
-  { title: "iPhone 13, 128 GB, baterie 89%", price: 1850, category: "electronice", subcategory: "telefoane", city: "București", county: "București", age: 5 },
-  { title: "Bicicletă de oraș, cadru aluminiu", price: 0, category: "sport-hobby", subcategory: "biciclete", city: "Iași", county: "Iași", age: 30 },
-  { title: "Dacia Logan 1.0 SCe", price: 38500, category: "auto", subcategory: "autoturisme", city: "Brașov", county: "Brașov", age: 80, year: 2019, mileage: 64000, status: "sold" as const },
+  {
+    title: "Fotoliu tapițat, verde, ca nou",
+    price: 450,
+    previousPrice: 520,
+    category: "casa-gradina",
+    subcategory: "mobila",
+    city: "Cluj-Napoca",
+    county: "Cluj",
+    age: 2,
+  },
+  {
+    title: "iPhone 13, 128 GB, baterie 89%",
+    price: 1850,
+    category: "electronice",
+    subcategory: "telefoane",
+    city: "București",
+    county: "București",
+    age: 5,
+  },
+  {
+    title: "Bicicletă de oraș, cadru aluminiu",
+    price: 0,
+    category: "sport-hobby",
+    subcategory: "biciclete",
+    city: "Iași",
+    county: "Iași",
+    age: 30,
+  },
+  {
+    title: "Dacia Logan 1.0 SCe",
+    price: 38500,
+    category: "auto",
+    subcategory: "autoturisme",
+    city: "Brașov",
+    county: "Brașov",
+    age: 80,
+    year: 2019,
+    mileage: 64000,
+    status: "sold" as const,
+  },
 ].map((s, i) => ({
   _id: `design-${i}` as Card["_id"],
   _creationTime: Date.now() - s.age * HOUR,
@@ -57,7 +93,12 @@ const COLORS: { name: string; token: string; className: string; note: string }[]
   { name: "Violet închis", token: "--brand-ink", className: "bg-brand-ink", note: "Linkuri, text violet" },
   { name: "Lavandă", token: "--brand-soft", className: "bg-brand-soft", note: "Insigne, hover pe contur" },
   { name: "Galben", token: "--highlight", className: "bg-highlight", note: "Insigne Gratuit, Nou, Top" },
-  { name: "Banner", token: "--promo → --promo-to", className: "bg-linear-to-br from-promo to-promo-to", note: "Gradient violet-albăstrui" },
+  {
+    name: "Banner",
+    token: "--promo → --promo-to",
+    className: "bg-linear-to-br from-promo to-promo-to",
+    note: "Gradient violet-albăstrui",
+  },
   { name: "Cerneală", token: "--ink / --foreground", className: "bg-ink", note: "Text, insigna Vândut" },
   { name: "Text secundar", token: "--muted-foreground", className: "bg-muted-foreground", note: "Meta, ajutor" },
   { name: "Bordură", token: "--border", className: "bg-border", note: "Linii fine, panouri" },
@@ -71,7 +112,11 @@ const TYPE: { label: string; className: string; spec: string }[] = [
   { label: "Fotoliu tapițat, verde", className: "text-title font-semibold", spec: "title · 28/32 · semibold" },
   { label: "Anunțuri noi", className: "text-heading font-semibold", spec: "heading · 22/26 · semibold" },
   { label: "Descriere", className: "text-lg font-semibold", spec: "lg · 18/28 · semibold" },
-  { label: "Vând fotoliu în stare foarte bună, folosit un an.", className: "text-base", spec: "base · 16/24 · regular" },
+  {
+    label: "Vând fotoliu în stare foarte bună, folosit un an.",
+    className: "text-base",
+    spec: "base · 16/24 · regular",
+  },
   { label: "Cluj-Napoca · acum 2 ore", className: "text-sm text-muted-foreground", spec: "sm · 14/20 · regular" },
   { label: "Imagine demonstrativă", className: "text-xs text-muted-foreground", spec: "xs · 12/16 · regular" },
 ];
@@ -139,7 +184,11 @@ function DesignPage() {
 
       <SectionIndex />
 
-      <Block id="culori" title="Culori" description="Folosește rolurile semantice (bg-surface, text-price), nu valori brute. Toate au și variantă pentru tema întunecată.">
+      <Block
+        id="culori"
+        title="Culori"
+        description="Folosește rolurile semantice (bg-surface, text-price), nu valori brute. Toate au și variantă pentru tema întunecată."
+      >
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {COLORS.map((c) => (
             <div key={c.token} className="panel overflow-hidden">
@@ -162,7 +211,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="tipografie" title="Tipografie" description="Onest, un sans-serif geometric cu diacritice românești complete (ă, â, î, ș, ț). Titlurile au tracking ușor negativ.">
+      <Block
+        id="tipografie"
+        title="Tipografie"
+        description="Onest, un sans-serif geometric cu diacritice românești complete (ă, â, î, ș, ț). Titlurile au tracking ușor negativ."
+      >
         <div className="space-y-5">
           {TYPE.map((t) => (
             <div key={t.spec} className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
@@ -177,7 +230,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="spatiere" title="Spațiere, colțuri, umbre" description="Grilă de 4 px. Margini de pagină 16 px pe telefon, 24 px pe desktop. Secțiuni la 40–56 px distanță.">
+      <Block
+        id="spatiere"
+        title="Spațiere, colțuri, umbre"
+        description="Grilă de 4 px. Margini de pagină 16 px pe telefon, 24 px pe desktop. Secțiuni la 40–56 px distanță."
+      >
         <div className="grid gap-8 lg:grid-cols-3">
           <div className="space-y-2">
             {[1, 2, 3, 4, 6, 8, 10, 14].map((n) => (
@@ -204,7 +261,10 @@ function DesignPage() {
           </div>
           <div className="grid grid-cols-2 gap-4">
             {["shadow-xs", "shadow-sm", "shadow-md", "shadow-lg"].map((s) => (
-              <div key={s} className={`flex h-16 items-center justify-center rounded-xl bg-card text-xs text-muted-foreground ${s}`}>
+              <div
+                key={s}
+                className={`flex h-16 items-center justify-center rounded-xl bg-card text-xs text-muted-foreground ${s}`}
+              >
                 {s}
               </div>
             ))}
@@ -212,24 +272,50 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="butoane" title="Butoane" description="Violet plin pentru acțiunea principală, contur violet pentru a doua acțiune de lângă ea (Sună), gri pentru restul. Un singur buton violet plin pe zonă.">
+      <Block
+        id="butoane"
+        title="Butoane"
+        description="Violet plin pentru acțiunea principală, contur violet pentru a doua acțiune de lângă ea (Sună), gri pentru restul. Un singur buton violet plin pe zonă."
+      >
         <div className="flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-primary">Trimite mesaj</button>
+          <button type="button" className="btn btn-primary">
+            Trimite mesaj
+          </button>
           <button type="button" className="btn btn-accent">
             <Plus strokeWidth={2.5} /> Adaugă anunț
           </button>
-          <button type="button" className="btn btn-brand-outline">Sună</button>
-          <button type="button" className="btn btn-secondary">Salvează</button>
-          <button type="button" className="btn btn-ink">Neutru</button>
-          <button type="button" className="btn btn-outline">Intră în cont</button>
-          <button type="button" className="btn btn-ghost">Anulează</button>
-          <button type="button" className="btn btn-danger">Șterge</button>
-          <button type="button" className="btn btn-primary" disabled>Dezactivat</button>
+          <button type="button" className="btn btn-brand-outline">
+            Sună
+          </button>
+          <button type="button" className="btn btn-secondary">
+            Salvează
+          </button>
+          <button type="button" className="btn btn-ink">
+            Neutru
+          </button>
+          <button type="button" className="btn btn-outline">
+            Intră în cont
+          </button>
+          <button type="button" className="btn btn-ghost">
+            Anulează
+          </button>
+          <button type="button" className="btn btn-danger">
+            Șterge
+          </button>
+          <button type="button" className="btn btn-primary" disabled>
+            Dezactivat
+          </button>
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button type="button" className="btn btn-primary btn-sm">Mic</button>
-          <button type="button" className="btn btn-primary">Normal</button>
-          <button type="button" className="btn btn-primary btn-lg">Mare</button>
+          <button type="button" className="btn btn-primary btn-sm">
+            Mic
+          </button>
+          <button type="button" className="btn btn-primary">
+            Normal
+          </button>
+          <button type="button" className="btn btn-primary btn-lg">
+            Mare
+          </button>
           <button type="button" className="btn btn-secondary btn-icon" aria-label="Favorite">
             <Heart />
           </button>
@@ -238,14 +324,20 @@ function DesignPage() {
           </button>
         </div>
         <div className="mt-6 flex max-w-md gap-2">
-          <button type="button" className="btn btn-primary btn-lg flex-1">Trimite mesaj</button>
+          <button type="button" className="btn btn-primary btn-lg flex-1">
+            Trimite mesaj
+          </button>
           <button type="button" className="btn btn-brand-outline btn-lg flex-1">
             <Phone /> Sună
           </button>
         </div>
       </Block>
 
-      <Block id="chips" title="Chips și insigne" description="Chips pentru filtre și comutatoare (violet când sunt active). Insignele sunt doar informative; galbenul e pentru ce trebuie observat.">
+      <Block
+        id="chips"
+        title="Chips și insigne"
+        description="Chips pentru filtre și comutatoare (violet când sunt active). Insignele sunt doar informative; galbenul e pentru ce trebuie observat."
+      >
         <div className="flex flex-wrap items-center gap-2">
           <span className="chip chip-active">Noutăți</span>
           <span className="chip pl-2">
@@ -278,7 +370,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="campuri" title="Câmpuri și căutare" description="Câmpurile sunt gri-lavandă, fără bordură; la focus devin albe cu inel violet.">
+      <Block
+        id="campuri"
+        title="Câmpuri și căutare"
+        description="Câmpurile sunt gri-lavandă, fără bordură; la focus devin albe cu inel violet."
+      >
         <div className="grid max-w-3xl gap-4 sm:grid-cols-2">
           <SearchBar size="lg" placeholder="Ce cauți azi?" className="sm:col-span-2" />
           <div>
@@ -305,7 +401,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="categorii" title="Categorii" description="Plăci pastel, câte o nuanță pe categorie: pe telefon un șir orizontal cu eticheta sub poză, pe desktop o grilă cu eticheta sus și iconița jos-dreapta.">
+      <Block
+        id="categorii"
+        title="Categorii"
+        description="Plăci pastel, câte o nuanță pe categorie: pe telefon un șir orizontal cu eticheta sub poză, pe desktop o grilă cu eticheta sus și iconița jos-dreapta."
+      >
         <div className="scroll-rail mb-6">
           {CATEGORIES.map((c) => (
             <CategoryRailItem key={c.slug} category={c} />
@@ -318,7 +418,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="carduri" title="Carduri de anunț" description="Poza într-un godeu gri-lavandă cu colțuri de 22 px, inima în colț (violet când e salvat), insigna galbenă Gratuit, apoi titlul, prețul îngroșat și o linie de meta.">
+      <Block
+        id="carduri"
+        title="Carduri de anunț"
+        description="Poza într-un godeu gri-lavandă cu colțuri de 22 px, inima în colț (violet când e salvat), insigna galbenă Gratuit, apoi titlul, prețul îngroșat și o linie de meta."
+      >
         <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
           {SAMPLE.map((l, i) => (
             <ListingCard key={l._id} listing={l} isFavorite={i === 1} />
@@ -326,7 +430,11 @@ function DesignPage() {
         </div>
       </Block>
 
-      <Block id="banner" title="Banner promo" description="Gradient violet spre albastru-lavandă, cu o formă luminoasă în dreapta. Unul pe ecran, pentru mesajele Ofry.">
+      <Block
+        id="banner"
+        title="Banner promo"
+        description="Gradient violet spre albastru-lavandă, cu o formă luminoasă în dreapta. Unul pe ecran, pentru mesajele Ofry."
+      >
         <PromoBanner
           title="Vinde gratuit pe Ofry"
           description="Publici un anunț în 2 minute, fără comision."
@@ -347,7 +455,11 @@ function DesignPage() {
         />
       </Block>
 
-      <Block id="telefon" title="Pe telefon" description="Bara de jos cu cinci tab-uri și butonul violet de publicare în mijloc. Pagina de anunț își aduce propria bară cu Trimite mesaj și Sună.">
+      <Block
+        id="telefon"
+        title="Pe telefon"
+        description="Bara de jos cu cinci tab-uri și butonul violet de publicare în mijloc. Pagina de anunț își aduce propria bară cu Trimite mesaj și Sună."
+      >
         <div className="flex flex-wrap justify-center gap-10">
           <Phone375>
             <div className="space-y-4 p-4 pt-6">
@@ -366,7 +478,10 @@ function DesignPage() {
                 [<Home key="h" className="fill-current" />, "Acasă", true],
                 [<Search key="s" />, "Caută", false],
               ].map(([icon, label, active]) => (
-                <span key={label as string} className={`flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium [&_svg]:size-6 ${active ? "text-brand" : "text-muted-foreground"}`}>
+                <span
+                  key={label as string}
+                  className={`flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium [&_svg]:size-6 ${active ? "text-brand" : "text-muted-foreground"}`}
+                >
                   {icon}
                   {label}
                 </span>
@@ -380,7 +495,10 @@ function DesignPage() {
                 [<Heart key="f" />, "Favorite"],
                 [<User key="u" />, "Contul meu"],
               ].map(([icon, label]) => (
-                <span key={label as string} className="flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium text-muted-foreground [&_svg]:size-6">
+                <span
+                  key={label as string}
+                  className="flex flex-1 flex-col items-center gap-1 py-2 text-[0.6875rem] font-medium text-muted-foreground [&_svg]:size-6"
+                >
                   {icon}
                   {label}
                 </span>

@@ -37,7 +37,14 @@ export const forSeller = query({
     return {
       ...summary,
       breakdown,
-      items: rows.map((r) => ({ _id: r._id, _creationTime: r._creationTime, reviewerName: r.reviewerName, listingTitle: r.listingTitle, rating: r.rating, text: r.text })),
+      items: rows.map((r) => ({
+        _id: r._id,
+        _creationTime: r._creationTime,
+        reviewerName: r.reviewerName,
+        listingTitle: r.listingTitle,
+        rating: r.rating,
+        text: r.text,
+      })),
     };
   },
 });
@@ -64,7 +71,8 @@ export const create = mutation({
     const user = await requireUser(ctx);
     const c = await ctx.db.get(args.conversationId);
     if (!c || c.buyerId !== user.id) throw new ConvexError("Poți evalua doar vânzătorii cu care ai vorbit.");
-    if (!Number.isInteger(args.rating) || args.rating < 1 || args.rating > 5) throw new ConvexError("Alege între 1 și 5 stele.");
+    if (!Number.isInteger(args.rating) || args.rating < 1 || args.rating > 5)
+      throw new ConvexError("Alege între 1 și 5 stele.");
     const text = args.text.trim();
     if (text.length > 1000) throw new ConvexError("Recenzia poate avea cel mult 1000 de caractere.");
     if (!(await sellerReplied(ctx, c))) throw new ConvexError("Poți lăsa o recenzie după ce vânzătorul îți răspunde.");

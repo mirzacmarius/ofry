@@ -15,7 +15,10 @@ const PHOTO = { edge: 1600, quality: 82 };
 const THUMB = { edge: 400, quality: 72 };
 
 function convex(fn, args = {}) {
-  const out = execFileSync("bunx", ["convex", "run", fn, JSON.stringify(args)], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
+  const out = execFileSync("bunx", ["convex", "run", fn, JSON.stringify(args)], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "inherit"],
+  });
   return out.trim() ? JSON.parse(out) : null;
 }
 

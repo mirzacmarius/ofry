@@ -13,13 +13,21 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run lint && PATH=\"$PWD/node_modules/.bin:$PATH\" bun fmt --check"],
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run lint && PATH=\"$PWD/node_modules/.bin:$PATH\" bun fmt --check"
+        ],
         "when": "always",
         "seconds": 30
       },
       {
         "id": "typecheck",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun check && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run build"],
+        "run": [
+          "sh",
+          "-c",
+          "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun check && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run build"
+        ],
         "when": "always",
         "seconds": 90,
         "env": {

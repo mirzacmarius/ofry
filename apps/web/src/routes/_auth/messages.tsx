@@ -2,7 +2,7 @@ import { api } from "@ofry/backend/convex/_generated/api";
 import { ConversationRow } from "@ofry/ui/components/ofry-chat";
 import { Segmented } from "@ofry/ui/components/ofry-forms";
 import { cn } from "@ofry/ui/lib/utils";
-import { Link, Outlet, createFileRoute, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useParams } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { MessageCircle } from "lucide-react";
 import { useState } from "react";
@@ -58,7 +58,11 @@ function MessagesLayout() {
               <ul className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
                 {shown.map((c) => (
                   <li key={c._id}>
-                    <Link to="/messages/$conversationId" params={{ conversationId: c._id }} className="block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40">
+                    <Link
+                      to="/messages/$conversationId"
+                      params={{ conversationId: c._id }}
+                      className="block rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                    >
                       <ConversationRow
                         name={c.otherName}
                         listing={c.listingDeleted ? `${c.listingTitle} · șters` : c.listingTitle}
@@ -73,7 +77,9 @@ function MessagesLayout() {
                 ))}
                 {shown.length === 0 && (
                   <li className="px-3 py-8 text-center text-sm text-muted-foreground">
-                    {filter === "buyer" ? "Nu ai scris încă niciunui vânzător." : "Nimeni nu ți-a scris încă despre anunțurile tale."}
+                    {filter === "buyer"
+                      ? "Nu ai scris încă niciunui vânzător."
+                      : "Nimeni nu ți-a scris încă despre anunțurile tale."}
                   </li>
                 )}
               </ul>

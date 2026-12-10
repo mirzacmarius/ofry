@@ -1,18 +1,18 @@
-import type * as React from "react";
 import {
   Baby,
   Bike,
   Briefcase,
   Car,
   Home,
+  type LucideProps,
   PawPrint,
   Shirt,
   Smartphone,
   Sofa,
   Tag,
   Wrench,
-  type LucideProps,
 } from "lucide-react";
+import type * as React from "react";
 
 const ICONS = {
   home: Home,

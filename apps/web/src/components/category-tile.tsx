@@ -10,13 +10,24 @@ import { CategoryIcon, categoryShortName, categoryTint } from "./category-icon";
  * Grey tile with the label top-left and a large icon bottom-right.
  * Used in category grids (home on desktop, category pages).
  */
-export function CategoryTile({ category, count, className }: { category: Category; count?: number; className?: string }) {
+export function CategoryTile({
+  category,
+  count,
+  className,
+}: {
+  category: Category;
+  count?: number;
+  className?: string;
+}) {
   return (
     <Link
       to="/search"
       search={{ category: category.slug }}
       style={categoryTint(category.slug)}
-      className={cn("surface tile-tinted group relative flex aspect-[4/3] flex-col overflow-hidden p-4 transition", className)}
+      className={cn(
+        "surface tile-tinted group relative flex aspect-[4/3] flex-col overflow-hidden p-4 transition",
+        className,
+      )}
     >
       <span className="text-sm leading-snug font-medium">{category.name}</span>
       {count !== undefined && (

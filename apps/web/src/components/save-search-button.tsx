@@ -5,9 +5,9 @@ import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Bell, BellRing } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
 import { filterKey, pickFilters, type SearchFilters } from "@/lib/search-labels";
+import { toast } from "@/lib/toast";
 
 /** "Salvează căutarea": get told when new listings match these filters. */
 export function SaveSearchButton({ params, className }: { params: SearchFilters; className?: string }) {
@@ -32,7 +32,11 @@ export function SaveSearchButton({ params, className }: { params: SearchFilters;
 
   if (!isAuthenticated) {
     return (
-      <Link to="/login" search={{ redirect: location.pathname + location.search }} className={cn("chip chip-sm", className)}>
+      <Link
+        to="/login"
+        search={{ redirect: location.pathname + location.search }}
+        className={cn("chip chip-sm", className)}
+      >
         <Bell /> Salvează căutarea
       </Link>
     );

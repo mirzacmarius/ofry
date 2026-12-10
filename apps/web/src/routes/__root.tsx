@@ -1,4 +1,4 @@
-import { HeadContent, Link, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
+import { createRootRouteWithContext, HeadContent, Link, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
 import { BottomNav } from "@/components/bottom-nav";

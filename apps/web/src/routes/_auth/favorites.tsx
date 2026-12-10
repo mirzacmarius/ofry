@@ -1,5 +1,5 @@
 import { api } from "@ofry/backend/convex/_generated/api";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { Heart } from "lucide-react";
 

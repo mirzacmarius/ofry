@@ -6,12 +6,22 @@ import { useMutation } from "convex/react";
 import { Loader2, Star } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 import { Modal, sheetOnPhone } from "./modal";
 
-export function ReviewDialog({ open, onClose, conversationId, sellerName }: { open: boolean; onClose: () => void; conversationId: Id<"conversations">; sellerName: string }) {
+export function ReviewDialog({
+  open,
+  onClose,
+  conversationId,
+  sellerName,
+}: {
+  open: boolean;
+  onClose: () => void;
+  conversationId: Id<"conversations">;
+  sellerName: string;
+}) {
   const create = useMutation(api.reviews.create);
   const [rating, setRating] = useState(0);
   const [text, setText] = useState("");

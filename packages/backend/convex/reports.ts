@@ -21,7 +21,8 @@ export const create = mutation({
       .withIndex("by_reporter_listing", (i) => i.eq("reporterId", user.id).eq("listingId", args.listingId))
       .unique();
     if (existing) await ctx.db.patch(existing._id, { reason: args.reason, details });
-    else await ctx.db.insert("reports", { listingId: args.listingId, reporterId: user.id, reason: args.reason, details });
+    else
+      await ctx.db.insert("reports", { listingId: args.listingId, reporterId: user.id, reason: args.reason, details });
   },
 });
 
@@ -46,7 +47,10 @@ export const mine = query({
 export const recent = internalQuery({
   args: { limit: v.optional(v.number()) },
   handler: async (ctx, args) => {
-    const reports = await ctx.db.query("reports").order("desc").take(Math.min(args.limit ?? 50, 200));
+    const reports = await ctx.db
+      .query("reports")
+      .order("desc")
+      .take(Math.min(args.limit ?? 50, 200));
     return await Promise.all(
       reports.map(async (r) => {
         const listing = await ctx.db.get(r.listingId);

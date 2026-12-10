@@ -101,7 +101,9 @@ function Checkbox({
         aria-hidden
         className={cn(
           "flex size-5 shrink-0 items-center justify-center rounded-md border-2 transition peer-focus-visible:ring-3 peer-focus-visible:ring-ring/40",
-          on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-background group-hover:border-foreground/30",
+          on
+            ? "border-primary bg-primary text-primary-foreground"
+            : "border-border bg-background group-hover:border-foreground/30",
         )}
       >
         {on && <Check className="size-3.5" strokeWidth={3} />}
@@ -142,7 +144,11 @@ function RadioCards<V extends string>({
   name?: string;
   className?: string;
 }) {
-  const [selected, setSelected] = useControllable<V | undefined>(value, defaultValue, onValueChange as (v: V | undefined) => void);
+  const [selected, setSelected] = useControllable<V | undefined>(
+    value,
+    defaultValue,
+    onValueChange as (v: V | undefined) => void,
+  );
   const groupName = React.useId();
   return (
     <div
@@ -231,7 +237,9 @@ function Segmented<V extends string>({
           className={cn(
             "flex-1 rounded-full font-medium whitespace-nowrap transition outline-none focus-visible:ring-3 focus-visible:ring-ring/40",
             size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-4 text-sm",
-            selected === o.value ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+            selected === o.value
+              ? "bg-background text-foreground shadow-sm"
+              : "text-muted-foreground hover:text-foreground",
           )}
         >
           {o.label}
@@ -321,14 +329,26 @@ function Stepper({
     "flex size-9 items-center justify-center rounded-full bg-background shadow-xs transition hover:bg-brand-soft disabled:opacity-40 [&_svg]:size-4";
   return (
     <div className={cn("inline-flex items-center gap-1 rounded-full bg-surface p-1", className)}>
-      <button type="button" aria-label="Mai puțin" className={btn} disabled={n <= min} onClick={() => setN(Math.max(min, n - 1))}>
+      <button
+        type="button"
+        aria-label="Mai puțin"
+        className={btn}
+        disabled={n <= min}
+        onClick={() => setN(Math.max(min, n - 1))}
+      >
         <Minus />
       </button>
       <span className="min-w-12 text-center text-sm font-semibold tabular-nums" aria-live="polite">
         {n}
         {suffix && <span className="font-normal text-muted-foreground"> {suffix}</span>}
       </span>
-      <button type="button" aria-label="Mai mult" className={btn} disabled={n >= max} onClick={() => setN(Math.min(max, n + 1))}>
+      <button
+        type="button"
+        aria-label="Mai mult"
+        className={btn}
+        disabled={n >= max}
+        onClick={() => setN(Math.min(max, n + 1))}
+      >
         <Plus />
       </button>
     </div>
@@ -464,7 +484,9 @@ function RatingInput({
             onClick={() => setRating(n)}
             className="rounded-md transition outline-none hover:scale-110 focus-visible:ring-3 focus-visible:ring-ring/40"
           >
-            <Star className={cn("size-8", n <= shown ? "fill-rating text-rating" : "fill-surface text-surface-strong")} />
+            <Star
+              className={cn("size-8", n <= shown ? "fill-rating text-rating" : "fill-surface text-surface-strong")}
+            />
           </button>
         ))}
       </div>
@@ -483,7 +505,11 @@ function AffixField({
   className,
   inputClassName,
   ...props
-}: Omit<React.ComponentProps<"input">, "prefix"> & { start?: React.ReactNode; end?: React.ReactNode; inputClassName?: string }) {
+}: Omit<React.ComponentProps<"input">, "prefix"> & {
+  start?: React.ReactNode;
+  end?: React.ReactNode;
+  inputClassName?: string;
+}) {
   return (
     <div
       className={cn(
@@ -492,7 +518,13 @@ function AffixField({
       )}
     >
       {start && <span className="shrink-0 text-muted-foreground [&_svg]:size-[1.125rem]">{start}</span>}
-      <input className={cn("h-full min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground", inputClassName)} {...props} />
+      <input
+        className={cn(
+          "h-full min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground",
+          inputClassName,
+        )}
+        {...props}
+      />
       {end && <span className="shrink-0 text-sm font-medium text-muted-foreground">{end}</span>}
     </div>
   );

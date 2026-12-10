@@ -1,12 +1,20 @@
 import { SafetyTip } from "@ofry/ui/components/ofry-feedback";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 
 import { StaticPage } from "@/components/static-page";
 
 export const Route = createFileRoute("/help")({
   component: HelpPage,
-  head: () => ({ meta: [{ title: "Ajutor · Ofry.ro" }, { name: "description", content: "Răspunsuri la întrebările frecvente despre anunțuri, oferte, mesaje și siguranță pe Ofry." }] }),
+  head: () => ({
+    meta: [
+      { title: "Ajutor · Ofry.ro" },
+      {
+        name: "description",
+        content: "Răspunsuri la întrebările frecvente despre anunțuri, oferte, mesaje și siguranță pe Ofry.",
+      },
+    ],
+  }),
 });
 
 const FAQ: { q: string; a: React.ReactNode }[] = [
@@ -23,7 +31,8 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     q: "Cum aflu când apare ce caut?",
     a: (
       <>
-        Caută ce te interesează, alege filtrele și apasă „Salvează căutarea”. Când apar anunțuri noi primești o notificare. Le găsești în{" "}
+        Caută ce te interesează, alege filtrele și apasă „Salvează căutarea”. Când apar anunțuri noi primești o
+        notificare. Le găsești în{" "}
         <Link to="/saved-searches" className="font-medium text-brand-ink underline">
           Căutări salvate
         </Link>
@@ -31,7 +40,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
       </>
     ),
   },
-  { q: "De ce văd un preț tăiat?", a: "Vânzătorul a redus prețul. Dacă ai salvat anunțul la favorite, ți-am trimis și o notificare." },
+  {
+    q: "De ce văd un preț tăiat?",
+    a: "Vânzătorul a redus prețul. Dacă ai salvat anunțul la favorite, ți-am trimis și o notificare.",
+  },
   {
     q: "Cum las o recenzie?",
     a: "După ce vânzătorul îți răspunde în mesaje, apare butonul „Evaluează” în conversație. Poți lăsa o singură recenzie pentru fiecare conversație.",

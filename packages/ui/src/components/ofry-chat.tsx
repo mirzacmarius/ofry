@@ -29,7 +29,12 @@ function MessageBubble({
       >
         {children}
         {time && (
-          <div className={cn("mt-1 flex items-center justify-end gap-1 text-[10px]", mine ? "text-primary-foreground/70" : "text-muted-foreground")}>
+          <div
+            className={cn(
+              "mt-1 flex items-center justify-end gap-1 text-[10px]",
+              mine ? "text-primary-foreground/70" : "text-muted-foreground",
+            )}
+          >
             {time}
             {mine && status === "read" && <CheckCheck className="size-3.5 text-highlight" />}
             {mine && status === "sent" && <Check className="size-3.5" />}
@@ -56,7 +61,9 @@ function OfferBubble({
   actions?: React.ReactNode;
   className?: string;
 }) {
-  const statusLabel = { pending: "Așteaptă răspuns", accepted: "Ofertă acceptată", declined: "Ofertă refuzată" }[status];
+  const statusLabel = { pending: "Așteaptă răspuns", accepted: "Ofertă acceptată", declined: "Ofertă refuzată" }[
+    status
+  ];
   return (
     <div className={cn("flex", mine ? "justify-end" : "justify-start", className)}>
       <div className="w-64 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-border">
@@ -113,11 +120,24 @@ function DateDivider({ children }: { children: React.ReactNode }) {
   );
 }
 
-function QuickReplies({ replies, onPick, className }: { replies: string[]; onPick?: (r: string) => void; className?: string }) {
+function QuickReplies({
+  replies,
+  onPick,
+  className,
+}: {
+  replies: string[];
+  onPick?: (r: string) => void;
+  className?: string;
+}) {
   return (
     <div className={cn("scroll-rail mx-0 scroll-px-0 gap-2 px-0", className)}>
       {replies.map((r) => (
-        <button key={r} type="button" onClick={() => onPick?.(r)} className="chip chip-sm bg-brand-soft text-brand-ink hover:bg-brand-soft/70">
+        <button
+          key={r}
+          type="button"
+          onClick={() => onPick?.(r)}
+          className="chip chip-sm bg-brand-soft text-brand-ink hover:bg-brand-soft/70"
+        >
           {r}
         </button>
       ))}
@@ -161,7 +181,12 @@ function ChatComposer({
       }}
     >
       {(extras || onAttach) && (
-        <button type="button" aria-label="Trimite o fotografie" onClick={onAttach} className="btn btn-ghost btn-icon shrink-0 rounded-full">
+        <button
+          type="button"
+          aria-label="Trimite o fotografie"
+          onClick={onAttach}
+          className="btn btn-ghost btn-icon shrink-0 rounded-full"
+        >
           <Paperclip />
         </button>
       )}
@@ -177,7 +202,11 @@ function ChatComposer({
           className="h-full min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-muted-foreground"
         />
         {extras && (
-          <button type="button" aria-label="Emoji" className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground">
+          <button
+            type="button"
+            aria-label="Emoji"
+            className="flex size-9 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
+          >
             <Smile className="size-5" />
           </button>
         )}
@@ -220,15 +249,31 @@ function ConversationRow({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center gap-3 rounded-2xl p-3 transition hover:bg-surface", active && "bg-brand-soft", className)}>
+    <div
+      className={cn(
+        "flex items-center gap-3 rounded-2xl p-3 transition hover:bg-surface",
+        active && "bg-brand-soft",
+        className,
+      )}
+    >
       <span className="relative">
         <Avatar name={name} size="md" online={online} />
-        {thumb && <img src={thumb} alt="" className="absolute -right-1 -bottom-1 size-6 rounded-md object-cover ring-2 ring-background" />}
+        {thumb && (
+          <img
+            src={thumb}
+            alt=""
+            className="absolute -right-1 -bottom-1 size-6 rounded-md object-cover ring-2 ring-background"
+          />
+        )}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline justify-between gap-2">
           <span className={cn("truncate text-sm", unread ? "font-bold" : "font-semibold")}>{name}</span>
-          <span className={cn("shrink-0 text-[11px]", unread ? "font-semibold text-brand-ink" : "text-muted-foreground")}>{time}</span>
+          <span
+            className={cn("shrink-0 text-[11px]", unread ? "font-semibold text-brand-ink" : "text-muted-foreground")}
+          >
+            {time}
+          </span>
         </div>
         <div className="truncate text-xs text-muted-foreground">{listing}</div>
         <div className="mt-0.5 flex items-center justify-between gap-2">
@@ -236,7 +281,9 @@ function ConversationRow({
             {typing ? <span className="font-medium text-brand-ink">scrie…</span> : last}
           </span>
           {typeof unread === "number" && unread > 0 && (
-            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">{unread}</span>
+            <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-primary px-1.5 text-[11px] font-bold text-primary-foreground">
+              {unread}
+            </span>
           )}
           {unread === true && <span className="size-2.5 shrink-0 rounded-full bg-primary" aria-label="Necitit" />}
         </div>

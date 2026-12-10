@@ -3,19 +3,19 @@ import { CATEGORIES, COUNTIES, FUELS, GEARBOXES, getCategory } from "@ofry/backe
 import { SheetCard } from "@ofry/ui/components/ofry-feedback";
 import { AffixField, PriceRange, Segmented, Switch } from "@ofry/ui/components/ofry-forms";
 import { cn } from "@ofry/ui/lib/utils";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
-import { Modal } from "@/components/modal";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listing-card";
+import { Modal } from "@/components/modal";
 import { SaveSearchButton } from "@/components/save-search-button";
-import { categoryName, formatNumber, formatPrice, subcategoryName } from "@/lib/format";
 import { useFirstView } from "@/lib/first-view";
 import { SEARCH_PAGE_SIZE } from "@/lib/first-view-queries";
+import { categoryName, formatNumber, formatPrice, subcategoryName } from "@/lib/format";
 import { rememberSearch } from "@/lib/local-history";
 
 type SearchParams = {
@@ -67,7 +67,16 @@ function validateSearch(raw: Record<string, unknown>): SearchParams {
 }
 
 /** Filters that only make sense inside one category, cleared when it changes. */
-const CATEGORY_FILTERS = { minYear: undefined, maxYear: undefined, maxMileage: undefined, fuel: undefined, gearbox: undefined, minRooms: undefined, minArea: undefined, maxArea: undefined };
+const CATEGORY_FILTERS = {
+  minYear: undefined,
+  maxYear: undefined,
+  maxMileage: undefined,
+  fuel: undefined,
+  gearbox: undefined,
+  minRooms: undefined,
+  minArea: undefined,
+  maxArea: undefined,
+};
 
 export const Route = createFileRoute("/search")({
   validateSearch,
@@ -84,7 +93,14 @@ const parseNumber = (s: string) => {
 };
 
 /** Number field that applies on Enter or when it loses focus. */
-function NumberFilter({ value, onCommit, ...props }: { value: number | undefined; onCommit: (n: number | undefined) => void } & Omit<React.ComponentProps<typeof AffixField>, "value" | "onChange">) {
+function NumberFilter({
+  value,
+  onCommit,
+  ...props
+}: { value: number | undefined; onCommit: (n: number | undefined) => void } & Omit<
+  React.ComponentProps<typeof AffixField>,
+  "value" | "onChange"
+>) {
   const [text, setText] = useState(value?.toString() ?? "");
   // Follow the address when it changes from outside (a cleared filter, the back button).
   const [shown, setShown] = useState(value);
@@ -114,10 +130,16 @@ function NumberFilter({ value, onCommit, ...props }: { value: number | undefined
 }
 
 function PriceFilter({ params, update }: FilterProps) {
-  const histogram = useQuery(api.listings.priceHistogram, { category: params.category, subcategory: params.subcategory });
+  const histogram = useQuery(api.listings.priceHistogram, {
+    category: params.category,
+    subcategory: params.subcategory,
+  });
   const free = params.maxPrice === 0;
   const max = histogram?.max ?? 0;
-  const fromAddress = (): [number, number] => [Math.min(params.minPrice ?? 0, max), Math.min(params.maxPrice ?? max, max)];
+  const fromAddress = (): [number, number] => [
+    Math.min(params.minPrice ?? 0, max),
+    Math.min(params.maxPrice ?? max, max),
+  ];
   const [range, setRange] = useState<[number, number]>(fromAddress);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Follow the address and the histogram's maximum when they change.
@@ -142,14 +164,29 @@ function PriceFilter({ params, update }: FilterProps) {
           onValueChange={(r) => {
             setRange(r);
             clearTimeout(timer.current);
-            timer.current = setTimeout(() => update({ minPrice: r[0] > 0 ? r[0] : undefined, maxPrice: r[1] < max ? r[1] : undefined }), 350);
+            timer.current = setTimeout(
+              () => update({ minPrice: r[0] > 0 ? r[0] : undefined, maxPrice: r[1] < max ? r[1] : undefined }),
+              350,
+            );
           }}
         />
       ) : (
         !free && (
           <div className="grid grid-cols-2 gap-2">
-            <NumberFilter end="lei" placeholder="De la" aria-label="Preț minim" value={params.minPrice} onCommit={(n) => update({ minPrice: n })} />
-            <NumberFilter end="lei" placeholder="Până la" aria-label="Preț maxim" value={params.maxPrice} onCommit={(n) => update({ maxPrice: n })} />
+            <NumberFilter
+              end="lei"
+              placeholder="De la"
+              aria-label="Preț minim"
+              value={params.minPrice}
+              onCommit={(n) => update({ minPrice: n })}
+            />
+            <NumberFilter
+              end="lei"
+              placeholder="Până la"
+              aria-label="Preț maxim"
+              value={params.maxPrice}
+              onCommit={(n) => update({ maxPrice: n })}
+            />
           </div>
         )
       )}
@@ -173,15 +210,31 @@ function CategoryFilters({ params, update }: FilterProps) {
         <div>
           <h3 className="mb-2 text-sm font-semibold">An fabricație</h3>
           <div className="grid grid-cols-2 gap-2">
-            <NumberFilter placeholder="De la" aria-label="An minim" value={params.minYear} onCommit={(n) => update({ minYear: n })} />
-            <NumberFilter placeholder="Până la" aria-label="An maxim" value={params.maxYear} onCommit={(n) => update({ maxYear: n })} />
+            <NumberFilter
+              placeholder="De la"
+              aria-label="An minim"
+              value={params.minYear}
+              onCommit={(n) => update({ minYear: n })}
+            />
+            <NumberFilter
+              placeholder="Până la"
+              aria-label="An maxim"
+              value={params.maxYear}
+              onCommit={(n) => update({ maxYear: n })}
+            />
           </div>
         </div>
       )}
       {attrs.includes("mileage") && (
         <div>
           <h3 className="mb-2 text-sm font-semibold">Kilometraj maxim</h3>
-          <NumberFilter end="km" placeholder="ex. 150 000" aria-label="Kilometraj maxim" value={params.maxMileage} onCommit={(n) => update({ maxMileage: n })} />
+          <NumberFilter
+            end="km"
+            placeholder="ex. 150 000"
+            aria-label="Kilometraj maxim"
+            value={params.maxMileage}
+            onCommit={(n) => update({ maxMileage: n })}
+          />
         </div>
       )}
       {attrs.includes("fuel") && (
@@ -189,7 +242,12 @@ function CategoryFilters({ params, update }: FilterProps) {
           <label className="mb-2 block text-sm font-semibold" htmlFor="fuel">
             Combustibil
           </label>
-          <select id="fuel" className="field" value={params.fuel ?? ""} onChange={(e) => update({ fuel: e.target.value || undefined })}>
+          <select
+            id="fuel"
+            className="field"
+            value={params.fuel ?? ""}
+            onChange={(e) => update({ fuel: e.target.value || undefined })}
+          >
             <option value="">Oricare</option>
             {FUELS.map((f) => (
               <option key={f}>{f}</option>
@@ -213,7 +271,10 @@ function CategoryFilters({ params, update }: FilterProps) {
         <div>
           <h3 className="mb-2 text-sm font-semibold">Camere</h3>
           <Segmented<string>
-            options={[{ value: "", label: "Oricâte" }, ...[1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n}+` }))]}
+            options={[
+              { value: "", label: "Oricâte" },
+              ...[1, 2, 3, 4].map((n) => ({ value: String(n), label: `${n}+` })),
+            ]}
             value={params.minRooms ? String(params.minRooms) : ""}
             onValueChange={(r) => update({ minRooms: r ? Number(r) : undefined })}
             size="sm"
@@ -225,8 +286,20 @@ function CategoryFilters({ params, update }: FilterProps) {
         <div>
           <h3 className="mb-2 text-sm font-semibold">Suprafață utilă</h3>
           <div className="grid grid-cols-2 gap-2">
-            <NumberFilter end="m²" placeholder="De la" aria-label="Suprafață minimă" value={params.minArea} onCommit={(n) => update({ minArea: n })} />
-            <NumberFilter end="m²" placeholder="Până la" aria-label="Suprafață maximă" value={params.maxArea} onCommit={(n) => update({ maxArea: n })} />
+            <NumberFilter
+              end="m²"
+              placeholder="De la"
+              aria-label="Suprafață minimă"
+              value={params.minArea}
+              onCommit={(n) => update({ minArea: n })}
+            />
+            <NumberFilter
+              end="m²"
+              placeholder="Până la"
+              aria-label="Suprafață maximă"
+              value={params.maxArea}
+              onCommit={(n) => update({ maxArea: n })}
+            />
           </div>
         </div>
       )}
@@ -245,7 +318,10 @@ function Filters({ params, update }: FilterProps) {
           <li>
             <button
               type="button"
-              className={cn("w-full rounded-md px-2.5 py-2 text-left hover:bg-surface", !params.category && "bg-surface font-semibold")}
+              className={cn(
+                "w-full rounded-md px-2.5 py-2 text-left hover:bg-surface",
+                !params.category && "bg-surface font-semibold",
+              )}
               onClick={() => update({ category: undefined, subcategory: undefined, ...CATEGORY_FILTERS })}
             >
               Toate categoriile
@@ -259,7 +335,13 @@ function Filters({ params, update }: FilterProps) {
                   "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left hover:bg-surface",
                   params.category === c.slug && "bg-surface font-semibold",
                 )}
-                onClick={() => update({ category: c.slug, subcategory: undefined, ...(params.category === c.slug ? {} : CATEGORY_FILTERS) })}
+                onClick={() =>
+                  update({
+                    category: c.slug,
+                    subcategory: undefined,
+                    ...(params.category === c.slug ? {} : CATEGORY_FILTERS),
+                  })
+                }
               >
                 <CategoryIcon icon={c.icon} className="size-4 shrink-0" />
                 {c.name}
@@ -368,30 +450,42 @@ function SearchPage() {
 
   const chips: { label: string; clear: Partial<SearchParams> }[] = [];
   if (params.q) chips.push({ label: `„${params.q}”`, clear: { q: undefined } });
-  if (params.category) chips.push({ label: categoryName(params.category), clear: { category: undefined, subcategory: undefined, ...CATEGORY_FILTERS } });
+  if (params.category)
+    chips.push({
+      label: categoryName(params.category),
+      clear: { category: undefined, subcategory: undefined, ...CATEGORY_FILTERS },
+    });
   if (params.category && params.subcategory)
     chips.push({ label: subcategoryName(params.category, params.subcategory), clear: { subcategory: undefined } });
   if (params.county) chips.push({ label: params.county, clear: { county: undefined } });
-  if (params.minPrice !== undefined) chips.push({ label: `de la ${formatPrice(params.minPrice)}`, clear: { minPrice: undefined } });
-  if (params.maxPrice !== undefined) chips.push({ label: params.maxPrice === 0 ? "Gratuite" : `până la ${formatPrice(params.maxPrice)}`, clear: { maxPrice: undefined } });
-  if (params.condition) chips.push({ label: params.condition === "new" ? "Nou" : "Folosit", clear: { condition: undefined } });
+  if (params.minPrice !== undefined)
+    chips.push({ label: `de la ${formatPrice(params.minPrice)}`, clear: { minPrice: undefined } });
+  if (params.maxPrice !== undefined)
+    chips.push({
+      label: params.maxPrice === 0 ? "Gratuite" : `până la ${formatPrice(params.maxPrice)}`,
+      clear: { maxPrice: undefined },
+    });
+  if (params.condition)
+    chips.push({ label: params.condition === "new" ? "Nou" : "Folosit", clear: { condition: undefined } });
   if (params.minYear !== undefined) chips.push({ label: `din ${params.minYear}`, clear: { minYear: undefined } });
   if (params.maxYear !== undefined) chips.push({ label: `până în ${params.maxYear}`, clear: { maxYear: undefined } });
-  if (params.maxMileage !== undefined) chips.push({ label: `max. ${formatNumber(params.maxMileage)} km`, clear: { maxMileage: undefined } });
+  if (params.maxMileage !== undefined)
+    chips.push({ label: `max. ${formatNumber(params.maxMileage)} km`, clear: { maxMileage: undefined } });
   if (params.fuel) chips.push({ label: params.fuel, clear: { fuel: undefined } });
   if (params.gearbox) chips.push({ label: `Cutie ${params.gearbox.toLowerCase()}`, clear: { gearbox: undefined } });
   if (params.minRooms) chips.push({ label: `${params.minRooms}+ camere`, clear: { minRooms: undefined } });
   if (params.minArea !== undefined) chips.push({ label: `de la ${params.minArea} m²`, clear: { minArea: undefined } });
-  if (params.maxArea !== undefined) chips.push({ label: `până la ${params.maxArea} m²`, clear: { maxArea: undefined } });
+  if (params.maxArea !== undefined)
+    chips.push({ label: `până la ${params.maxArea} m²`, clear: { maxArea: undefined } });
 
-  const title = params.subcategory && params.category
-    ? subcategoryName(params.category, params.subcategory)
-    : params.category
-      ? categoryName(params.category)
-      : params.q
-        ? `Rezultate pentru „${params.q}”`
-        : "Toate anunțurile";
-
+  const title =
+    params.subcategory && params.category
+      ? subcategoryName(params.category, params.subcategory)
+      : params.category
+        ? categoryName(params.category)
+        : params.q
+          ? `Rezultate pentru „${params.q}”`
+          : "Toate anunțurile";
 
   return (
     <div className="container-page py-4 sm:py-6">
@@ -406,7 +500,14 @@ function SearchPage() {
       >
         <div className="relative flex-1">
           <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[1.125rem] -translate-y-1/2 text-muted-foreground" />
-          <input className="field pl-10" placeholder="Ce cauți?" aria-label="Caută" enterKeyHint="search" value={q} onChange={(e) => setQ(e.target.value)} />
+          <input
+            className="field pl-10"
+            placeholder="Ce cauți?"
+            aria-label="Caută"
+            enterKeyHint="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
         </div>
         <button type="submit" className="btn btn-primary px-6">
           Caută
@@ -437,7 +538,12 @@ function SearchPage() {
               </span>
             }
             footer={
-              <button type="button" data-modal-skip className="btn btn-primary btn-lg w-full" onClick={() => setShowFilters(false)}>
+              <button
+                type="button"
+                data-modal-skip
+                className="btn btn-primary btn-lg w-full"
+                onClick={() => setShowFilters(false)}
+              >
                 <SlidersHorizontal />
                 {total === undefined
                   ? "Arată anunțurile"
@@ -464,7 +570,9 @@ function SearchPage() {
               value={params.sort ?? "newest"}
               disabled={!!params.q}
               title={params.q ? "Rezultatele căutării sunt ordonate după relevanță" : undefined}
-              onChange={(e) => update({ sort: e.target.value === "newest" ? undefined : (e.target.value as SearchParams["sort"]) })}
+              onChange={(e) =>
+                update({ sort: e.target.value === "newest" ? undefined : (e.target.value as SearchParams["sort"]) })
+              }
             >
               <option value="newest">Cele mai noi</option>
               <option value="price_asc">Preț crescător</option>
@@ -487,7 +595,12 @@ function SearchPage() {
                   {c.label} <X className="size-3" />
                 </button>
               ))}
-              <Link to="/search" search={{}} onClick={() => setQ("")} className="text-xs text-muted-foreground hover:underline">
+              <Link
+                to="/search"
+                search={{}}
+                onClick={() => setQ("")}
+                className="text-xs text-muted-foreground hover:underline"
+              >
                 Șterge filtrele
               </Link>
             </div>

@@ -1,30 +1,12 @@
 {
   "$schema": "./node_modules/bun/oxlintrc.schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "react",
-    "jsx-a11y",
-    "import",
-    "promise",
-    "oxc"
-  ],
+  "plugins": ["eslint", "typescript", "unicorn", "react", "jsx-a11y", "import", "promise", "oxc"],
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": [
-    "**/dist/**",
-    "**/routeTree.gen.ts",
-    "**/_generated/**",
-    "**/.alchemy/**",
-    "**/dev-dist/**"
-  ],
+  "ignorePatterns": ["**/dist/**", "**/routeTree.gen.ts", "**/_generated/**", "**/.alchemy/**", "**/dev-dist/**"],
   "rules": {
-    "eslint/max-depth": [
-      "error",
-      4
-    ],
+    "eslint/max-depth": ["error", 4],
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "error",
     "typescript/no-floating-promises": "error",

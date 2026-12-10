@@ -11,19 +11,19 @@ Live preview: open **`/design`** in the app (tokens, every component, phone mock
 
 ## Where things live
 
-| What | File |
-| --- | --- |
-| Tokens (colour, type, radius, shadow) | `packages/ui/src/styles/globals.css` |
-| Component classes (`.btn`, `.chip`, `.field`…) | `packages/ui/src/styles/components.css` |
-| Presentational React components | `packages/ui/src/components/ofry.tsx` (`PromoBanner`, `SectionHeader`, `Rating`, `ImageDots`) |
-| Form controls | `packages/ui/src/components/ofry-forms.tsx` |
-| Feedback surfaces | `packages/ui/src/components/ofry-feedback.tsx` |
-| Marketplace pieces | `packages/ui/src/components/ofry-market.tsx` |
-| Chat and offers | `packages/ui/src/components/ofry-chat.tsx` |
-| Posting and search flows | `packages/ui/src/components/ofry-flows.tsx` |
-| Live catalogue | `/design` (`apps/web/src/routes/design.tsx`, `apps/web/src/components/design/`) |
-| App components built on the system | `apps/web/src/components/` (`listing-card`, `category-tile`, `search-bar`, `bottom-nav`, `logo`) |
-| Font | Onest Variable, self-hosted subsets in `apps/web/src/assets/fonts` (one file covers Romanian; regenerate with `apps/web/scripts/subset-onest.py`) |
+| What                                           | File                                                                                                                                              |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tokens (colour, type, radius, shadow)          | `packages/ui/src/styles/globals.css`                                                                                                              |
+| Component classes (`.btn`, `.chip`, `.field`…) | `packages/ui/src/styles/components.css`                                                                                                           |
+| Presentational React components                | `packages/ui/src/components/ofry.tsx` (`PromoBanner`, `SectionHeader`, `Rating`, `ImageDots`)                                                     |
+| Form controls                                  | `packages/ui/src/components/ofry-forms.tsx`                                                                                                       |
+| Feedback surfaces                              | `packages/ui/src/components/ofry-feedback.tsx`                                                                                                    |
+| Marketplace pieces                             | `packages/ui/src/components/ofry-market.tsx`                                                                                                      |
+| Chat and offers                                | `packages/ui/src/components/ofry-chat.tsx`                                                                                                        |
+| Posting and search flows                       | `packages/ui/src/components/ofry-flows.tsx`                                                                                                       |
+| Live catalogue                                 | `/design` (`apps/web/src/routes/design.tsx`, `apps/web/src/components/design/`)                                                                   |
+| App components built on the system             | `apps/web/src/components/` (`listing-card`, `category-tile`, `search-bar`, `bottom-nav`, `logo`)                                                  |
+| Font                                           | Onest Variable, self-hosted subsets in `apps/web/src/assets/fonts` (one file covers Romanian; regenerate with `apps/web/scripts/subset-onest.py`) |
 
 The shadcn primitives in `packages/ui/src/components` read the same tokens, so
 `Button`, `Input`, dropdowns and toasts match automatically.
@@ -32,22 +32,22 @@ The shadcn primitives in `packages/ui/src/components` read the same tokens, so
 
 Always use the role, never a raw value. Every role has a dark-mode value.
 
-| Role | Tailwind | Use for |
-| --- | --- | --- |
-| `--background` | `bg-background` | Page background (white) |
-| `--surface` | `bg-surface` | Lavender grey: photo wells, inputs, spec boxes |
-| `--surface-strong` | `bg-surface-strong` | Hover on surfaces |
-| `--foreground` / `--ink` | `text-foreground`, `bg-ink` | Navy ink: text, the Vândut badge, neutral emphasis |
-| `--primary` = `--brand` | `bg-primary`, `bg-brand` | Violet: primary buttons, active chips and tabs, publish button, filled hearts |
-| `--brand-ink` | `text-brand-ink` | Violet text and links (Vezi toate) |
-| `--brand-soft` | `bg-brand-soft` | Lavender: positive badges, outline-button hover |
-| `--highlight` | `bg-highlight` | Yellow: Gratuit / Nou / Top badges, the logo dot |
-| `--promo` → `--promo-to` | `bg-linear-to-br from-promo to-promo-to` | Promo banner gradient |
-| `--ofry-tint-*` | `.tile-tinted` + `categoryTint(slug)` | Pastel category tiles (lavender, periwinkle, butter, mint, peach, sky, pink, slate) |
-| `--muted-foreground` | `text-muted-foreground` | Meta lines, help text |
-| `--border` | `border-border` | Hairlines on white panels |
-| `--price` | `text-price` | Prices (always bold, ink) |
-| `--favorite` | `text-favorite` | Filled heart (violet) |
+| Role                     | Tailwind                                 | Use for                                                                             |
+| ------------------------ | ---------------------------------------- | ----------------------------------------------------------------------------------- |
+| `--background`           | `bg-background`                          | Page background (white)                                                             |
+| `--surface`              | `bg-surface`                             | Lavender grey: photo wells, inputs, spec boxes                                      |
+| `--surface-strong`       | `bg-surface-strong`                      | Hover on surfaces                                                                   |
+| `--foreground` / `--ink` | `text-foreground`, `bg-ink`              | Navy ink: text, the Vândut badge, neutral emphasis                                  |
+| `--primary` = `--brand`  | `bg-primary`, `bg-brand`                 | Violet: primary buttons, active chips and tabs, publish button, filled hearts       |
+| `--brand-ink`            | `text-brand-ink`                         | Violet text and links (Vezi toate)                                                  |
+| `--brand-soft`           | `bg-brand-soft`                          | Lavender: positive badges, outline-button hover                                     |
+| `--highlight`            | `bg-highlight`                           | Yellow: Gratuit / Nou / Top badges, the logo dot                                    |
+| `--promo` → `--promo-to` | `bg-linear-to-br from-promo to-promo-to` | Promo banner gradient                                                               |
+| `--ofry-tint-*`          | `.tile-tinted` + `categoryTint(slug)`    | Pastel category tiles (lavender, periwinkle, butter, mint, peach, sky, pink, slate) |
+| `--muted-foreground`     | `text-muted-foreground`                  | Meta lines, help text                                                               |
+| `--border`               | `border-border`                          | Hairlines on white panels                                                           |
+| `--price`                | `text-price`                             | Prices (always bold, ink)                                                           |
+| `--favorite`             | `text-favorite`                          | Filled heart (violet)                                                               |
 
 Contrast: white on violet is 6.4:1, ink on yellow 12.5:1, white on the banner
 gradient's darker end 4.8:1. In dark mode the violet lightens and its text
@@ -57,15 +57,15 @@ turns dark.
 
 Onest, one family. Headings are semibold with slightly tight tracking.
 
-| Token | Size / line | Use |
-| --- | --- | --- |
-| `text-display` | 44 / 46 | Home hero on desktop |
-| `text-title` | 28 / 32 | Page titles, listing title on desktop, big prices |
-| `text-heading` | 22 / 26 | Section titles |
-| `text-lg` | 18 | Card prices on desktop, sub-sections |
-| `text-base` | 16 | Body |
-| `text-sm` | 14 | Secondary text, buttons |
-| `text-xs` | 12 | Meta |
+| Token          | Size / line | Use                                               |
+| -------------- | ----------- | ------------------------------------------------- |
+| `text-display` | 44 / 46     | Home hero on desktop                              |
+| `text-title`   | 28 / 32     | Page titles, listing title on desktop, big prices |
+| `text-heading` | 22 / 26     | Section titles                                    |
+| `text-lg`      | 18          | Card prices on desktop, sub-sections              |
+| `text-base`    | 16          | Body                                              |
+| `text-sm`      | 14          | Secondary text, buttons                           |
+| `text-xs`      | 12          | Meta                                              |
 
 Prices: `font-bold text-price`, formatted with `formatPrice()` (`1.850 lei`, `Gratuit`).
 
@@ -111,13 +111,13 @@ Prices: `font-bold text-price`, formatted with `formatPrice()` (`1.850 lei`, `Gr
 All of these are presentational: they take data and callbacks and hold at most
 their own UI state. Every one is shown on `/design`, in light and dark.
 
-| File | Components | Notes |
-| --- | --- | --- |
-| `ofry-forms` | `Switch`, `Checkbox`, `RadioCards`, `Segmented`, `Tabs`, `Stepper`, `PriceRange`, `RatingInput`, `AffixField` | Controlled or uncontrolled (`value` / `defaultValue`). `PriceRange` draws a histogram of the market above the slider. `AffixField` takes `start` / `end` slots. |
-| `ofry-feedback` | `Alert`, `SafetyTip`, `ToastCard`, `DialogCard`, `SheetCard`, `TooltipBubble`, `ProgressBar`, `ProgressRing`, `TypingDots`, `EmptyArt` | Alert tones: info, success, warning, danger. Toasts and tooltips are ink. Empty states pair `EmptyArt` with one verb button. |
-| `ofry-market` | `Avatar`, `AvatarStack`, `TrustBadge`, `SellerCard`, `PriceTag`, `FairPriceMeter`, `ListingRow`, `PromotedCard`, `KeyFacts`, `CollectionTile`, `Countdown`, `PlanCard`, `MapPreview`, `Sparkline`, `StatTile`, `NotificationItem`, `StepProgress`, `Pagination`, `formatLei` | Avatars without a photo get a pastel tint picked from the name. `FairPriceMeter` says Preț bun / Preț corect / Peste piață. `MapPreview` always shows an approximate zone, never an exact address. |
-| `ofry-chat` | `MessageBubble`, `OfferBubble`, `TypingBubble`, `DateDivider`, `QuickReplies`, `ChatComposer`, `ConversationRow` | Mine is violet with the tail bottom-right; theirs is grey. Offers are a gradient ticket with a status badge and Accept / Refuz while pending. |
-| `ofry-flows` | `PhotoUploader`, `ChoiceTile`, `SearchSuggest` | The first photo is the cover (2×2, yellow Copertă badge). `ChoiceTile` is a tinted tile with a check, for category pickers and onboarding. |
+| File            | Components                                                                                                                                                                                                                                                                   | Notes                                                                                                                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ofry-forms`    | `Switch`, `Checkbox`, `RadioCards`, `Segmented`, `Tabs`, `Stepper`, `PriceRange`, `RatingInput`, `AffixField`                                                                                                                                                                | Controlled or uncontrolled (`value` / `defaultValue`). `PriceRange` draws a histogram of the market above the slider. `AffixField` takes `start` / `end` slots.                                    |
+| `ofry-feedback` | `Alert`, `SafetyTip`, `ToastCard`, `DialogCard`, `SheetCard`, `TooltipBubble`, `ProgressBar`, `ProgressRing`, `TypingDots`, `EmptyArt`                                                                                                                                       | Alert tones: info, success, warning, danger. Toasts and tooltips are ink. Empty states pair `EmptyArt` with one verb button.                                                                       |
+| `ofry-market`   | `Avatar`, `AvatarStack`, `TrustBadge`, `SellerCard`, `PriceTag`, `FairPriceMeter`, `ListingRow`, `PromotedCard`, `KeyFacts`, `CollectionTile`, `Countdown`, `PlanCard`, `MapPreview`, `Sparkline`, `StatTile`, `NotificationItem`, `StepProgress`, `Pagination`, `formatLei` | Avatars without a photo get a pastel tint picked from the name. `FairPriceMeter` says Preț bun / Preț corect / Peste piață. `MapPreview` always shows an approximate zone, never an exact address. |
+| `ofry-chat`     | `MessageBubble`, `OfferBubble`, `TypingBubble`, `DateDivider`, `QuickReplies`, `ChatComposer`, `ConversationRow`                                                                                                                                                             | Mine is violet with the tail bottom-right; theirs is grey. Offers are a gradient ticket with a status badge and Accept / Refuz while pending.                                                      |
+| `ofry-flows`    | `PhotoUploader`, `ChoiceTile`, `SearchSuggest`                                                                                                                                                                                                                               | The first photo is the cover (2×2, yellow Copertă badge). `ChoiceTile` is a tinted tile with a check, for category pickers and onboarding.                                                         |
 
 ## Copy
 

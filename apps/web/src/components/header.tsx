@@ -57,7 +57,12 @@ export default function Header() {
               </span>
               <span className="hidden lg:inline">Mesaje</span>
             </Link>
-            <Link to="/notifications" className="btn btn-ghost btn-icon" activeProps={{ className: "bg-surface" }} aria-label="Notificări">
+            <Link
+              to="/notifications"
+              className="btn btn-ghost btn-icon"
+              activeProps={{ className: "bg-surface" }}
+              aria-label="Notificări"
+            >
               <span className="relative">
                 <Bell />
                 <NotificationBadge />

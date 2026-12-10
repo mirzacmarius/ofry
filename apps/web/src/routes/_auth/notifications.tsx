@@ -1,7 +1,7 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Doc } from "@ofry/backend/convex/_generated/dataModel";
 import { NotificationItem } from "@ofry/ui/components/ofry-market";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Bell, BellRing, CheckCheck, Clock, HandCoins, Search, TrendingDown } from "lucide-react";
 import type { ReactNode } from "react";
@@ -14,13 +14,14 @@ export const Route = createFileRoute("/_auth/notifications")({
   head: () => ({ meta: [{ title: "Notificări · Ofry.ro" }] }),
 });
 
-const LOOK: Record<Doc<"notifications">["kind"], { icon: ReactNode; tone: "brand" | "highlight" | "mint" | "peach" }> = {
-  offer: { icon: <HandCoins />, tone: "brand" },
-  offer_answer: { icon: <HandCoins />, tone: "brand" },
-  price_drop: { icon: <TrendingDown />, tone: "highlight" },
-  saved_search: { icon: <Search />, tone: "mint" },
-  expiring: { icon: <Clock />, tone: "peach" },
-};
+const LOOK: Record<Doc<"notifications">["kind"], { icon: ReactNode; tone: "brand" | "highlight" | "mint" | "peach" }> =
+  {
+    offer: { icon: <HandCoins />, tone: "brand" },
+    offer_answer: { icon: <HandCoins />, tone: "brand" },
+    price_drop: { icon: <TrendingDown />, tone: "highlight" },
+    saved_search: { icon: <Search />, tone: "mint" },
+    expiring: { icon: <Clock />, tone: "peach" },
+  };
 
 function NotificationsPage() {
   const notifications = useQuery(api.notifications.list);
@@ -32,7 +33,8 @@ function NotificationsPage() {
 
   const open = (n: NonNullable<typeof notifications>[number]) => {
     markRead({ id: n._id }).catch(() => {});
-    if (n.conversationId) return navigate({ to: "/messages/$conversationId", params: { conversationId: n.conversationId } });
+    if (n.conversationId)
+      return navigate({ to: "/messages/$conversationId", params: { conversationId: n.conversationId } });
     if (n.kind === "saved_search" && n.savedSearchId) {
       markSeen({ id: n.savedSearchId }).catch(() => {});
       return navigate({ to: "/saved-searches" });
@@ -74,8 +76,20 @@ function NotificationsPage() {
         <ul className="panel space-y-1 p-2">
           {notifications.map((n) => (
             <li key={n._id}>
-              <button type="button" className="block w-full rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40" onClick={() => open(n)}>
-                <NotificationItem icon={LOOK[n.kind].icon} tone={LOOK[n.kind].tone} title={n.title} body={n.body} time={timeAgo(n.at)} unread={!n.read} thumb={n.thumb} />
+              <button
+                type="button"
+                className="block w-full rounded-2xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40"
+                onClick={() => open(n)}
+              >
+                <NotificationItem
+                  icon={LOOK[n.kind].icon}
+                  tone={LOOK[n.kind].tone}
+                  title={n.title}
+                  body={n.body}
+                  time={timeAgo(n.at)}
+                  unread={!n.read}
+                  thumb={n.thumb}
+                />
               </button>
             </li>
           ))}
