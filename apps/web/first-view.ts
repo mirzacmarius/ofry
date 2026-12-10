@@ -76,13 +76,17 @@ export function firstView(): Plugin {
       handler(html, ctx) {
         if (!ctx.bundle || !convex) return html;
         const script = firstViewScript(convex, routeFiles(ctx.bundle, html));
-        return {
-          html,
-          tags: [
-            { tag: "link", attrs: { rel: "preconnect", href: convex }, injectTo: "head-prepend" },
-            { tag: "script", children: script, injectTo: "head-prepend" },
-          ],
-        };
+        // After <meta charset> and the viewport, which browsers want in the first 1024 bytes
+        // (Lighthouse's charset audit), and before the stylesheet, which an inline script
+        // after it would wait for.
+        const anchor = /<meta name="viewport"[^>]*>/.exec(html);
+        if (!anchor || /<link rel="stylesheet"/.test(html.slice(0, anchor.index))) {
+          throw new Error("first-view: index.html needs its viewport <meta> before any stylesheet");
+        }
+        const end = anchor.index + anchor[0].length;
+        const out = `${html.slice(0, end)}\n    <link rel="preconnect" href="${convex}">\n    <script>${script}</script>${html.slice(end)}`;
+        if (!/<meta charset/i.test(out.slice(0, 1024))) throw new Error("first-view: <meta charset> must stay in index.html's first 1024 bytes");
+        return out;
       },
     },
   };
