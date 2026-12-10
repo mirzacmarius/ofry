@@ -63,6 +63,11 @@ jobs:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
         if: steps.config.outputs.ready == 'true'
+      # Everything after the install runs on the Bun canary that package.json pins
+      # (devDependencies `bun`); packageManager's Bun only installs it.
+      - name: Use the pinned Bun canary
+        if: steps.config.outputs.ready == 'true'
+        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Deploy Convex backend
         if: steps.config.outputs.ready == 'true'
         working-directory: packages/backend

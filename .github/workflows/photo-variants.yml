@@ -34,6 +34,10 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
+      # Everything after the install runs on the Bun canary that package.json pins
+      # (devDependencies `bun`); packageManager's Bun only installs it.
+      - name: Use the pinned Bun canary
+        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
       - name: Install sharp
         working-directory: ${{ runner.temp }}
         run: npm install --no-save --no-audit --no-fund sharp@0.35.6

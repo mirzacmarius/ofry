@@ -13,13 +13,13 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
+        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run lint"],
         "when": "always",
         "seconds": 30
       },
       {
         "id": "typecheck",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run check-types"],
+        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run check-types"],
         "when": "always",
         "seconds": 90,
         "env": {
@@ -30,7 +30,7 @@
       },
       {
         "id": "test",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
+        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run test"],
         "when": "always",
         "seconds": 40,
         "env": { "TURBO_TELEMETRY_DISABLED": "1" }

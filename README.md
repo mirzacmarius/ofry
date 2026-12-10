@@ -28,8 +28,11 @@ packages/ui            Shared shadcn/ui primitives
 
 ## Local development
 
+Ofry runs on the Bun canary that `package.json` pins in `devDependencies` (`bun`, now 1.4.5-canary.20261209.1). `packageManager`'s stable Bun only installs it; after `bun install`, put `node_modules/.bin` first on your `PATH`, as CI does, so `bun` is the canary:
+
 ```bash
 bun install
+export PATH="$PWD/node_modules/.bin:$PATH"   # bun --revision says 1.4.6-canary…
 bun run dev:setup          # create/link a Convex project (writes packages/backend/.env.local)
 
 cd packages/backend
