@@ -469,7 +469,7 @@ function SearchPage() {
             </EmptyState>
           ) : (
             <>
-              <ListingGrid listings={results} />
+              <ListingGrid listings={results} inFirstView />
               <div className="mt-6 flex justify-center">
                 {status === "CanLoadMore" && (
                   <button type="button" className="btn btn-secondary" onClick={() => loadMore(PAGE_SIZE)}>

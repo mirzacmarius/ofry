@@ -34,7 +34,6 @@ import { toast } from "sonner";
 
 import { FavoriteButton } from "@/components/favorite-button";
 import { ListingGrid } from "@/components/listing-card";
-import Loader from "@/components/loader";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReportDialog } from "@/components/report-dialog";
 import { rememberListing } from "@/lib/local-history";
@@ -43,6 +42,29 @@ import { categoryName, errorMessage, formatNumber, formatPrice, monthYear, subca
 export const Route = createFileRoute("/listing/$id")({
   component: ListingPage,
 });
+
+/**
+ * Holds the listing page's shape while it loads, at least a screen tall, so the footer stays
+ * below the first view instead of jumping down when the listing arrives.
+ */
+function ListingSkeleton() {
+  return (
+    <div className="container-page min-h-svh pt-2 pb-28 sm:pt-6 lg:pb-6" aria-busy="true">
+      <div className="mb-3 h-10 lg:hidden" />
+      <div className="mb-5 hidden h-5 lg:block" />
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="min-w-0 space-y-7">
+          <div className="surface aspect-square animate-pulse rounded-3xl sm:aspect-[4/3]" />
+          <div className="space-y-3">
+            <div className="h-7 w-3/4 animate-pulse rounded bg-surface" />
+            <div className="h-8 w-1/3 animate-pulse rounded bg-surface" />
+          </div>
+        </div>
+        <div className="hidden h-64 animate-pulse rounded-3xl bg-surface lg:block" />
+      </div>
+    </div>
+  );
+}
 
 function Gallery({ images, title }: { images: { url: string | null; thumbUrl: string | null }[]; title: string }) {
   const [index, setIndex] = useState(0);
@@ -269,7 +291,7 @@ function ListingPage() {
     rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
   }, [listing]);
 
-  if (listing === undefined) return <Loader />;
+  if (listing === undefined) return <ListingSkeleton />;
   if (listing === null) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">
