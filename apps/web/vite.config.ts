@@ -5,6 +5,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
 import { budgets } from "./budgets.ts";
+import { assetsOnFirstUse, precacheShellOnly, pwaOutDir } from "./pwa.ts";
 
 export default defineConfig({
   server: {
@@ -20,9 +21,14 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     react(),
+    pwaOutDir(),
     VitePWA({
       registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
+        manifestTransforms: [precacheShellOnly],
+        runtimeCaching: [assetsOnFirstUse],
+      },
       manifest: {
         name: "Ofry.ro",
         short_name: "Ofry",
