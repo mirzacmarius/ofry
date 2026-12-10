@@ -14,8 +14,8 @@ import { AffixField, RadioCards, Switch } from "@ofry/ui/components/ofry-forms";
 import { useMutation } from "convex/react";
 import { Gift, Loader2, PackageCheck, Phone, Recycle } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { CategoryIcon, categoryShortName, categoryTintName } from "@/components/category-icon";
 import { errorMessage, uploadErrorMessage } from "@/lib/format";
 import { uploadImage } from "@/lib/upload";

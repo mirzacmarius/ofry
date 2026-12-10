@@ -30,8 +30,8 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ListingGrid } from "@/components/listing-card";
 import Loader from "@/components/loader";
