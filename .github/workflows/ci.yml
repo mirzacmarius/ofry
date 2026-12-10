@@ -96,8 +96,12 @@ jobs:
           git checkout -q FETCH_HEAD
       - name: Setup
         uses: ./.github/actions/setup
+      # In random order (the seed is printed, and --seed=<it> replays it), each file with its
+      # own modules. One shard: the suite takes 0.2 s of its 30 s budget on 4 cores.
       - name: Tests
-        run: bash .github/scripts/within.sh 30 tests -- bun run test
+        run: bash .github/scripts/within.sh 30 tests -- bun run test --reporter=junit --reporter-outfile="$RUNNER_TEMP/tests.xml"
+      - name: Every test file ran, none skipped
+        run: bun .github/scripts/ran-every-test.ts packages/backend "$RUNNER_TEMP/tests.xml"
       - name: Budgets
         env:
           GITHUB_TOKEN: ${{ github.token }}

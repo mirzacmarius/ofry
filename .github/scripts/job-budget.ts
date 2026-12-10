@@ -11,13 +11,19 @@ import { appendFile } from "node:fs/promises";
 const BUDGETS = { waiting: 5, setup: 15, job: 35 };
 
 const jobName = process.argv.at(2);
-const { GITHUB_API_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_RUN_ATTEMPT, GITHUB_TOKEN, GITHUB_STEP_SUMMARY } =
-  process.env;
+const {
+  GITHUB_API_URL,
+  GITHUB_REPOSITORY,
+  GITHUB_RUN_ID,
+  GITHUB_RUN_ATTEMPT,
+  GITHUB_TOKEN,
+  GITHUB_STEP_SUMMARY,
+  SETUP_ENDED_AT,
+} = process.env;
 if (jobName === undefined || GITHUB_TOKEN === undefined)
   throw new Error("usage: GITHUB_TOKEN=… bun .github/scripts/job-budget.ts <job name>");
 
-type Step = { name: string; started_at: string | null; completed_at: string | null };
-type Job = { name: string; created_at: string; started_at: string; steps: Step[] };
+type Job = { name: string; created_at: string; started_at: string };
 
 const response = await fetch(
   `${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs?per_page=100`,
@@ -29,14 +35,19 @@ const job = jobs.find((candidate) => candidate.name === jobName);
 if (!job)
   throw new Error(`No job named "${jobName}" in this run: ${jobs.map((candidate) => candidate.name).join(", ")}`);
 
+// When setup ended, by the runner's clock: .github/actions/setup's last step notes it. Not
+// the API's "Setup" step, whose end GitHub records a moment late: a fast job read it unset.
+// started_at is whole seconds, rounded down, so setup and job read up to 1 s long, not short.
+const setupEndedAt = Number(SETUP_ENDED_AT);
+if (!SETUP_ENDED_AT || !Number.isFinite(setupEndedAt))
+  throw new Error(`SETUP_ENDED_AT is not set: the job "${jobName}" must set up with ./.github/actions/setup`);
+
 const seconds = (from: string, to: string | number) =>
-  ((typeof to === "number" ? to : Date.parse(to)) - Date.parse(from)) / 1000;
-const setupStep = job.steps.find((step) => step.name === "Setup");
-if (!setupStep?.completed_at) throw new Error(`The job "${jobName}" has no finished step named "Setup"`);
+  Math.round(((typeof to === "number" ? to : Date.parse(to)) - Date.parse(from)) / 100) / 10;
 
 const measured = {
   waiting: seconds(job.created_at, job.started_at),
-  setup: seconds(job.started_at, setupStep.completed_at),
+  setup: seconds(job.started_at, setupEndedAt * 1000),
   job: seconds(job.started_at, Date.now()),
 };
 
