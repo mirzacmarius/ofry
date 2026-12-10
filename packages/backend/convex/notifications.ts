@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
+import { thumbOf } from "./lib/cards";
 import { getUser, requireUser } from "./lib/session";
 
 export const list = query({
@@ -16,7 +17,8 @@ export const list = query({
     return await Promise.all(
       rows.map(async (n) => {
         const listing = n.listingId ? await ctx.db.get(n.listingId) : null;
-        const thumb = listing?.images[0] ? await ctx.storage.getUrl(listing.images[0]) : null;
+        const file = listing ? thumbOf(listing) : undefined;
+        const thumb = file ? await ctx.storage.getUrl(file) : null;
         return { ...n, thumb };
       }),
     );

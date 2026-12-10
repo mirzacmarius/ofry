@@ -13,7 +13,7 @@ import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { authClient } from "@/lib/auth-client";
 import { errorMessage, uploadErrorMessage } from "@/lib/format";
-import { uploadImage } from "@/lib/upload";
+import { THUMB, uploadImage } from "@/lib/upload";
 
 export const Route = createFileRoute("/_auth/account")({
   component: AccountPage,
@@ -78,7 +78,7 @@ function AvatarPicker({ me }: { me: Me }) {
           if (!file) return;
           setBusy(true);
           try {
-            await setAvatar({ storageId: await uploadImage(file, generateUploadUrl) });
+            await setAvatar({ storageId: await uploadImage(file, generateUploadUrl, THUMB) });
             toast.success("Poza de profil a fost schimbată");
           } catch (err) {
             toast.error(uploadErrorMessage(err));

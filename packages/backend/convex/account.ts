@@ -2,6 +2,7 @@ import { ConvexError, v } from "convex/values";
 
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
+import { filesOf } from "./lib/cards";
 import { COUNTIES, DAY_MS } from "./lib/constants";
 import { getProfile } from "./lib/profile";
 import { getUser, requireUser } from "./lib/session";
@@ -176,7 +177,7 @@ export const purgeUserData = internalMutation({
       .withIndex("by_seller", (i) => i.eq("sellerId", userId))
       .collect();
     for (const l of listings) {
-      for (const img of l.images) await ctx.storage.delete(img);
+      for (const file of filesOf(l)) await ctx.storage.delete(file);
       await deleteAll(ctx, "favorites", await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
       await deleteAll(ctx, "reports", await ctx.db.query("reports").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
       await deleteViews(ctx, l._id);

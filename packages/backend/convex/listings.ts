@@ -5,7 +5,7 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
-import { toCard } from "./lib/cards";
+import { filesOf, toCard } from "./lib/cards";
 import { countView, deleteViews, viewsOf } from "./lib/views";
 import { DAY_MS, formatLei, getCategory, getSubcategory, LISTING_DAYS, MAX_IMAGES, RENEW_WINDOW_DAYS } from "./lib/constants";
 import { notify } from "./lib/notify";
@@ -42,6 +42,7 @@ function validate(input: {
   subcategory: string;
   city: string;
   images: Id<"_storage">[];
+  thumbs?: (Id<"_storage"> | null)[];
 }) {
   const title = input.title.trim();
   if (title.length < 3 || title.length > 100) {
@@ -61,6 +62,9 @@ function validate(input: {
   }
   if (input.images.length > MAX_IMAGES) {
     throw new ConvexError(`Poți adăuga cel mult ${MAX_IMAGES} imagini.`);
+  }
+  if (input.thumbs && input.thumbs.length !== input.images.length) {
+    throw new ConvexError("O poză nu a putut fi folosită. Încarc-o din nou.");
   }
 }
 
@@ -260,11 +264,16 @@ export const get = query({
     if (listing.status === "inactive" && !isOwner) return null;
 
     const images = await Promise.all(
-      listing.images.map(async (storageId) => ({
-        // Only the owner needs the ids (to edit); others could misuse them in uploads.
-        storageId: isOwner ? storageId : null,
-        url: await ctx.storage.getUrl(storageId),
-      })),
+      listing.images.map(async (storageId, i) => {
+        const thumbId = listing.thumbs?.[i] ?? null;
+        return {
+          // Only the owner needs the ids (to edit); others could misuse them in uploads.
+          storageId: isOwner ? storageId : null,
+          thumbId: isOwner ? thumbId : null,
+          url: await ctx.storage.getUrl(storageId),
+          thumbUrl: thumbId ? await ctx.storage.getUrl(thumbId) : null,
+        };
+      }),
     );
     const favorite = user
       ? await ctx.db
@@ -386,7 +395,7 @@ export const create = mutation({
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
     validate(args);
-    await checkFreshImages(ctx, args.images);
+    await checkFreshImages(ctx, [...args.images, ...(args.thumbs ?? []).filter((t) => t !== null)]);
     const id = await ctx.db.insert("listings", {
       ...args,
       title: args.title.trim(),
@@ -419,7 +428,8 @@ export const update = mutation({
   handler: async (ctx, { id, ...fields }) => {
     const listing = await getOwned(ctx, id);
     validate(fields);
-    await checkFreshImages(ctx, fields.images, listing.images);
+    const thumbs = (fields.thumbs ?? []).filter((t) => t !== null);
+    await checkFreshImages(ctx, [...fields.images, ...thumbs], filesOf(listing));
     const price = Math.round(fields.price);
     // Remember the old price when it goes down so buyers see the reduction.
     const reference = listing.previousPrice ?? listing.price;
@@ -429,12 +439,15 @@ export const update = mutation({
         : price >= reference
           ? { previousPrice: undefined, priceDroppedAt: undefined }
           : {};
-    // Delete images that were removed from the listing.
-    for (const old of listing.images) {
-      if (!fields.images.includes(old)) await ctx.storage.delete(old);
+    // Delete photos and small copies that were removed from the listing.
+    const kept = new Set<Id<"_storage">>([...fields.images, ...thumbs]);
+    for (const old of filesOf(listing)) {
+      if (!kept.has(old)) await ctx.storage.delete(old);
     }
     await ctx.db.patch(id, {
       ...fields,
+      // Set even when absent, so an older client's edit cannot leave copies of photos it removed.
+      thumbs: fields.thumbs,
       title: fields.title.trim(),
       description: fields.description.trim(),
       city: fields.city.trim(),
@@ -526,7 +539,7 @@ export const remove = mutation({
   args: { id: v.id("listings") },
   handler: async (ctx, args) => {
     const listing = await getOwned(ctx, args.id);
-    for (const img of listing.images) await ctx.storage.delete(img);
+    for (const file of filesOf(listing)) await ctx.storage.delete(file);
     const favorites = await ctx.db
       .query("favorites")
       .withIndex("by_listing", (i) => i.eq("listingId", args.id))

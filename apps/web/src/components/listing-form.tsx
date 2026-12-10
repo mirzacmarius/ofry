@@ -18,9 +18,10 @@ import { useRef, useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 import { CategoryIcon, categoryShortName, categoryTintName } from "@/components/category-icon";
 import { errorMessage, uploadErrorMessage } from "@/lib/format";
-import { uploadImage } from "@/lib/upload";
+import { uploadPhoto } from "@/lib/upload";
 
-export type UploadedImage = { storageId: Id<"_storage">; url: string | null };
+/** A listing photo and its small copy for cards (null on photos that could not be resized, and on older listings). */
+export type UploadedImage = { storageId: Id<"_storage">; thumbId: Id<"_storage"> | null; url: string | null };
 
 export type ListingFormValues = {
   title: string;
@@ -83,6 +84,7 @@ export function toListingArgs(v: ListingFormValues) {
     city: v.city,
     phone: v.phone.trim() || undefined,
     images: v.images.map((i) => i.storageId),
+    thumbs: v.images.map((i) => i.thumbId),
     year: has("year") ? num(v.year) : undefined,
     mileage: has("mileage") ? num(v.mileage) : undefined,
     fuel: has("fuel") ? v.fuel || undefined : undefined,
@@ -138,8 +140,8 @@ function ImageUploader({
     const added: UploadedImage[] = [];
     for (const file of selected) {
       try {
-        const storageId = await uploadImage(file, generateUploadUrl);
-        added.push({ storageId, url: URL.createObjectURL(file) });
+        const { storageId, thumbId } = await uploadPhoto(file, generateUploadUrl);
+        added.push({ storageId, thumbId, url: URL.createObjectURL(file) });
       } catch (err) {
         toast.error(uploadErrorMessage(err));
       } finally {

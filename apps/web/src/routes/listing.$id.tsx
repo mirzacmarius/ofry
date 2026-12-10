@@ -34,7 +34,6 @@ import { useEffect, useState } from "react";
 import { toast } from "@/lib/toast";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ListingGrid } from "@/components/listing-card";
-import Loader from "@/components/loader";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReportDialog } from "@/components/report-dialog";
 import { rememberListing } from "@/lib/local-history";
@@ -44,9 +43,33 @@ export const Route = createFileRoute("/listing/$id")({
   component: ListingPage,
 });
 
-function Gallery({ images, title }: { images: { url: string | null }[]; title: string }) {
+/**
+ * Holds the listing page's shape while it loads, at least a screen tall, so the footer stays
+ * below the first view instead of jumping down when the listing arrives.
+ */
+function ListingSkeleton() {
+  return (
+    <div className="container-page min-h-svh pt-2 pb-28 sm:pt-6 lg:pb-6" aria-busy="true">
+      <div className="mb-3 h-10 lg:hidden" />
+      <div className="mb-5 hidden h-5 lg:block" />
+      <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
+        <div className="min-w-0 space-y-7">
+          <div className="surface aspect-square animate-pulse rounded-3xl sm:aspect-[4/3]" />
+          <div className="space-y-3">
+            <div className="h-7 w-3/4 animate-pulse rounded bg-surface" />
+            <div className="h-8 w-1/3 animate-pulse rounded bg-surface" />
+          </div>
+        </div>
+        <div className="hidden h-64 animate-pulse rounded-3xl bg-surface lg:block" />
+      </div>
+    </div>
+  );
+}
+
+function Gallery({ images, title }: { images: { url: string | null; thumbUrl: string | null }[]; title: string }) {
   const [index, setIndex] = useState(0);
-  const urls = images.map((i) => i.url).filter((u): u is string => !!u);
+  const shown = images.flatMap((i) => (i.url ? [{ url: i.url, thumb: i.thumbUrl ?? i.url }] : []));
+  const urls = shown.map((i) => i.url);
   if (urls.length === 0) {
     return (
       <div className="surface flex aspect-[4/3] items-center justify-center rounded-3xl text-muted-foreground">
@@ -58,7 +81,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
   return (
     <div>
       <div className="surface relative aspect-square overflow-hidden rounded-3xl sm:aspect-[4/3]">
-        <img src={urls[index]} alt={title} className="size-full object-contain" />
+        <img src={urls[index]} alt={title} fetchPriority={index === 0 ? "high" : "auto"} className="size-full object-contain" />
         {urls.length > 1 && (
           <>
             <button type="button" aria-label="Poza anterioară" onClick={() => go(-1)} className="icon-btn absolute top-1/2 left-3 -translate-y-1/2">
@@ -76,7 +99,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
       <ImageDots count={urls.length} active={index} className="mt-3 sm:hidden" />
       {urls.length > 1 && (
         <div className="mt-3 hidden gap-2 overflow-x-auto pb-1 sm:flex">
-          {urls.map((url, i) => (
+          {shown.map(({ url, thumb }, i) => (
             <button
               key={url}
               type="button"
@@ -87,7 +110,7 @@ function Gallery({ images, title }: { images: { url: string | null }[]; title: s
                 i === index ? "ring-foreground" : "opacity-70 ring-transparent hover:opacity-100",
               )}
             >
-              <img src={url} alt="" className="size-full object-cover" />
+              <img src={thumb} alt="" loading="lazy" decoding="async" className="size-full object-cover" />
             </button>
           ))}
         </div>
@@ -265,10 +288,10 @@ function ListingPage() {
   useEffect(() => {
     if (!listing || listing.isOwner || listing.status !== "active") return;
     const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area } = listing;
-    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area, imageUrl: listing.images[0]?.url ?? null });
+    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
   }, [listing]);
 
-  if (listing === undefined) return <Loader />;
+  if (listing === undefined) return <ListingSkeleton />;
   if (listing === null) {
     return (
       <div className="mx-auto max-w-md px-4 py-20 text-center">

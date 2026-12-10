@@ -51,6 +51,8 @@ export const listingFields = {
   county: v.string(),
   city: v.string(),
   images: v.array(v.id("_storage")),
+  /** 400 px copies of `images` for cards and thumbnails, in the same order; null where none could be made. Missing on older listings. */
+  thumbs: v.optional(v.array(v.union(v.id("_storage"), v.null()))),
   phone: v.optional(v.string()),
   // Category specific attributes
   year: v.optional(v.number()),
@@ -102,13 +104,13 @@ export default defineSchema({
     avatarId: v.optional(v.id("_storage")),
   }).index("by_user", ["userId"]),
 
-  /** Views per listing per day (day = days since 1970, UTC), for the seller charts. */
   /** Total views per listing, kept off the listing so a view does not re-run every query over listings. */
   listingViews: defineTable({
     listingId: v.id("listings"),
     views: v.number(),
   }).index("by_listing", ["listingId"]),
 
+  /** Views per listing per day (day = days since 1970, UTC), for the seller charts. */
   dailyViews: defineTable({
     listingId: v.id("listings"),
     sellerId: v.string(),

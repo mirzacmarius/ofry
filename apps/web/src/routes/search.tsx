@@ -497,7 +497,7 @@ function SearchPage() {
             <>
               {/* Keeps the heading order h1, h2, h3 for the cards' titles. */}
               <h2 className="sr-only">Rezultate</h2>
-              <ListingGrid listings={results} />
+              <ListingGrid listings={results} inFirstView />
               <div className="mt-6 flex justify-center">
                 {status === "CanLoadMore" && (
                   <button type="button" className="btn btn-secondary" onClick={() => loadMore(PAGE_SIZE)}>
