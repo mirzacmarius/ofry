@@ -1,5 +1,5 @@
 import { cn } from "@ofry/ui/lib/utils";
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 
 /**
@@ -7,7 +7,17 @@ import { createPortal } from "react-dom";
  * (like a sheet) and in the middle on bigger screens. Closes on Escape and on
  * a click outside.
  */
-export function Modal({ open, onClose, children, className }: { open: boolean; onClose: () => void; children: ReactNode; className?: string }) {
+export function Modal({
+  open,
+  onClose,
+  children,
+  className,
+}: {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -45,4 +55,5 @@ export function Modal({ open, onClose, children, className }: { open: boolean; o
 }
 
 /** Rounded-top on phones so a dialog reads as a sheet there. */
-export const sheetOnPhone = "max-w-none rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-sm sm:rounded-b-3xl";
+export const sheetOnPhone =
+  "max-w-none rounded-b-none pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:max-w-sm sm:rounded-b-3xl";

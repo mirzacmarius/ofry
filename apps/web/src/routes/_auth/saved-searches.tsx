@@ -2,15 +2,15 @@ import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
 import { getCategory } from "@ofry/backend/convex/lib/constants";
 import { Switch } from "@ofry/ui/components/ofry-forms";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { BellRing, Search, Trash2 } from "lucide-react";
 
-import { toast } from "@/lib/toast";
 import { CategoryIcon, categoryTintName } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { errorMessage } from "@/lib/format";
 import { filterLabels, pickFilters, searchTitle } from "@/lib/search-labels";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/_auth/saved-searches")({
   component: SavedSearchesPage,
@@ -41,7 +41,9 @@ function SavedSearchesPage() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-6">
       <h1 className="text-heading font-semibold">Căutări salvate</h1>
-      <p className="mt-1 mb-6 text-sm text-muted-foreground">Îți spunem când apar anunțuri noi care se potrivesc. Salvezi o căutare din pagina de rezultate.</p>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">
+        Îți spunem când apar anunțuri noi care se potrivesc. Salvezi o căutare din pagina de rezultate.
+      </p>
       {saved === undefined ? (
         <div className="space-y-3">
           {[0, 1].map((i) => (
@@ -68,10 +70,18 @@ function SavedSearchesPage() {
             return (
               <li key={s._id} className="panel p-4 sm:p-5">
                 <div className="flex items-start gap-4">
-                  <button type="button" onClick={() => open(s._id, params)} className="flex min-w-0 flex-1 items-start gap-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40 rounded-xl">
+                  <button
+                    type="button"
+                    onClick={() => open(s._id, params)}
+                    className="flex min-w-0 flex-1 items-start gap-4 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring/40 rounded-xl"
+                  >
                     <span
                       className="tile-tinted flex size-14 shrink-0 items-center justify-center rounded-2xl [&_svg]:size-6"
-                      style={{ "--tile-tint": `var(--ofry-tint-${category ? categoryTintName(category.slug) : "lavender"})` } as React.CSSProperties}
+                      style={
+                        {
+                          "--tile-tint": `var(--ofry-tint-${category ? categoryTintName(category.slug) : "lavender"})`,
+                        } as React.CSSProperties
+                      }
                     >
                       {category ? <CategoryIcon icon={category.icon} /> : <Search />}
                     </span>
@@ -88,17 +98,28 @@ function SavedSearchesPage() {
                       </span>
                     </span>
                   </button>
-                  {s.newCount > 0 && <span className="badge badge-highlight shrink-0">{s.newCount === 1 ? "1 nou" : `${s.newCount} noi`}</span>}
+                  {s.newCount > 0 && (
+                    <span className="badge badge-highlight shrink-0">
+                      {s.newCount === 1 ? "1 nou" : `${s.newCount} noi`}
+                    </span>
+                  )}
                 </div>
                 <div className="mt-4 flex items-center gap-3 border-t border-border pt-4">
                   <Switch
                     className="flex-1"
                     checked={s.notify}
-                    onCheckedChange={(on) => run(() => setNotify({ id: s._id, notify: on }), on ? "Notificări pornite" : "Notificări oprite")}
+                    onCheckedChange={(on) =>
+                      run(() => setNotify({ id: s._id, notify: on }), on ? "Notificări pornite" : "Notificări oprite")
+                    }
                     label="Notificări"
                     description="Te anunțăm în Ofry când apar anunțuri noi"
                   />
-                  <button type="button" aria-label="Șterge căutarea" className="btn btn-ghost btn-icon text-muted-foreground" onClick={() => run(() => remove({ id: s._id }), "Căutare ștearsă")}>
+                  <button
+                    type="button"
+                    aria-label="Șterge căutarea"
+                    className="btn btn-ghost btn-icon text-muted-foreground"
+                    onClick={() => run(() => remove({ id: s._id }), "Căutare ștearsă")}
+                  >
                     <Trash2 />
                   </button>
                 </div>

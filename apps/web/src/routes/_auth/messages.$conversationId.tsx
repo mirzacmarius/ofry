@@ -3,16 +3,16 @@ import type { Id } from "@ofry/backend/convex/_generated/dataModel";
 import { ChatComposer, DateDivider, MessageBubble, OfferBubble, QuickReplies } from "@ofry/ui/components/ofry-chat";
 import { Avatar } from "@ofry/ui/components/ofry-market";
 import { cn } from "@ofry/ui/lib/utils";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowLeft, HandCoins, ImageOff, Loader2, Star } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
-import { toast } from "@/lib/toast";
 import Loader from "@/components/loader";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReviewDialog } from "@/components/review-dialog";
 import { clockTime, dayLabel, errorMessage, formatPrice, uploadErrorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { uploadImage } from "@/lib/upload";
 
 export const Route = createFileRoute("/_auth/messages/$conversationId")({
@@ -104,7 +104,9 @@ function ConversationPage() {
         <Avatar name={thread.otherName} size="md" />
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{thread.otherName}</div>
-          <div className="truncate text-xs text-muted-foreground">{thread.role === "seller" ? "Cumpărător interesat" : "Vânzător"}</div>
+          <div className="truncate text-xs text-muted-foreground">
+            {thread.role === "seller" ? "Cumpărător interesat" : "Vânzător"}
+          </div>
         </div>
         {review?.canReview && (
           <button type="button" className="chip chip-sm shrink-0" onClick={() => setReviewing(true)}>
@@ -117,7 +119,14 @@ function ConversationPage() {
           </span>
         )}
       </div>
-      {review?.canReview && <ReviewDialog open={reviewing} onClose={() => setReviewing(false)} conversationId={thread._id} sellerName={thread.otherName} />}
+      {review?.canReview && (
+        <ReviewDialog
+          open={reviewing}
+          onClose={() => setReviewing(false)}
+          conversationId={thread._id}
+          sellerName={thread.otherName}
+        />
+      )}
 
       <Link
         to="/listing/$id"
@@ -135,7 +144,9 @@ function ConversationPage() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{thread.listingTitle}</span>
-          {thread.listingPrice !== undefined && <span className="block text-sm font-bold text-price">{formatPrice(thread.listingPrice)}</span>}
+          {thread.listingPrice !== undefined && (
+            <span className="block text-sm font-bold text-price">{formatPrice(thread.listingPrice)}</span>
+          )}
         </span>
         {thread.listingStatus === "sold" && <span className="badge badge-dark">Vândut</span>}
         {thread.listingStatus === "inactive" && <span className="badge">Dezactivat</span>}
@@ -143,7 +154,9 @@ function ConversationPage() {
 
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-4 sm:px-4">
         {thread.messages.map((m, i) => {
-          const newDay = i === 0 || new Date(thread.messages[i - 1]._creationTime).toDateString() !== new Date(m._creationTime).toDateString();
+          const newDay =
+            i === 0 ||
+            new Date(thread.messages[i - 1]._creationTime).toDateString() !== new Date(m._creationTime).toDateString();
           return (
             <Fragment key={m._id}>
               {newDay && <DateDivider>{dayLabel(m._creationTime)}</DateDivider>}
@@ -156,10 +169,20 @@ function ConversationPage() {
                   actions={
                     !m.mine && thread.role === "seller" && active ? (
                       <>
-                        <button type="button" className="btn btn-secondary btn-sm" disabled={answering === m._id} onClick={() => answer(m._id, false)}>
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          disabled={answering === m._id}
+                          onClick={() => answer(m._id, false)}
+                        >
                           Refuză
                         </button>
-                        <button type="button" className="btn btn-primary btn-sm" disabled={answering === m._id} onClick={() => answer(m._id, true)}>
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-sm"
+                          disabled={answering === m._id}
+                          onClick={() => answer(m._id, true)}
+                        >
                           Acceptă
                         </button>
                       </>
@@ -180,7 +203,8 @@ function ConversationPage() {
                           src={m.imageUrl}
                           alt="Fotografie trimisă"
                           onLoad={() => bottomRef.current?.scrollIntoView({ block: "end" })}
-                          className="max-h-72 w-full rounded-[1.25rem] object-cover" />
+                          className="max-h-72 w-full rounded-[1.25rem] object-cover"
+                        />
                       ) : (
                         <span className="flex h-32 w-48 items-center justify-center rounded-[1.25rem] bg-background/20">
                           <ImageOff className="size-6" />
@@ -188,7 +212,13 @@ function ConversationPage() {
                       )}
                     </a>
                   )}
-                  {m.body && <span className={cn("block break-words whitespace-pre-wrap", m.kind === "image" && "px-2.5 pt-1.5")}>{m.body}</span>}
+                  {m.body && (
+                    <span
+                      className={cn("block break-words whitespace-pre-wrap", m.kind === "image" && "px-2.5 pt-1.5")}
+                    >
+                      {m.body}
+                    </span>
+                  )}
                 </MessageBubble>
               )}
             </Fragment>
@@ -208,9 +238,20 @@ function ConversationPage() {
           onAttach={uploading ? undefined : () => fileRef.current?.click()}
           start={
             <>
-              {uploading && <Loader2 className="size-5 shrink-0 animate-spin text-muted-foreground" aria-label="Se trimite fotografia" />}
+              {uploading && (
+                <Loader2
+                  className="size-5 shrink-0 animate-spin text-muted-foreground"
+                  aria-label="Se trimite fotografia"
+                />
+              )}
               {canOffer && (
-                <button type="button" aria-label="Fă o ofertă" title="Fă o ofertă" className="btn btn-ghost btn-icon shrink-0 rounded-full text-brand-ink" onClick={() => setOffering(true)}>
+                <button
+                  type="button"
+                  aria-label="Fă o ofertă"
+                  title="Fă o ofertă"
+                  className="btn btn-ghost btn-icon shrink-0 rounded-full text-brand-ink"
+                  onClick={() => setOffering(true)}
+                >
                   <HandCoins />
                 </button>
               )}
@@ -230,7 +271,12 @@ function ConversationPage() {
         />
       </div>
       {canOffer && thread.listingPrice !== undefined && (
-        <OfferDialog open={offering} onClose={() => setOffering(false)} listingId={thread.listingId} price={thread.listingPrice} />
+        <OfferDialog
+          open={offering}
+          onClose={() => setOffering(false)}
+          listingId={thread.listingId}
+          price={thread.listingPrice}
+        />
       )}
     </div>
   );

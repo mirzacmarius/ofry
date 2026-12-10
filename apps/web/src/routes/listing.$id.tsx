@@ -1,11 +1,18 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
 import { ImageDots, SectionHeader } from "@ofry/ui/components/ofry";
-import { cn } from "@ofry/ui/lib/utils";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Alert, SafetyTip } from "@ofry/ui/components/ofry-feedback";
-import { FairPriceMeter, KeyFacts, MapPreview, PriceTag, SellerCard, TrustBadge } from "@ofry/ui/components/ofry-market";
+import {
+  FairPriceMeter,
+  KeyFacts,
+  MapPreview,
+  PriceTag,
+  SellerCard,
+  TrustBadge,
+} from "@ofry/ui/components/ofry-market";
+import { cn } from "@ofry/ui/lib/utils";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   ArrowLeft,
   BedDouble,
@@ -16,8 +23,8 @@ import {
   Eye,
   Flag,
   Fuel,
-  HandCoins,
   Gauge,
+  HandCoins,
   ImageOff,
   MapPin,
   Pencil,
@@ -31,14 +38,22 @@ import {
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { FavoriteButton } from "@/components/favorite-button";
 import { ListingGrid } from "@/components/listing-card";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReportDialog } from "@/components/report-dialog";
 import { useFirstView } from "@/lib/first-view";
+import {
+  categoryName,
+  errorMessage,
+  formatNumber,
+  formatPrice,
+  monthYear,
+  subcategoryName,
+  timeAgo,
+} from "@/lib/format";
 import { rememberListing } from "@/lib/local-history";
-import { categoryName, errorMessage, formatNumber, formatPrice, monthYear, subcategoryName, timeAgo } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/listing/$id")({
   component: ListingPage,
@@ -82,13 +97,28 @@ function Gallery({ images, title }: { images: { url: string | null; thumbUrl: st
   return (
     <div>
       <div className="surface relative aspect-square overflow-hidden rounded-3xl sm:aspect-[4/3]">
-        <img src={urls[index]} alt={title} fetchPriority={index === 0 ? "high" : "auto"} className="size-full object-contain" />
+        <img
+          src={urls[index]}
+          alt={title}
+          fetchPriority={index === 0 ? "high" : "auto"}
+          className="size-full object-contain"
+        />
         {urls.length > 1 && (
           <>
-            <button type="button" aria-label="Poza anterioară" onClick={() => go(-1)} className="icon-btn absolute top-1/2 left-3 -translate-y-1/2">
+            <button
+              type="button"
+              aria-label="Poza anterioară"
+              onClick={() => go(-1)}
+              className="icon-btn absolute top-1/2 left-3 -translate-y-1/2"
+            >
               <ChevronLeft />
             </button>
-            <button type="button" aria-label="Poza următoare" onClick={() => go(1)} className="icon-btn absolute top-1/2 right-3 -translate-y-1/2">
+            <button
+              type="button"
+              aria-label="Poza următoare"
+              onClick={() => go(1)}
+              className="icon-btn absolute top-1/2 right-3 -translate-y-1/2"
+            >
               <ChevronRight />
             </button>
             <span className="badge absolute right-3 bottom-3 bg-background/90">
@@ -182,7 +212,12 @@ function ContactBox({
 
   if (!isAuthenticated) {
     return (
-      <Link id="contact" to="/login" search={{ redirect: location.pathname }} className="btn btn-primary w-full scroll-mt-24">
+      <Link
+        id="contact"
+        to="/login"
+        search={{ redirect: location.pathname }}
+        className="btn btn-primary w-full scroll-mt-24"
+      >
         <Send /> Intră în cont ca să trimiți un mesaj
       </Link>
     );
@@ -206,32 +241,39 @@ function ContactBox({
   // The offer dialog stays outside the form: React events bubble through portals.
   return (
     <>
-    <form
-      id="contact"
-      className="scroll-mt-24 space-y-2"
-      onSubmit={async (e) => {
-        e.preventDefault();
-        setSending(true);
-        try {
-          const conversationId = await contact({ listingId, body });
-          toast.success(`Mesaj trimis către ${sellerName}`);
-          void navigate({ to: "/messages/$conversationId", params: { conversationId } });
-        } catch (err) {
-          toast.error(errorMessage(err));
-        } finally {
-          setSending(false);
-        }
-      }}
-    >
-      <label htmlFor="message" className="label">
-        Trimite un mesaj vânzătorului
-      </label>
-      <textarea id="message" className="field min-h-28" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} required />
-      <button type="submit" className="btn btn-primary w-full" disabled={sending || !body.trim()}>
-        <Send /> Trimite mesaj
-      </button>
-    </form>
-    {offer && <div className="mt-2">{offer}</div>}
+      <form
+        id="contact"
+        className="scroll-mt-24 space-y-2"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          setSending(true);
+          try {
+            const conversationId = await contact({ listingId, body });
+            toast.success(`Mesaj trimis către ${sellerName}`);
+            void navigate({ to: "/messages/$conversationId", params: { conversationId } });
+          } catch (err) {
+            toast.error(errorMessage(err));
+          } finally {
+            setSending(false);
+          }
+        }}
+      >
+        <label htmlFor="message" className="label">
+          Trimite un mesaj vânzătorului
+        </label>
+        <textarea
+          id="message"
+          className="field min-h-28"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          maxLength={2000}
+          required
+        />
+        <button type="submit" className="btn btn-primary w-full" disabled={sending || !body.trim()}>
+          <Send /> Trimite mesaj
+        </button>
+      </form>
+      {offer && <div className="mt-2">{offer}</div>}
     </>
   );
 }
@@ -248,7 +290,12 @@ function ReportButton({ listingId }: { listingId: Id<"listings"> }) {
       </Link>
     );
   }
-  if (already) return <span className="inline-flex items-center gap-1"><Flag className="size-3.5" /> Ai raportat acest anunț</span>;
+  if (already)
+    return (
+      <span className="inline-flex items-center gap-1">
+        <Flag className="size-3.5" /> Ai raportat acest anunț
+      </span>
+    );
   return (
     <>
       <button type="button" className={className} onClick={() => setOpen(true)}>
@@ -296,8 +343,41 @@ function ListingPage() {
   }, [title, price]);
   useEffect(() => {
     if (!listing || listing.isOwner || listing.status !== "active") return;
-    const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area } = listing;
-    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
+    const {
+      _id,
+      _creationTime,
+      title,
+      price,
+      previousPrice,
+      negotiable,
+      category,
+      subcategory,
+      county,
+      city,
+      status,
+      year,
+      mileage,
+      rooms,
+      area,
+    } = listing;
+    rememberListing({
+      _id,
+      _creationTime,
+      title,
+      price,
+      previousPrice,
+      negotiable,
+      category,
+      subcategory,
+      county,
+      city,
+      status,
+      year,
+      mileage,
+      rooms,
+      area,
+      imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null,
+    });
   }, [listing]);
 
   if (listing === undefined) return <ListingSkeleton />;
@@ -314,9 +394,11 @@ function ListingPage() {
   }
 
   const specs: { icon: ReactNode; label: string; value: string }[] = [];
-  if (listing.condition) specs.push({ icon: <Sparkles />, label: "Stare", value: listing.condition === "new" ? "Nou" : "Folosit" });
+  if (listing.condition)
+    specs.push({ icon: <Sparkles />, label: "Stare", value: listing.condition === "new" ? "Nou" : "Folosit" });
   if (listing.year) specs.push({ icon: <CalendarDays />, label: "An fabricație", value: String(listing.year) });
-  if (listing.mileage !== undefined) specs.push({ icon: <Gauge />, label: "Kilometraj", value: `${formatNumber(listing.mileage)} km` });
+  if (listing.mileage !== undefined)
+    specs.push({ icon: <Gauge />, label: "Kilometraj", value: `${formatNumber(listing.mileage)} km` });
   if (listing.fuel) specs.push({ icon: <Fuel />, label: "Combustibil", value: listing.fuel });
   if (listing.gearbox) specs.push({ icon: <Cog />, label: "Cutie de viteze", value: listing.gearbox });
   if (listing.rooms) specs.push({ icon: <BedDouble />, label: "Camere", value: String(listing.rooms) });
@@ -328,14 +410,28 @@ function ListingPage() {
   return (
     <div className="container-page pt-2 pb-28 sm:pt-6 lg:pb-6">
       <div className="mb-3 flex items-center gap-2 lg:hidden">
-        <button type="button" aria-label="Înapoi" onClick={() => history.back()} className="btn btn-ghost btn-icon -ml-2">
+        <button
+          type="button"
+          aria-label="Înapoi"
+          onClick={() => history.back()}
+          className="btn btn-ghost btn-icon -ml-2"
+        >
           <ArrowLeft className="!size-6" />
         </button>
         <div className="ml-auto flex items-center">
           {!listing.isOwner && (
-            <FavoriteButton listingId={listing._id} isFavorite={listing.isFavorite} className="btn btn-ghost btn-icon [&_svg]:!size-6" />
+            <FavoriteButton
+              listingId={listing._id}
+              isFavorite={listing.isFavorite}
+              className="btn btn-ghost btn-icon [&_svg]:!size-6"
+            />
           )}
-          <button type="button" aria-label="Distribuie" onClick={() => share(listing.title)} className="btn btn-ghost btn-icon -mr-2">
+          <button
+            type="button"
+            aria-label="Distribuie"
+            onClick={() => share(listing.title)}
+            className="btn btn-ghost btn-icon -mr-2"
+          >
             <Share className="!size-6" />
           </button>
         </div>
@@ -350,7 +446,11 @@ function ListingPage() {
           {categoryName(listing.category)}
         </Link>
         <ChevronRight className="size-3.5" />
-        <Link to="/search" search={{ category: listing.category, subcategory: listing.subcategory }} className="hover:text-foreground">
+        <Link
+          to="/search"
+          search={{ category: listing.category, subcategory: listing.subcategory }}
+          className="hover:text-foreground"
+        >
           {subcategoryName(listing.category, listing.subcategory)}
         </Link>
       </nav>
@@ -362,7 +462,11 @@ function ListingPage() {
           title={listing.status === "sold" ? "Acest produs a fost vândut" : "Anunț dezactivat"}
           action={
             listing.status === "sold" ? (
-              <Link to="/search" search={{ category: listing.category, subcategory: listing.subcategory }} className="btn btn-primary btn-sm">
+              <Link
+                to="/search"
+                search={{ category: listing.category, subcategory: listing.subcategory }}
+                className="btn btn-primary btn-sm"
+              >
                 Vezi anunțuri similare
               </Link>
             ) : undefined
@@ -381,13 +485,23 @@ function ListingPage() {
           <div>
             <h1 className="text-heading font-semibold sm:text-title">{listing.title}</h1>
             <div className="mt-3 flex flex-wrap gap-2">
-              <Link to="/search" search={{ category: listing.category, subcategory: listing.subcategory }} className="badge hover:bg-surface-strong">
+              <Link
+                to="/search"
+                search={{ category: listing.category, subcategory: listing.subcategory }}
+                className="badge hover:bg-surface-strong"
+              >
                 {subcategoryName(listing.category, listing.subcategory)}
               </Link>
               {listing.condition && <span className="badge">{listing.condition === "new" ? "Nou" : "Folosit"}</span>}
               {listing.price === 0 && <span className="badge badge-highlight">Gratuit</span>}
             </div>
-            <PriceTag price={listing.price} oldPrice={listing.previousPrice} negotiable={listing.negotiable} size="lg" className="mt-4 lg:hidden" />
+            <PriceTag
+              price={listing.price}
+              oldPrice={listing.previousPrice}
+              negotiable={listing.negotiable}
+              size="lg"
+              className="mt-4 lg:hidden"
+            />
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
               <span className="flex items-center gap-1">
                 <MapPin className="size-4" /> {listing.city}, {listing.county}
@@ -407,7 +521,8 @@ function ListingPage() {
             <section>
               <FairPriceMeter price={listing.price} low={stats.low} high={stats.high} />
               <p className="mt-2 px-1 text-xs text-muted-foreground">
-                Comparat cu {stats.count} anunțuri active din {subcategoryName(listing.category, listing.subcategory)}. Orientativ, nu o evaluare.
+                Comparat cu {stats.count} anunțuri active din {subcategoryName(listing.category, listing.subcategory)}.
+                Orientativ, nu o evaluare.
               </p>
             </section>
           )}
@@ -423,7 +538,11 @@ function ListingPage() {
 
           <section>
             <h2 className="mb-3 text-lg font-semibold">Locație</h2>
-            <MapPreview place={`${listing.city}, ${listing.county}`} detail="Locul exact îl stabilești cu vânzătorul" className="max-w-lg" />
+            <MapPreview
+              place={`${listing.city}, ${listing.county}`}
+              detail="Locul exact îl stabilești cu vânzătorul"
+              className="max-w-lg"
+            />
           </section>
 
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
@@ -434,7 +553,12 @@ function ListingPage() {
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
           <div className="panel hidden space-y-5 p-6 lg:block">
-            <PriceTag price={listing.price} oldPrice={listing.previousPrice} negotiable={listing.negotiable} size="lg" />
+            <PriceTag
+              price={listing.price}
+              oldPrice={listing.previousPrice}
+              negotiable={listing.negotiable}
+              size="lg"
+            />
             <div className="flex gap-2">
               {listing.isOwner ? (
                 <Link to="/edit/$id" params={{ id: listing._id }} className="btn btn-primary flex-1">
@@ -443,17 +567,34 @@ function ListingPage() {
               ) : (
                 <FavoriteButton listingId={listing._id} isFavorite={listing.isFavorite} withLabel className="flex-1" />
               )}
-              <button type="button" className="btn btn-secondary btn-icon" aria-label="Distribuie" onClick={() => share(listing.title)}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-icon"
+                aria-label="Distribuie"
+                onClick={() => share(listing.title)}
+              >
                 <Share />
               </button>
             </div>
             {listing.phone && (
-              <PhoneButton phone={listing.phone} revealed={showPhone} onReveal={() => setShowPhone(true)} className="w-full" />
+              <PhoneButton
+                phone={listing.phone}
+                revealed={showPhone}
+                onReveal={() => setShowPhone(true)}
+                className="w-full"
+              />
             )}
           </div>
 
           {listing.isOwner && listing.favoriteCount !== undefined && listing.favoriteCount > 0 && (
-            <Alert tone="success" title={listing.favoriteCount === 1 ? "O persoană a salvat anunțul" : `${listing.favoriteCount} persoane au salvat anunțul`}>
+            <Alert
+              tone="success"
+              title={
+                listing.favoriteCount === 1
+                  ? "O persoană a salvat anunțul"
+                  : `${listing.favoriteCount} persoane au salvat anunțul`
+              }
+            >
               Dacă reduci prețul, le anunțăm imediat.
             </Alert>
           )}

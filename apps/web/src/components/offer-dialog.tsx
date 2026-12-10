@@ -7,8 +7,8 @@ import { useMutation } from "convex/react";
 import { HandCoins, Loader2 } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { errorMessage, formatPrice } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 import { Modal, sheetOnPhone } from "./modal";
 
@@ -77,7 +77,8 @@ export function OfferDialog({
           }
         >
           <p>
-            Prețul afișat e <strong className="text-foreground">{formatPrice(price)}</strong>. Vânzătorul poate accepta sau refuza din mesaje.
+            Prețul afișat e <strong className="text-foreground">{formatPrice(price)}</strong>. Vânzătorul poate accepta
+            sau refuza din mesaje.
           </p>
           <AffixField
             end="lei"
@@ -89,12 +90,19 @@ export function OfferDialog({
             className="mt-4 h-14 text-left"
             inputClassName="text-lg font-semibold text-foreground"
           />
-          {value && !valid && <p className="mt-1.5 text-left text-xs text-destructive">Oferta trebuie să fie sub prețul afișat.</p>}
+          {value && !valid && (
+            <p className="mt-1.5 text-left text-xs text-destructive">Oferta trebuie să fie sub prețul afișat.</p>
+          )}
           <div className="mt-3 flex justify-center gap-2">
             {DISCOUNTS.map((pct) => {
               const s = suggestion(pct);
               return (
-                <button key={pct} type="button" className={cn("chip chip-sm", amount === s && "chip-active")} onClick={() => setValue(String(s))}>
+                <button
+                  key={pct}
+                  type="button"
+                  className={cn("chip chip-sm", amount === s && "chip-active")}
+                  onClick={() => setValue(String(s))}
+                >
                   −{pct}% · {formatPrice(s)}
                 </button>
               );

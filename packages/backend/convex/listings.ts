@@ -6,18 +6,25 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { filesOf, toCard } from "./lib/cards";
-import { countView, deleteViews, viewsOf } from "./lib/views";
-import { DAY_MS, formatLei, getCategory, getSubcategory, LISTING_DAYS, MAX_IMAGES, RENEW_WINDOW_DAYS } from "./lib/constants";
+import {
+  DAY_MS,
+  formatLei,
+  getCategory,
+  getSubcategory,
+  LISTING_DAYS,
+  MAX_IMAGES,
+  RENEW_WINDOW_DAYS,
+} from "./lib/constants";
 import { notify } from "./lib/notify";
 import { publicProfile } from "./lib/profile";
-import { ratingSummary } from "./reviews";
 import { getUser, requireUser } from "./lib/session";
+import { countView, deleteViews, viewsOf } from "./lib/views";
+import { ratingSummary } from "./reviews";
 import { listingFields, listingStatus } from "./schema";
 
 const UPLOAD_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
 const sortValidator = v.union(v.literal("newest"), v.literal("price_asc"), v.literal("price_desc"));
-
 
 function buildSearchText(l: { title: string; description: string; city: string }) {
   return `${l.title} ${l.description} ${l.city}`;
@@ -137,7 +144,9 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
   } else if (sort === "newest") {
     base = (
       category
-        ? ctx.db.query("listings").withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
+        ? ctx.db
+            .query("listings")
+            .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
         : ctx.db.query("listings").withIndex("by_status", (i) => i.eq("status", "active"))
     ).order("desc");
   } else {
@@ -167,7 +176,8 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
     // Missing values sort below numbers, so a lower bound also drops listings without the field.
     if (args.minYear !== undefined) conds.push(f.gte(f.field("year"), args.minYear));
     if (args.maxYear !== undefined) conds.push(f.and(f.gte(f.field("year"), 0), f.lte(f.field("year"), args.maxYear)));
-    if (args.maxMileage !== undefined) conds.push(f.and(f.gte(f.field("mileage"), 0), f.lte(f.field("mileage"), args.maxMileage)));
+    if (args.maxMileage !== undefined)
+      conds.push(f.and(f.gte(f.field("mileage"), 0), f.lte(f.field("mileage"), args.maxMileage)));
     if (args.fuel) conds.push(f.eq(f.field("fuel"), args.fuel));
     if (args.gearbox) conds.push(f.eq(f.field("gearbox"), args.gearbox));
     if (args.minRooms !== undefined) conds.push(f.gte(f.field("rooms"), args.minRooms));
@@ -202,9 +212,12 @@ export const priceHistogram = query({
   handler: async (ctx, args) => {
     const BUCKETS = 20;
     const { category } = args;
-    const rows = await (category
-      ? ctx.db.query("listings").withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
-      : ctx.db.query("listings").withIndex("by_status", (i) => i.eq("status", "active"))
+    const rows = await (
+      category
+        ? ctx.db
+            .query("listings")
+            .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
+        : ctx.db.query("listings").withIndex("by_status", (i) => i.eq("status", "active"))
     )
       .order("desc")
       .take(2000);
@@ -298,7 +311,12 @@ export const get = query({
     const sellerSince = first?._creationTime ?? listing._creationTime;
     const priceStats = listing.price > 0 ? await similarPriceRange(ctx, listing) : null;
     const favoriteCount = isOwner
-      ? (await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", id)).collect()).length
+      ? (
+          await ctx.db
+            .query("favorites")
+            .withIndex("by_listing", (i) => i.eq("listingId", id))
+            .collect()
+        ).length
       : undefined;
     const seller = await publicProfile(ctx, listing.sellerId);
 
@@ -337,7 +355,12 @@ export const mine = query({
         views: await viewsOf(ctx, l),
         expiresAt: l.expiresAt,
         expiredAt: l.expiredAt,
-        favoriteCount: (await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect()).length,
+        favoriteCount: (
+          await ctx.db
+            .query("favorites")
+            .withIndex("by_listing", (i) => i.eq("listingId", l._id))
+            .collect()
+        ).length,
       })),
     );
   },
@@ -558,7 +581,12 @@ export const renew = mutation({
     if (!expired && !closeToExpiry) {
       throw new ConvexError(`Poți reînnoi anunțul cu ${RENEW_WINDOW_DAYS} zile înainte să expire.`);
     }
-    await ctx.db.patch(args.id, { status: "active", expiresAt: now + LISTING_DAYS * DAY_MS, expiryNotified: false, expiredAt: undefined });
+    await ctx.db.patch(args.id, {
+      status: "active",
+      expiresAt: now + LISTING_DAYS * DAY_MS,
+      expiryNotified: false,
+      expiredAt: undefined,
+    });
   },
 });
 
@@ -569,7 +597,12 @@ export const expire = internalMutation({
     const now = Date.now();
     const soon = await ctx.db
       .query("listings")
-      .withIndex("by_status_expires", (i) => i.eq("status", "active").gte("expiresAt", now).lt("expiresAt", now + 3 * DAY_MS))
+      .withIndex("by_status_expires", (i) =>
+        i
+          .eq("status", "active")
+          .gte("expiresAt", now)
+          .lt("expiresAt", now + 3 * DAY_MS),
+      )
       .take(500);
     for (const l of soon) {
       if (l.expiryNotified) continue;

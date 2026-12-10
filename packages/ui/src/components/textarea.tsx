@@ -5,10 +5,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
   return (
     <textarea
       data-slot="textarea"
-      className={cn(
-        "field flex field-sizing-content min-h-16 resize-none",
-        className,
-      )}
+      className={cn("field flex field-sizing-content min-h-16 resize-none", className)}
       {...props}
     />
   );

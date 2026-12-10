@@ -5,8 +5,8 @@ import { useNavigate } from "@tanstack/react-router";
 import { useConvexAuth, useMutation } from "convex/react";
 import { Heart } from "lucide-react";
 
-import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 export function FavoriteButton({
   listingId,

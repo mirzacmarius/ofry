@@ -1,9 +1,8 @@
+import type { WithoutSystemFields } from "convex/server";
 import { ConvexError, v } from "convex/values";
 
-import type { WithoutSystemFields } from "convex/server";
-
 import type { Doc, Id } from "./_generated/dataModel";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import { mutation, type MutationCtx, query } from "./_generated/server";
 import { thumbOf } from "./lib/cards";
 import { formatLei } from "./lib/constants";
 import { notify } from "./lib/notify";
@@ -84,7 +83,8 @@ async function post(ctx: MutationCtx, c: Doc<"conversations">, senderId: string,
 function cleanAmount(amount: number, listing: Doc<"listings">) {
   const value = Math.round(amount);
   if (!Number.isFinite(amount) || value <= 0) throw new ConvexError("Oferta trebuie să fie mai mare de 0 lei.");
-  if (!listing.negotiable || listing.price === 0) throw new ConvexError("Vânzătorul nu acceptă oferte pentru acest anunț.");
+  if (!listing.negotiable || listing.price === 0)
+    throw new ConvexError("Vânzătorul nu acceptă oferte pentru acest anunț.");
   if (value >= listing.price) throw new ConvexError("Oferta trebuie să fie sub prețul afișat.");
   return value;
 }

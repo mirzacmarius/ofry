@@ -1,8 +1,8 @@
 import { api } from "@ofry/backend/convex/_generated/api";
-import { SafetyTip } from "@ofry/ui/components/ofry-feedback";
 import { Rating } from "@ofry/ui/components/ofry";
+import { SafetyTip } from "@ofry/ui/components/ofry-feedback";
 import { Avatar, SellerCard } from "@ofry/ui/components/ofry-market";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { MapPin, Search, Star, Store } from "lucide-react";
 import { useEffect } from "react";
@@ -23,7 +23,9 @@ function Reviews({ sellerId }: { sellerId: string }) {
       <h2 className="mb-4 text-heading font-semibold">Recenzii</h2>
       <div className="grid gap-6 md:grid-cols-[220px_1fr]">
         <div className="panel h-fit p-5">
-          <div className="text-display leading-none font-semibold">{data.rating!.toLocaleString("ro-RO", { maximumFractionDigits: 1 })}</div>
+          <div className="text-display leading-none font-semibold">
+            {data.rating!.toLocaleString("ro-RO", { maximumFractionDigits: 1 })}
+          </div>
           <Rating value={data.rating!} count={data.reviews} className="mt-2" />
           <ul className="mt-4 space-y-1.5">
             {data.breakdown.map((n, i) => (
@@ -32,7 +34,10 @@ function Reviews({ sellerId }: { sellerId: string }) {
                   {5 - i} <Star className="size-3 fill-rating text-rating" />
                 </span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-strong">
-                  <span className="block h-full rounded-full bg-rating" style={{ width: `${(n / data.items.length) * 100}%` }} />
+                  <span
+                    className="block h-full rounded-full bg-rating"
+                    style={{ width: `${(n / data.items.length) * 100}%` }}
+                  />
                 </span>
                 <span className="w-5 text-right tabular-nums">{n}</span>
               </li>
@@ -52,7 +57,14 @@ function Reviews({ sellerId }: { sellerId: string }) {
                 </div>
                 <span className="flex shrink-0 gap-0.5" aria-label={`${r.rating} din 5 stele`}>
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <Star key={n} className={n <= r.rating ? "size-4 fill-rating text-rating" : "size-4 fill-surface-strong text-surface-strong"} />
+                    <Star
+                      key={n}
+                      className={
+                        n <= r.rating
+                          ? "size-4 fill-rating text-rating"
+                          : "size-4 fill-surface-strong text-surface-strong"
+                      }
+                    />
                   ))}
                 </span>
               </div>
@@ -106,7 +118,10 @@ function SellerPage() {
               {data.bio && <p className="whitespace-pre-line text-foreground/80">{data.bio}</p>}
             </div>
           )}
-          <SafetyTip tips={["Nu plăti în avans.", "Vezi produsul înainte să plătești.", "Vorbește prin mesajele Ofry."]} className="hidden lg:block" />
+          <SafetyTip
+            tips={["Nu plăti în avans.", "Vezi produsul înainte să plătești.", "Vorbește prin mesajele Ofry."]}
+            className="hidden lg:block"
+          />
         </aside>
         <div className="min-w-0">
           <h1 className="mb-4 text-heading font-semibold">Anunțuri active</h1>

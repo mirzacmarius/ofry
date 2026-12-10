@@ -12,7 +12,7 @@ import { v } from "convex/values";
 
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
-import { internalAction, internalMutation, type ActionCtx } from "./_generated/server";
+import { type ActionCtx, internalAction, internalMutation } from "./_generated/server";
 import { getSubcategory } from "./lib/constants";
 import { placeholderSvg } from "./lib/placeholder";
 import { priceInRon, SEED_LISTINGS, SEED_SELLERS, type SeedListing } from "./lib/seedData";
@@ -58,14 +58,16 @@ async function storePhotos(
       }
     }
     blob ??= new Blob(
-      [placeholderSvg({
-        title: listing.title,
-        category: listing.category,
-        subcategory: listing.subcategory,
-        index: i,
-        total,
-        seed: listingIndex,
-      })],
+      [
+        placeholderSvg({
+          title: listing.title,
+          category: listing.category,
+          subcategory: listing.subcategory,
+          index: i,
+          total,
+          seed: listingIndex,
+        }),
+      ],
       { type: "image/svg+xml" },
     );
     ids.push(await ctx.storage.store(blob));

@@ -77,7 +77,11 @@ export function ListingCard({
         </div>
       </Link>
       {isFavorite !== undefined && (
-        <FavoriteButton listingId={listing._id} isFavorite={isFavorite} className="icon-btn absolute top-2.5 right-2.5" />
+        <FavoriteButton
+          listingId={listing._id}
+          isFavorite={isFavorite}
+          className="icon-btn absolute top-2.5 right-2.5"
+        />
       )}
     </div>
   );

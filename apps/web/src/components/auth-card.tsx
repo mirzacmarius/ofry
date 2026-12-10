@@ -3,8 +3,8 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import z from "zod";
 
-import { toast } from "@/lib/toast";
 import { loadAuthClient, startAuth } from "@/lib/auth";
+import { toast } from "@/lib/toast";
 
 const signInSchema = z.object({
   name: z.string(),
@@ -15,13 +15,7 @@ const signUpSchema = signInSchema.extend({
   name: z.string().trim().min(2, "Numele trebuie să aibă cel puțin 2 caractere"),
 });
 
-export function AuthCard({
-  onSuccess,
-  intro,
-}: {
-  onSuccess?: () => void;
-  intro?: string;
-}) {
+export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?: string }) {
   const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
   const isSignUp = mode === "signUp";
 

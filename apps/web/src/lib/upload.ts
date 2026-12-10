@@ -93,7 +93,11 @@ export async function uploadPhoto(
 }
 
 /** Uploads one image (a chat photo, an avatar) at `size`, or as it is when it cannot be resized. Throws a readable error. */
-export async function uploadImage(file: File, generateUploadUrl: () => Promise<string>, size: Size = PHOTO): Promise<Id<"_storage">> {
+export async function uploadImage(
+  file: File,
+  generateUploadUrl: () => Promise<string>,
+  size: Size = PHOTO,
+): Promise<Id<"_storage">> {
   check(file);
   const resized = await shrink(file, [size]);
   return await put(resized?.[0] ?? file, generateUploadUrl);

@@ -8,8 +8,16 @@ import * as React from "react";
 
 const ALERT = {
   info: { icon: Info, box: "bg-brand-soft", iconBox: "bg-primary text-primary-foreground" },
-  success: { icon: CheckCircle2, box: "bg-[var(--ofry-tint-mint)] dark:bg-emerald-950/50", iconBox: "bg-emerald-600 text-white" },
-  warning: { icon: AlertTriangle, box: "bg-[var(--ofry-tint-butter)] dark:bg-amber-950/50", iconBox: "bg-highlight text-highlight-foreground" },
+  success: {
+    icon: CheckCircle2,
+    box: "bg-[var(--ofry-tint-mint)] dark:bg-emerald-950/50",
+    iconBox: "bg-emerald-600 text-white",
+  },
+  warning: {
+    icon: AlertTriangle,
+    box: "bg-[var(--ofry-tint-butter)] dark:bg-amber-950/50",
+    iconBox: "bg-highlight text-highlight-foreground",
+  },
   danger: { icon: XCircle, box: "bg-destructive/10", iconBox: "bg-destructive text-white" },
 } as const;
 
@@ -42,7 +50,12 @@ function Alert({
         {action && <div className="mt-3">{action}</div>}
       </div>
       {onDismiss && (
-        <button type="button" aria-label="Închide" onClick={onDismiss} className="-m-1 h-fit rounded-full p-1 text-foreground/60 hover:bg-background/60">
+        <button
+          type="button"
+          aria-label="Închide"
+          onClick={onDismiss}
+          className="-m-1 h-fit rounded-full p-1 text-foreground/60 hover:bg-background/60"
+        >
           <X className="size-4" />
         </button>
       )}
@@ -55,10 +68,22 @@ function Alert({
 /* ------------------------------------------------------------------ */
 
 /** Navy card with a shield, for the "don't pay in advance" kind of advice. */
-function SafetyTip({ title = "Cumpără în siguranță", tips, className }: { title?: string; tips: string[]; className?: string }) {
+function SafetyTip({
+  title = "Cumpără în siguranță",
+  tips,
+  className,
+}: {
+  title?: string;
+  tips: string[];
+  className?: string;
+}) {
   return (
     <div className={cn("relative overflow-hidden rounded-2xl bg-ink p-5 text-ink-foreground", className)}>
-      <ShieldCheck aria-hidden className="absolute -right-4 -bottom-6 size-32 text-ink-foreground/[0.06]" strokeWidth={1.25} />
+      <ShieldCheck
+        aria-hidden
+        className="absolute -right-4 -bottom-6 size-32 text-ink-foreground/[0.06]"
+        strokeWidth={1.25}
+      />
       <div className="flex items-center gap-2">
         <span className="flex size-8 items-center justify-center rounded-full bg-highlight text-highlight-foreground">
           <ShieldCheck className="size-4" />
@@ -96,8 +121,17 @@ function ToastCard({
   className?: string;
 }) {
   return (
-    <div className={cn("flex w-full max-w-sm items-center gap-3 rounded-2xl bg-ink p-3 pr-4 text-ink-foreground shadow-lg", className)}>
-      {icon && <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-foreground/10 [&_svg]:size-5">{icon}</span>}
+    <div
+      className={cn(
+        "flex w-full max-w-sm items-center gap-3 rounded-2xl bg-ink p-3 pr-4 text-ink-foreground shadow-lg",
+        className,
+      )}
+    >
+      {icon && (
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink-foreground/10 [&_svg]:size-5">
+          {icon}
+        </span>
+      )}
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold">{title}</div>
         {description && <div className="truncate text-xs text-ink-foreground/70">{description}</div>}
@@ -128,7 +162,11 @@ function DialogCard({
   className?: string;
 }) {
   return (
-    <div role="dialog" aria-modal="true" className={cn("w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-lg ring-1 ring-border", className)}>
+    <div
+      role="dialog"
+      aria-modal="true"
+      className={cn("w-full max-w-sm rounded-3xl bg-card p-6 text-center shadow-lg ring-1 ring-border", className)}
+    >
       {icon && (
         <span
           className={cn(
@@ -147,7 +185,17 @@ function DialogCard({
 }
 
 /** Phone bottom sheet surface with a grab handle. */
-function SheetCard({ title, children, footer, className }: { title?: React.ReactNode; children: React.ReactNode; footer?: React.ReactNode; className?: string }) {
+function SheetCard({
+  title,
+  children,
+  footer,
+  className,
+}: {
+  title?: React.ReactNode;
+  children: React.ReactNode;
+  footer?: React.ReactNode;
+  className?: string;
+}) {
   return (
     <div className={cn("w-full rounded-t-3xl bg-card px-5 pt-2.5 pb-5 shadow-lg ring-1 ring-border", className)}>
       <div className="mx-auto mb-4 h-1.5 w-10 rounded-full bg-surface-strong" />
@@ -159,9 +207,22 @@ function SheetCard({ title, children, footer, className }: { title?: React.React
 }
 
 /** Small dark bubble with an arrow, for hints over icons. */
-function TooltipBubble({ children, side = "top", className }: { children: React.ReactNode; side?: "top" | "bottom"; className?: string }) {
+function TooltipBubble({
+  children,
+  side = "top",
+  className,
+}: {
+  children: React.ReactNode;
+  side?: "top" | "bottom";
+  className?: string;
+}) {
   return (
-    <span className={cn("relative inline-block rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-ink-foreground shadow-md", className)}>
+    <span
+      className={cn(
+        "relative inline-block rounded-lg bg-ink px-2.5 py-1.5 text-xs font-medium text-ink-foreground shadow-md",
+        className,
+      )}
+    >
       {children}
       <span
         aria-hidden
@@ -178,7 +239,17 @@ function TooltipBubble({ children, side = "top", className }: { children: React.
 /* Progress                                                            */
 /* ------------------------------------------------------------------ */
 
-function ProgressBar({ value, label, hint, className }: { value: number; label?: React.ReactNode; hint?: React.ReactNode; className?: string }) {
+function ProgressBar({
+  value,
+  label,
+  hint,
+  className,
+}: {
+  value: number;
+  label?: React.ReactNode;
+  hint?: React.ReactNode;
+  className?: string;
+}) {
   const v = Math.max(0, Math.min(100, value));
   return (
     <div className={className}>
@@ -188,20 +259,44 @@ function ProgressBar({ value, label, hint, className }: { value: number; label?:
           <span className="text-muted-foreground">{hint ?? `${Math.round(v)}%`}</span>
         </div>
       )}
-      <div className="h-2.5 overflow-hidden rounded-full bg-surface-strong" role="progressbar" aria-valuenow={v} aria-valuemin={0} aria-valuemax={100}>
-        <div className="h-full rounded-full bg-linear-to-r from-promo to-promo-to transition-all" style={{ width: `${v}%` }} />
+      <div
+        className="h-2.5 overflow-hidden rounded-full bg-surface-strong"
+        role="progressbar"
+        aria-valuenow={v}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      >
+        <div
+          className="h-full rounded-full bg-linear-to-r from-promo to-promo-to transition-all"
+          style={{ width: `${v}%` }}
+        />
       </div>
     </div>
   );
 }
 
 /** Circular progress with the value in the middle (profile completeness). */
-function ProgressRing({ value, size = 88, stroke = 8, children, className }: { value: number; size?: number; stroke?: number; children?: React.ReactNode; className?: string }) {
+function ProgressRing({
+  value,
+  size = 88,
+  stroke = 8,
+  children,
+  className,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  children?: React.ReactNode;
+  className?: string;
+}) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const v = Math.max(0, Math.min(100, value));
   return (
-    <div className={cn("relative inline-flex items-center justify-center", className)} style={{ width: size, height: size }}>
+    <div
+      className={cn("relative inline-flex items-center justify-center", className)}
+      style={{ width: size, height: size }}
+    >
       <svg width={size} height={size} className="-rotate-90">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth={stroke} className="stroke-surface-strong" />
         <circle
@@ -216,7 +311,9 @@ function ProgressRing({ value, size = 88, stroke = 8, children, className }: { v
           className="stroke-primary transition-all"
         />
       </svg>
-      <span className="absolute text-center">{children ?? <span className="text-lg font-bold">{Math.round(v)}%</span>}</span>
+      <span className="absolute text-center">
+        {children ?? <span className="text-lg font-bold">{Math.round(v)}%</span>}
+      </span>
     </div>
   );
 }
@@ -226,7 +323,11 @@ function TypingDots({ className }: { className?: string }) {
   return (
     <span className={cn("inline-flex items-center gap-1", className)} aria-label="Se scrie">
       {[0, 150, 300].map((d) => (
-        <span key={d} className="size-1.5 animate-bounce rounded-full bg-current" style={{ animationDelay: `${d}ms` }} />
+        <span
+          key={d}
+          className="size-1.5 animate-bounce rounded-full bg-current"
+          style={{ animationDelay: `${d}ms` }}
+        />
       ))}
     </span>
   );
@@ -248,7 +349,15 @@ function EmptyArt({ icon, className }: { icon: React.ReactNode; className?: stri
         />
         <circle cx="132" cy="30" r="9" fill="var(--highlight)" />
         <circle cx="22" cy="118" r="6" fill="var(--ofry-tint-mint)" />
-        <rect x="118" y="112" width="16" height="16" rx="5" fill="var(--ofry-tint-peach)" transform="rotate(18 126 120)" />
+        <rect
+          x="118"
+          y="112"
+          width="16"
+          height="16"
+          rx="5"
+          fill="var(--ofry-tint-peach)"
+          transform="rotate(18 126 120)"
+        />
       </svg>
       <span className="absolute inset-0 m-auto flex size-16 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-md [&_svg]:size-7">
         {icon}
@@ -257,4 +366,15 @@ function EmptyArt({ icon, className }: { icon: React.ReactNode; className?: stri
   );
 }
 
-export { Alert, DialogCard, EmptyArt, ProgressBar, ProgressRing, SafetyTip, SheetCard, ToastCard, TooltipBubble, TypingDots };
+export {
+  Alert,
+  DialogCard,
+  EmptyArt,
+  ProgressBar,
+  ProgressRing,
+  SafetyTip,
+  SheetCard,
+  ToastCard,
+  TooltipBubble,
+  TypingDots,
+};

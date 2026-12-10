@@ -1,7 +1,7 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import { CATEGORIES } from "@ofry/backend/convex/lib/constants";
 import { PromoBanner, SectionHeader } from "@ofry/ui/components/ofry";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
 import { ChevronRight, Gift, MessageCircle, ShieldCheck, Store, Tag } from "lucide-react";
 import { useState } from "react";
@@ -101,7 +101,10 @@ function HomeComponent() {
               Sub 100 lei
             </Link>
           </div>
-          <Link to="/search" className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-brand-ink hover:underline">
+          <Link
+            to="/search"
+            className="flex shrink-0 items-center gap-0.5 text-sm font-semibold text-brand-ink hover:underline"
+          >
             Vezi toate <ChevronRight className="size-4" />
           </Link>
         </div>
@@ -129,8 +132,16 @@ function HomeComponent() {
         <div className="grid gap-3 sm:grid-cols-3">
           {[
             { icon: <Gift />, title: "Gratuit", text: "Publici anunțuri fără costuri, în câteva minute." },
-            { icon: <MessageCircle />, title: "Mesaje pe platformă", text: "Vorbești cu vânzătorul fără să îți dai numărul." },
-            { icon: <ShieldCheck />, title: "Toată țara", text: "Filtrezi după județ și găsești ce e aproape de tine." },
+            {
+              icon: <MessageCircle />,
+              title: "Mesaje pe platformă",
+              text: "Vorbești cu vânzătorul fără să îți dai numărul.",
+            },
+            {
+              icon: <ShieldCheck />,
+              title: "Toată țara",
+              text: "Filtrezi după județ și găsești ce e aproape de tine.",
+            },
           ].map((f) => (
             <div key={f.title} className="surface flex gap-4 p-5">
               <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-background [&_svg]:size-5">

@@ -39,8 +39,20 @@ export function SearchBar({
     void navigate({ to: "/search", search: { q: text.trim() || undefined, category } });
   };
 
-  const recent = open ? recentSearches().filter((r) => !q || r.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5) : [];
-  const matches = typed && q.trim() === typed ? (suggestions ?? []).map((m) => ({ label: typed, category: categoryName(m.category), slug: m.category, count: m.count })) : [];
+  const recent = open
+    ? recentSearches()
+        .filter((r) => !q || r.toLowerCase().includes(q.trim().toLowerCase()))
+        .slice(0, 5)
+    : [];
+  const matches =
+    typed && q.trim() === typed
+      ? (suggestions ?? []).map((m) => ({
+          label: typed,
+          category: categoryName(m.category),
+          slug: m.category,
+          count: m.count,
+        }))
+      : [];
   const showDropdown = open && (recent.length > 0 || matches.length > 0);
 
   return (
@@ -76,7 +88,14 @@ export function SearchBar({
         />
       </div>
       {showDropdown && (
-        <SearchSuggest hideField query={typed} recent={recent} matches={matches} onPick={go} className="absolute inset-x-0 top-full z-50 mt-2" />
+        <SearchSuggest
+          hideField
+          query={typed}
+          recent={recent}
+          matches={matches}
+          onPick={go}
+          className="absolute inset-x-0 top-full z-50 mt-2"
+        />
       )}
     </form>
   );

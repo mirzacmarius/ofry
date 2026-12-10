@@ -7,12 +7,20 @@ import { useMutation } from "convex/react";
 import { Flag, Loader2 } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 import { Modal, sheetOnPhone } from "./modal";
 
-export function ReportDialog({ open, onClose, listingId }: { open: boolean; onClose: () => void; listingId: Id<"listings"> }) {
+export function ReportDialog({
+  open,
+  onClose,
+  listingId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  listingId: Id<"listings">;
+}) {
   const report = useMutation(api.reports.create);
   const [reason, setReason] = useState<ReportReason>();
   const [details, setDetails] = useState("");

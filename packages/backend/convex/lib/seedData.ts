@@ -946,8 +946,7 @@ export const SEED_LISTINGS: SeedListing[] = [
   },
   {
     title: "Covor lână 200x300, model oriental",
-    description:
-      "Covor din lână, țesut mecanic, culori roșu și bej. Spălat profesional luna trecută. Fără pete.",
+    description: "Covor din lână, țesut mecanic, culori roșu și bej. Spălat profesional luna trecută. Fără pete.",
     category: "casa-gradina",
     subcategory: "decoratiuni",
     price: 450,
@@ -1179,8 +1178,7 @@ export const SEED_LISTINGS: SeedListing[] = [
   },
   {
     title: "Bicicletă copii 16 inch cu roți ajutătoare",
-    description:
-      "Bicicletă pentru 4-6 ani, roți ajutătoare detașabile, frână de mână și coaster. Culoare albastră.",
+    description: "Bicicletă pentru 4-6 ani, roți ajutătoare detașabile, frână de mână și coaster. Culoare albastră.",
     category: "copii",
     subcategory: "jucarii",
     price: 200,
@@ -1395,8 +1393,7 @@ export const SEED_LISTINGS: SeedListing[] = [
   },
   {
     title: "Cușcă de transport pentru câini talie mare",
-    description:
-      "Cușcă de transport din plastic dur, omologată pentru avion, potrivită pentru câini de până la 35 kg.",
+    description: "Cușcă de transport din plastic dur, omologată pentru avion, potrivită pentru câini de până la 35 kg.",
     category: "animale",
     subcategory: "accesorii-animale",
     price: 220,

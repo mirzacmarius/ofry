@@ -24,7 +24,7 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "lint": "bun lint --max-warnings 0",
-    "verify": "bun run lint && bun check && turbo run build test --ui=stream",
+    "verify": "bun run lint && bun fmt --check && bun check && turbo run build test --ui=stream",
     "generate": "varlock codegen --path ./apps/web/ && bun apps/web/scripts/routes.ts",
     "dev:web": "turbo run dev:bare -F web --",
     "dev:server": "turbo run dev -F @ofry/backend --",

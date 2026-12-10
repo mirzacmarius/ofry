@@ -14,7 +14,9 @@ void mock.module("../convex/auth", () => ({
   authComponent: {
     async safeGetAuthUser(ctx: AuthCtx) {
       const identity = await ctx.auth.getUserIdentity();
-      return identity ? { _id: identity.subject, name: identity.name ?? "", email: `${identity.subject}@ofry.test` } : null;
+      return identity
+        ? { _id: identity.subject, name: identity.name ?? "", email: `${identity.subject}@ofry.test` }
+        : null;
     },
   },
 }));
@@ -27,7 +29,13 @@ const modules = Object.fromEntries(
 );
 
 type T = ReturnType<typeof convexTest>;
-type Extra = Partial<{ subcategory: string; category: string; price: number; status: "active" | "sold" | "inactive"; sellerId: string }>;
+type Extra = Partial<{
+  subcategory: string;
+  category: string;
+  price: number;
+  status: "active" | "sold" | "inactive";
+  sellerId: string;
+}>;
 
 async function listing(t: T, extra: Extra = {}) {
   return await t.run((ctx) =>

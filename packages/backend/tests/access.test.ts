@@ -20,7 +20,9 @@ void mock.module("../convex/auth", () => ({
   authComponent: {
     async safeGetAuthUser(ctx: AuthCtx) {
       const identity = await ctx.auth.getUserIdentity();
-      return identity ? { _id: identity.subject, name: identity.name ?? "", email: `${identity.subject}@ofry.test` } : null;
+      return identity
+        ? { _id: identity.subject, name: identity.name ?? "", email: `${identity.subject}@ofry.test` }
+        : null;
     },
   },
 }));
@@ -57,7 +59,10 @@ function setup() {
 }
 type Setup = ReturnType<typeof setup>;
 
-async function listing(t: Setup["t"], extra: Partial<{ status: "active" | "sold" | "inactive"; expiresAt: number; images: Id<"_storage">[] }> = {}) {
+async function listing(
+  t: Setup["t"],
+  extra: Partial<{ status: "active" | "sold" | "inactive"; expiresAt: number; images: Id<"_storage">[] }> = {},
+) {
   return await t.run((ctx) =>
     ctx.db.insert("listings", {
       ...FIELDS,
@@ -93,7 +98,10 @@ async function photo(t: Setup["t"]) {
 /** Bogdan asks Ana about her listing. */
 async function chat({ t, bogdan }: Setup) {
   const listingId = await listing(t);
-  const conversationId = await bogdan.mutation(api.messages.contactSeller, { listingId, body: "Mai este disponibilă?" });
+  const conversationId = await bogdan.mutation(api.messages.contactSeller, {
+    listingId,
+    body: "Mai este disponibilă?",
+  });
   return { listingId, conversationId };
 }
 
@@ -146,7 +154,10 @@ describe("listings", () => {
     const s = setup();
     const old = await photo(s.t);
     setSystemTime(new Date(Date.now() + 7 * 60 * 60 * 1000));
-    await refused(s.cristi.mutation(api.listings.create, { ...FIELDS, images: [old] }), "O poză nu a putut fi folosită.");
+    await refused(
+      s.cristi.mutation(api.listings.create, { ...FIELDS, images: [old] }),
+      "O poză nu a putut fi folosită.",
+    );
   });
 
   test("the seller's own visits do not count as views", async () => {
@@ -169,8 +180,14 @@ describe("messages", () => {
 
     expect(await s.t.query(api.messages.thread, { conversationId })).toBeNull();
     expect(await s.cristi.query(api.messages.thread, { conversationId })).toBeNull();
-    await refused(s.cristi.mutation(api.messages.send, { conversationId, body: "Salut" }), "Conversația nu a fost găsită.");
-    await refused(s.cristi.mutation(api.messages.sendImage, { conversationId, storageId: image }), "Conversația nu a fost găsită.");
+    await refused(
+      s.cristi.mutation(api.messages.send, { conversationId, body: "Salut" }),
+      "Conversația nu a fost găsită.",
+    );
+    await refused(
+      s.cristi.mutation(api.messages.sendImage, { conversationId, storageId: image }),
+      "Conversația nu a fost găsită.",
+    );
     const before = await s.t.run((ctx) => ctx.db.get(conversationId));
     await s.cristi.mutation(api.messages.markRead, { conversationId });
     expect(await s.t.run((ctx) => ctx.db.get(conversationId))).toEqual(before);
@@ -183,8 +200,14 @@ describe("messages", () => {
     // Bug: a seller opens a chat with themselves, replies to it and leaves themselves a review.
     const s = setup();
     const listingId = await listing(s.t);
-    await refused(s.ana.mutation(api.messages.contactSeller, { listingId, body: "Test" }), "Nu îți poți trimite mesaje ție.");
-    await refused(s.ana.mutation(api.messages.makeOffer, { listingId, amount: 1000 }), "Nu îți poți trimite mesaje ție.");
+    await refused(
+      s.ana.mutation(api.messages.contactSeller, { listingId, body: "Test" }),
+      "Nu îți poți trimite mesaje ție.",
+    );
+    await refused(
+      s.ana.mutation(api.messages.makeOffer, { listingId, amount: 1000 }),
+      "Nu îți poți trimite mesaje ție.",
+    );
   });
 
   test("only the seller answers an offer, and only once", async () => {
@@ -201,10 +224,19 @@ describe("messages", () => {
     );
     const messageId = found(offer)._id;
 
-    await refused(s.bogdan.mutation(api.messages.respondToOffer, { messageId, accept: true }), "Doar vânzătorul poate răspunde la ofertă.");
-    await refused(s.cristi.mutation(api.messages.respondToOffer, { messageId, accept: true }), "Conversația nu a fost găsită.");
+    await refused(
+      s.bogdan.mutation(api.messages.respondToOffer, { messageId, accept: true }),
+      "Doar vânzătorul poate răspunde la ofertă.",
+    );
+    await refused(
+      s.cristi.mutation(api.messages.respondToOffer, { messageId, accept: true }),
+      "Conversația nu a fost găsită.",
+    );
     await s.ana.mutation(api.messages.respondToOffer, { messageId, accept: true });
-    await refused(s.ana.mutation(api.messages.respondToOffer, { messageId, accept: false }), "Ai răspuns deja la această ofertă.");
+    await refused(
+      s.ana.mutation(api.messages.respondToOffer, { messageId, accept: false }),
+      "Ai răspuns deja la această ofertă.",
+    );
   });
 });
 
@@ -215,12 +247,18 @@ describe("reviews", () => {
     const { conversationId } = await chat(s);
     const review = { conversationId, rating: 5, text: "Totul a fost bine." };
 
-    await refused(s.bogdan.mutation(api.reviews.create, review), "Poți lăsa o recenzie după ce vânzătorul îți răspunde.");
+    await refused(
+      s.bogdan.mutation(api.reviews.create, review),
+      "Poți lăsa o recenzie după ce vânzătorul îți răspunde.",
+    );
     await s.ana.mutation(api.messages.send, { conversationId, body: "Da, este." });
     await refused(s.ana.mutation(api.reviews.create, review), "Poți evalua doar vânzătorii cu care ai vorbit.");
     await refused(s.cristi.mutation(api.reviews.create, review), "Poți evalua doar vânzătorii cu care ai vorbit.");
     await s.bogdan.mutation(api.reviews.create, review);
-    await refused(s.bogdan.mutation(api.reviews.create, review), "Ai lăsat deja o recenzie pentru această conversație.");
+    await refused(
+      s.bogdan.mutation(api.reviews.create, review),
+      "Ai lăsat deja o recenzie pentru această conversație.",
+    );
   });
 });
 
@@ -229,8 +267,22 @@ describe("other people's data", () => {
     // Bug: owned() or markRead stops checking userId, so anyone deletes, mutes or clears another user's alerts.
     const s = setup();
     const { savedSearchId, notificationId } = await s.t.run(async (ctx) => {
-      const savedSearchId = await ctx.db.insert("savedSearches", { userId: SELLER.subject, q: "casă", notify: true, newCount: 3, lastSeenAt: 0 });
-      const notificationId = await ctx.db.insert("notifications", { userId: SELLER.subject, kind: "saved_search", title: "Anunțuri noi", body: "3 anunțuri", savedSearchId, read: false, at: 0 });
+      const savedSearchId = await ctx.db.insert("savedSearches", {
+        userId: SELLER.subject,
+        q: "casă",
+        notify: true,
+        newCount: 3,
+        lastSeenAt: 0,
+      });
+      const notificationId = await ctx.db.insert("notifications", {
+        userId: SELLER.subject,
+        kind: "saved_search",
+        title: "Anunțuri noi",
+        body: "3 anunțuri",
+        savedSearchId,
+        read: false,
+        at: 0,
+      });
       return { savedSearchId, notificationId };
     });
     for (const attempt of [
@@ -255,10 +307,14 @@ const OPEN_TO_SIGNED_OUT: Record<string, string> = {
 };
 
 /** One call per public mutation that needs an account. */
-const NEEDS_ACCOUNT: Record<string, (s: Setup, ids: Awaited<ReturnType<typeof chat>> & { image: Id<"_storage"> }) => Promise<unknown>> = {
+const NEEDS_ACCOUNT: Record<
+  string,
+  (s: Setup, ids: Awaited<ReturnType<typeof chat>> & { image: Id<"_storage"> }) => Promise<unknown>
+> = {
   "account:setAvatar": ({ t }) => t.mutation(api.account.setAvatar, { storageId: null }),
   "account:syncName": ({ t }) => t.mutation(api.account.syncName, {}),
-  "account:updateProfile": ({ t }) => t.mutation(api.account.updateProfile, { phone: "", county: "", city: "", bio: "" }),
+  "account:updateProfile": ({ t }) =>
+    t.mutation(api.account.updateProfile, { phone: "", county: "", city: "", bio: "" }),
   "favorites:toggle": ({ t }, { listingId }) => t.mutation(api.favorites.toggle, { listingId }),
   "files:generateUploadUrl": ({ t }) => t.mutation(api.files.generateUploadUrl, {}),
   "listings:create": ({ t }) => t.mutation(api.listings.create, FIELDS),
@@ -266,30 +322,54 @@ const NEEDS_ACCOUNT: Record<string, (s: Setup, ids: Awaited<ReturnType<typeof ch
   "listings:renew": ({ t }, { listingId }) => t.mutation(api.listings.renew, { id: listingId }),
   "listings:setStatus": ({ t }, { listingId }) => t.mutation(api.listings.setStatus, { id: listingId, status: "sold" }),
   "listings:update": ({ t }, { listingId }) => t.mutation(api.listings.update, { id: listingId, ...FIELDS }),
-  "messages:contactSeller": ({ t }, { listingId }) => t.mutation(api.messages.contactSeller, { listingId, body: "Salut" }),
+  "messages:contactSeller": ({ t }, { listingId }) =>
+    t.mutation(api.messages.contactSeller, { listingId, body: "Salut" }),
   "messages:makeOffer": ({ t }, { listingId }) => t.mutation(api.messages.makeOffer, { listingId, amount: 1000 }),
   "messages:markRead": ({ t }, { conversationId }) => t.mutation(api.messages.markRead, { conversationId }),
   "messages:respondToOffer": async ({ t }, { conversationId }) => {
-    const messageId = await t.run((ctx) => ctx.db.insert("messages", { conversationId, senderId: BUYER.subject, body: "", kind: "offer", offerAmount: 1000, offerStatus: "pending" }));
+    const messageId = await t.run((ctx) =>
+      ctx.db.insert("messages", {
+        conversationId,
+        senderId: BUYER.subject,
+        body: "",
+        kind: "offer",
+        offerAmount: 1000,
+        offerStatus: "pending",
+      }),
+    );
     return await t.mutation(api.messages.respondToOffer, { messageId, accept: true });
   },
   "messages:send": ({ t }, { conversationId }) => t.mutation(api.messages.send, { conversationId, body: "Salut" }),
-  "messages:sendImage": ({ t }, { conversationId, image }) => t.mutation(api.messages.sendImage, { conversationId, storageId: image }),
+  "messages:sendImage": ({ t }, { conversationId, image }) =>
+    t.mutation(api.messages.sendImage, { conversationId, storageId: image }),
   "notifications:markAllRead": ({ t }) => t.mutation(api.notifications.markAllRead, {}),
   "notifications:markRead": async ({ t }) => {
-    const id = await t.run((ctx) => ctx.db.insert("notifications", { userId: SELLER.subject, kind: "offer", title: "Ofertă", body: "", read: false, at: 0 }));
+    const id = await t.run((ctx) =>
+      ctx.db.insert("notifications", {
+        userId: SELLER.subject,
+        kind: "offer",
+        title: "Ofertă",
+        body: "",
+        read: false,
+        at: 0,
+      }),
+    );
     return await t.mutation(api.notifications.markRead, { id });
   },
   "reports:create": ({ t }, { listingId }) => t.mutation(api.reports.create, { listingId, reason: "fraud" }),
-  "reviews:create": ({ t }, { conversationId }) => t.mutation(api.reviews.create, { conversationId, rating: 5, text: "" }),
+  "reviews:create": ({ t }, { conversationId }) =>
+    t.mutation(api.reviews.create, { conversationId, rating: 5, text: "" }),
   "savedSearches:markSeen": async ({ t }) => t.mutation(api.savedSearches.markSeen, { id: await savedSearch(t) }),
   "savedSearches:remove": async ({ t }) => t.mutation(api.savedSearches.remove, { id: await savedSearch(t) }),
   "savedSearches:save": ({ t }) => t.mutation(api.savedSearches.save, { q: "casă" }),
-  "savedSearches:setNotify": async ({ t }) => t.mutation(api.savedSearches.setNotify, { id: await savedSearch(t), notify: false }),
+  "savedSearches:setNotify": async ({ t }) =>
+    t.mutation(api.savedSearches.setNotify, { id: await savedSearch(t), notify: false }),
 };
 
 async function savedSearch(t: Setup["t"]) {
-  return await t.run((ctx) => ctx.db.insert("savedSearches", { userId: SELLER.subject, q: "casă", notify: true, newCount: 0, lastSeenAt: 0 }));
+  return await t.run((ctx) =>
+    ctx.db.insert("savedSearches", { userId: SELLER.subject, q: "casă", notify: true, newCount: 0, lastSeenAt: 0 }),
+  );
 }
 
 describe("signed-out visitors", () => {
@@ -300,7 +380,9 @@ describe("signed-out visitors", () => {
       const name = path.replace(/^\.\.\/convex\//, "").replace(/\.(ts|js)$/, "");
       // These configure the app, auth and HTTP routes; they only load inside Convex.
       if (name.startsWith("_generated/") || name.endsWith(".config") || name === "http") continue;
-      for (const [fn, value] of Object.entries((await load()) as Record<string, { isMutation?: boolean; isPublic?: boolean } | null | undefined>)) {
+      for (const [fn, value] of Object.entries(
+        (await load()) as Record<string, { isMutation?: boolean; isPublic?: boolean } | null | undefined>,
+      )) {
         if (value?.isMutation && value.isPublic) publicMutations.push(`${name}:${fn}`);
       }
     }

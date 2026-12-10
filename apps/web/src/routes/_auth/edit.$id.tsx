@@ -2,9 +2,9 @@ import { api } from "@ofry/backend/convex/_generated/api";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 
-import { toast } from "@/lib/toast";
+import { emptyListingForm, ListingForm, type ListingFormValues, toListingArgs } from "@/components/listing-form";
 import Loader from "@/components/loader";
-import { ListingForm, emptyListingForm, toListingArgs, type ListingFormValues } from "@/components/listing-form";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/_auth/edit/$id")({
   component: EditListingPage,
@@ -35,7 +35,9 @@ function EditListingPage() {
     county: listing.county,
     city: listing.city,
     phone: listing.phone ?? "",
-    images: listing.images.flatMap((i) => (i.storageId ? [{ storageId: i.storageId, thumbId: i.thumbId, url: i.url }] : [])),
+    images: listing.images.flatMap((i) =>
+      i.storageId ? [{ storageId: i.storageId, thumbId: i.thumbId, url: i.url }] : [],
+    ),
     year: str(listing.year),
     mileage: str(listing.mileage),
     fuel: listing.fuel ?? "",

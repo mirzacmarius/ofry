@@ -3,16 +3,30 @@ import { COUNTIES } from "@ofry/backend/convex/lib/constants";
 import { Alert, DialogCard, ProgressRing } from "@ofry/ui/components/ofry-feedback";
 import { AffixField } from "@ofry/ui/components/ofry-forms";
 import { Avatar } from "@ofry/ui/components/ofry-market";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { Bell, BellRing, Camera, ChevronRight, Heart, KeyRound, Loader2, LogOut, MessageCircle, Phone, Store, Trash2, UserRound } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import {
+  Bell,
+  BellRing,
+  Camera,
+  ChevronRight,
+  Heart,
+  KeyRound,
+  Loader2,
+  LogOut,
+  MessageCircle,
+  Phone,
+  Store,
+  Trash2,
+  UserRound,
+} from "lucide-react";
+import { type ReactNode, useRef, useState } from "react";
 
-import { toast } from "@/lib/toast";
 import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { loadAuthClient } from "@/lib/auth";
 import { uploadErrorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { THUMB, uploadImage } from "@/lib/upload";
 
 export const Route = createFileRoute("/_auth/account")({
@@ -132,7 +146,15 @@ function ProfileForm({ me }: { me: Me }) {
           <label className="label" htmlFor="phone">
             Telefon
           </label>
-          <AffixField id="phone" start={<Phone />} type="tel" autoComplete="tel" placeholder="07xx xxx xxx" value={v.phone} onChange={set("phone")} />
+          <AffixField
+            id="phone"
+            start={<Phone />}
+            type="tel"
+            autoComplete="tel"
+            placeholder="07xx xxx xxx"
+            value={v.phone}
+            onChange={set("phone")}
+          />
         </div>
         <div>
           <label className="label" htmlFor="county">
@@ -156,8 +178,18 @@ function ProfileForm({ me }: { me: Me }) {
         <label className="label" htmlFor="bio">
           Despre tine
         </label>
-        <textarea id="bio" className="field" rows={3} maxLength={500} placeholder="ex. Vând lucrurile copiilor, ridicare din Mănăștur seara." value={v.bio} onChange={set("bio")} />
-        <p className="mt-1 text-xs text-muted-foreground">Apare pe pagina ta de vânzător. Telefonul, județul și localitatea se completează singure în anunțurile noi.</p>
+        <textarea
+          id="bio"
+          className="field"
+          rows={3}
+          maxLength={500}
+          placeholder="ex. Vând lucrurile copiilor, ridicare din Mănăștur seara."
+          value={v.bio}
+          onChange={set("bio")}
+        />
+        <p className="mt-1 text-xs text-muted-foreground">
+          Apare pe pagina ta de vânzător. Telefonul, județul și localitatea se completează singure în anunțurile noi.
+        </p>
       </div>
       <div className="flex justify-end">
         <button type="submit" className="btn btn-primary" disabled={saving}>
@@ -180,7 +212,9 @@ function PasswordForm() {
         e.preventDefault();
         if (next.length < 8) return toast.error("Parola nouă trebuie să aibă cel puțin 8 caractere.");
         setSaving(true);
-        const { error } = await (await loadAuthClient()).changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
+        const { error } = await (
+          await loadAuthClient()
+        ).changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
         setSaving(false);
         if (error) return toast.error(error.message || "Parola actuală nu este corectă.");
         setCurrent("");
@@ -193,13 +227,30 @@ function PasswordForm() {
           <label className="label" htmlFor="current-password">
             Parola actuală
           </label>
-          <input id="current-password" type="password" className="field" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+          <input
+            id="current-password"
+            type="password"
+            className="field"
+            autoComplete="current-password"
+            value={current}
+            onChange={(e) => setCurrent(e.target.value)}
+            required
+          />
         </div>
         <div>
           <label className="label" htmlFor="new-password">
             Parola nouă
           </label>
-          <input id="new-password" type="password" className="field" autoComplete="new-password" minLength={8} value={next} onChange={(e) => setNext(e.target.value)} required />
+          <input
+            id="new-password"
+            type="password"
+            className="field"
+            autoComplete="new-password"
+            minLength={8}
+            value={next}
+            onChange={(e) => setNext(e.target.value)}
+            required
+          />
         </div>
       </div>
       <div className="flex justify-end">
@@ -228,7 +279,8 @@ function DeleteAccount() {
           </button>
         }
       >
-        Îți ștergem anunțurile, pozele, favoritele și căutările salvate. Conversațiile rămân la ceilalți, fără numele tău.
+        Îți ștergem anunțurile, pozele, favoritele și căutările salvate. Conversațiile rămân la ceilalți, fără numele
+        tău.
       </Alert>
       <Modal open={open} onClose={() => setOpen(false)}>
         <form
@@ -261,7 +313,15 @@ function DeleteAccount() {
             }
           >
             <p>Nu se poate anula. Scrie parola ca să confirmi.</p>
-            <input type="password" aria-label="Parola" placeholder="Parola" autoComplete="current-password" className="field mt-4 text-foreground" value={password} onChange={(e) => setPassword(e.target.value)} />
+            <input
+              type="password"
+              aria-label="Parola"
+              placeholder="Parola"
+              autoComplete="current-password"
+              className="field mt-4 text-foreground"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
           </DialogCard>
         </form>
       </Modal>
@@ -291,7 +351,11 @@ function AccountPage() {
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-heading font-semibold">{me.name || "Contul meu"}</h1>
           <p className="truncate text-sm text-muted-foreground">{me.email}</p>
-          <Link to="/seller/$id" params={{ id: me.id }} className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+          <Link
+            to="/seller/$id"
+            params={{ id: me.id }}
+            className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline"
+          >
             <UserRound className="size-4" /> Vezi profilul public
           </Link>
         </div>
@@ -299,15 +363,22 @@ function AccountPage() {
 
       {c.missing.length > 0 && (
         <div className="flex items-center gap-5 rounded-3xl bg-linear-to-br from-promo to-promo-to p-5 text-promo-foreground sm:p-6">
-          <ProgressRing value={(c.done / c.total) * 100} size={84} className="shrink-0 [&_.stroke-primary]:stroke-highlight [&_.stroke-surface-strong]:stroke-white/20">
+          <ProgressRing
+            value={(c.done / c.total) * 100}
+            size={84}
+            className="shrink-0 [&_.stroke-primary]:stroke-highlight [&_.stroke-surface-strong]:stroke-white/20"
+          >
             <span className="text-lg font-bold">
               {c.done}/{c.total}
             </span>
           </ProgressRing>
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold">{c.missing.length === 1 ? "Mai ai un pas" : `Mai ai ${c.missing.length} pași`}</h2>
+            <h2 className="text-lg font-semibold">
+              {c.missing.length === 1 ? "Mai ai un pas" : `Mai ai ${c.missing.length} pași`}
+            </h2>
             <p className="text-sm text-promo-foreground/85">
-              {capitalize(c.missing.slice(0, 2).join(" și "))}. Cumpărătorii răspund mai des vânzătorilor cu profil complet.
+              {capitalize(c.missing.slice(0, 2).join(" și "))}. Cumpărătorii răspund mai des vânzătorilor cu profil
+              complet.
             </p>
           </div>
         </div>
@@ -315,7 +386,11 @@ function AccountPage() {
 
       <nav className="panel grid divide-y divide-border p-2 sm:grid-cols-1">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} className="flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition hover:bg-surface [&>svg:first-child]:size-5 [&>svg:first-child]:text-muted-foreground">
+          <Link
+            key={l.to}
+            to={l.to}
+            className="flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition hover:bg-surface [&>svg:first-child]:size-5 [&>svg:first-child]:text-muted-foreground"
+          >
             {l.icon}
             <span className="flex-1">{l.label}</span>
             <ChevronRight className="size-4 text-muted-foreground" />
@@ -334,7 +409,9 @@ function AccountPage() {
       <button
         type="button"
         className="btn btn-secondary w-full"
-        onClick={() => void loadAuthClient().then((c) => c.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } }))}
+        onClick={() =>
+          void loadAuthClient().then((c) => c.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } }))
+        }
       >
         <LogOut /> Ieși din cont
       </button>

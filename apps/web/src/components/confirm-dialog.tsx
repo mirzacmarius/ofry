@@ -1,6 +1,6 @@
 import { DialogCard } from "@ofry/ui/components/ofry-feedback";
 import { Loader2 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 
 import { Modal, sheetOnPhone } from "./modal";
 

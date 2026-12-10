@@ -1,4 +1,4 @@
-import { RouterProvider, createRouter } from "@tanstack/react-router";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { ConvexReactClient } from "convex/react";
 import ReactDOM from "react-dom/client";
 
@@ -16,11 +16,7 @@ const router = createRouter({
   defaultPendingComponent: () => <Loader />,
   context: {},
   Wrap: function WrapComponent({ children }: { children: React.ReactNode }) {
-    return (
-      <AuthProvider client={convex}>
-        {children}
-      </AuthProvider>
-    );
+    return <AuthProvider client={convex}>{children}</AuthProvider>;
   },
 });
 

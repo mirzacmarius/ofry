@@ -55,11 +55,58 @@ export function searchTitle(p: SearchFilters) {
 export function filterKey(s: SearchFilters) {
   return JSON.stringify([
     s.q?.trim().toLowerCase() || null,
-    ...[s.category, s.subcategory, s.county, s.condition, s.minPrice, s.maxPrice, s.minYear, s.maxYear, s.maxMileage, s.fuel, s.gearbox, s.minRooms, s.minArea, s.maxArea].map((x) => x ?? null),
+    ...[
+      s.category,
+      s.subcategory,
+      s.county,
+      s.condition,
+      s.minPrice,
+      s.maxPrice,
+      s.minYear,
+      s.maxYear,
+      s.maxMileage,
+      s.fuel,
+      s.gearbox,
+      s.minRooms,
+      s.minArea,
+      s.maxArea,
+    ].map((x) => x ?? null),
   ]);
 }
 
 export function pickFilters(s: SearchFilters): SearchFilters {
-  const { q, category, subcategory, county, condition, minPrice, maxPrice, minYear, maxYear, maxMileage, fuel, gearbox, minRooms, minArea, maxArea } = s;
-  return { q, category, subcategory, county, condition, minPrice, maxPrice, minYear, maxYear, maxMileage, fuel, gearbox, minRooms, minArea, maxArea };
+  const {
+    q,
+    category,
+    subcategory,
+    county,
+    condition,
+    minPrice,
+    maxPrice,
+    minYear,
+    maxYear,
+    maxMileage,
+    fuel,
+    gearbox,
+    minRooms,
+    minArea,
+    maxArea,
+  } = s;
+  return {
+    q,
+    category,
+    subcategory,
+    county,
+    condition,
+    minPrice,
+    maxPrice,
+    minYear,
+    maxYear,
+    maxMileage,
+    fuel,
+    gearbox,
+    minRooms,
+    minArea,
+    maxArea,
+  };
 }

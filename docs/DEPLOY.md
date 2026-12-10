@@ -16,10 +16,10 @@ All six values go in **GitHub → `mirzacmarius/ofry` → Settings → Secrets a
 
 The page has two tabs:
 
-| Tab | Button | Names |
-| --- | --- | --- |
-| **Secrets** (hidden after saving) | *New repository secret* | `CONVEX_DEPLOY_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ALCHEMY_PASSWORD` |
-| **Variables** (visible) | *New repository variable* | `VITE_CONVEX_URL`, `VITE_CONVEX_SITE_URL` |
+| Tab                               | Button                    | Names                                                                                    |
+| --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
+| **Secrets** (hidden after saving) | _New repository secret_   | `CONVEX_DEPLOY_KEY`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `ALCHEMY_PASSWORD` |
+| **Variables** (visible)           | _New repository variable_ | `VITE_CONVEX_URL`, `VITE_CONVEX_SITE_URL`                                                |
 
 For each value, type the **Name** exactly as written here (capital letters, underscores), paste the value, and click **Add secret** or **Add variable**.
 
@@ -57,13 +57,13 @@ Alchemy is the tool that deploys the website. It needs a password to encrypt its
 
 ## Checklist
 
-| Name | Kind (GitHub tab) | Where it comes from |
-| --- | --- | --- |
-| `CONVEX_DEPLOY_KEY` | Secret | Convex → Production → Settings → Generate Production Deploy Key |
-| `VITE_CONVEX_URL` | Variable | Convex → Production → Settings → Deployment URL (`.convex.cloud`) |
-| `VITE_CONVEX_SITE_URL` | Variable | Convex → Production → Settings → HTTP Actions URL (`.convex.site`) |
-| `CLOUDFLARE_ACCOUNT_ID` | Secret | Cloudflare → Workers & Pages → Account ID |
-| `CLOUDFLARE_API_TOKEN` | Secret | Cloudflare → Profile → API Tokens → "Edit Cloudflare Workers" template + Account → Secrets Store → Edit |
-| `ALCHEMY_PASSWORD` | Secret | Any random string you make up |
-| `BETTER_AUTH_SECRET` | **Convex** env var | Any random string you make up |
-| `SITE_URL` | **Convex** env var | The site's address (workers.dev URL for now, later `https://ofry.ro`) |
+| Name                    | Kind (GitHub tab)  | Where it comes from                                                                                     |
+| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `CONVEX_DEPLOY_KEY`     | Secret             | Convex → Production → Settings → Generate Production Deploy Key                                         |
+| `VITE_CONVEX_URL`       | Variable           | Convex → Production → Settings → Deployment URL (`.convex.cloud`)                                       |
+| `VITE_CONVEX_SITE_URL`  | Variable           | Convex → Production → Settings → HTTP Actions URL (`.convex.site`)                                      |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret             | Cloudflare → Workers & Pages → Account ID                                                               |
+| `CLOUDFLARE_API_TOKEN`  | Secret             | Cloudflare → Profile → API Tokens → "Edit Cloudflare Workers" template + Account → Secrets Store → Edit |
+| `ALCHEMY_PASSWORD`      | Secret             | Any random string you make up                                                                           |
+| `BETTER_AUTH_SECRET`    | **Convex** env var | Any random string you make up                                                                           |
+| `SITE_URL`              | **Convex** env var | The site's address (workers.dev URL for now, later `https://ofry.ro`)                                   |

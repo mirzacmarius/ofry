@@ -1,13 +1,13 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import { Alert } from "@ofry/ui/components/ofry-feedback";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Loader2, Send } from "lucide-react";
 import { useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { StaticPage } from "@/components/static-page";
 import { errorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 
 export const Route = createFileRoute("/contact")({
   component: ContactPage,
@@ -28,7 +28,8 @@ function ContactPage() {
   return (
     <StaticPage title="Contact" intro="Răspundem de obicei în 1-2 zile lucrătoare.">
       <p className="text-sm text-muted-foreground">
-        Pentru un anunț anume, cel mai rapid e butonul „Raportează anunțul” de pe pagina lui. Întrebările frecvente sunt în{" "}
+        Pentru un anunț anume, cel mai rapid e butonul „Raportează anunțul” de pe pagina lui. Întrebările frecvente sunt
+        în{" "}
         <Link to="/help" className="font-medium text-brand-ink underline">
           Ajutor
         </Link>
@@ -59,20 +60,41 @@ function ContactPage() {
               <label className="label" htmlFor="c-name">
                 Nume
               </label>
-              <input id="c-name" className="field" autoComplete="name" required value={name} onChange={(e) => setV({ ...v, name: e.target.value })} />
+              <input
+                id="c-name"
+                className="field"
+                autoComplete="name"
+                required
+                value={name}
+                onChange={(e) => setV({ ...v, name: e.target.value })}
+              />
             </div>
             <div>
               <label className="label" htmlFor="c-email">
                 Email
               </label>
-              <input id="c-email" type="email" className="field" autoComplete="email" required value={email} onChange={(e) => setV({ ...v, email: e.target.value })} />
+              <input
+                id="c-email"
+                type="email"
+                className="field"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setV({ ...v, email: e.target.value })}
+              />
             </div>
           </div>
           <div>
             <span className="label">Despre ce e vorba?</span>
             <div className="flex flex-wrap gap-2">
               {TOPICS.map((t) => (
-                <button key={t} type="button" className="chip chip-sm" aria-pressed={v.topic === t} onClick={() => setV({ ...v, topic: t })}>
+                <button
+                  key={t}
+                  type="button"
+                  className="chip chip-sm"
+                  aria-pressed={v.topic === t}
+                  onClick={() => setV({ ...v, topic: t })}
+                >
                   {t}
                 </button>
               ))}
@@ -82,7 +104,16 @@ function ContactPage() {
             <label className="label" htmlFor="c-body">
               Mesaj
             </label>
-            <textarea id="c-body" className="field" rows={6} required minLength={10} maxLength={5000} value={v.body} onChange={(e) => setV({ ...v, body: e.target.value })} />
+            <textarea
+              id="c-body"
+              className="field"
+              rows={6}
+              required
+              minLength={10}
+              maxLength={5000}
+              value={v.body}
+              onChange={(e) => setV({ ...v, body: e.target.value })}
+            />
           </div>
           <div className="flex justify-end">
             <button type="submit" className="btn btn-primary" disabled={sending}>

@@ -12,7 +12,11 @@ export async function notify(ctx: MutationCtx, n: NewNotification) {
 }
 
 /** Folds repeated events (new matches for one saved search) into one unread row. */
-export async function notifyGrouped(ctx: MutationCtx, n: NewNotification & { savedSearchId: Id<"savedSearches"> }, text: (count: number) => { title: string; body: string }) {
+export async function notifyGrouped(
+  ctx: MutationCtx,
+  n: NewNotification & { savedSearchId: Id<"savedSearches"> },
+  text: (count: number) => { title: string; body: string },
+) {
   const open = await ctx.db
     .query("notifications")
     .withIndex("by_saved_search", (i) => i.eq("savedSearchId", n.savedSearchId).eq("read", false))

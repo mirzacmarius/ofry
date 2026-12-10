@@ -31,7 +31,10 @@ function routeFiles(bundle: Rolldown.OutputBundle, html: string) {
     for (const dep of chunk.imports) closure(dep, into);
   };
   const out: Record<string, string[]> = {};
-  const ends = { ...Object.fromEntries(Object.entries(PAGES).map(([page, route]) => [page, `/src/routes/${route}.tsx${SPLIT}`])), auth: AUTH };
+  const ends = {
+    ...Object.fromEntries(Object.entries(PAGES).map(([page, route]) => [page, `/src/routes/${route}.tsx${SPLIT}`])),
+    auth: AUTH,
+  };
   for (const [key, end] of Object.entries(ends)) {
     const chunk = Object.values(bundle).find((c) => c.type === "chunk" && (c.facadeModuleId ?? "").endsWith(end));
     if (!chunk) continue;
@@ -85,7 +88,8 @@ export function firstView(): Plugin {
         }
         const end = anchor.index + anchor[0].length;
         const out = `${html.slice(0, end)}\n    <link rel="preconnect" href="${convex}">\n    <script>${script}</script>${html.slice(end)}`;
-        if (!/<meta charset/i.test(out.slice(0, 1024))) throw new Error("first-view: <meta charset> must stay in index.html's first 1024 bytes");
+        if (!/<meta charset/i.test(out.slice(0, 1024)))
+          throw new Error("first-view: <meta charset> must stay in index.html's first 1024 bytes");
         return out;
       },
     },

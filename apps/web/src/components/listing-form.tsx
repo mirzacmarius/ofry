@@ -1,23 +1,16 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
-import {
-  CATEGORIES,
-  COUNTIES,
-  FUELS,
-  GEARBOXES,
-  MAX_IMAGES,
-  getCategory,
-} from "@ofry/backend/convex/lib/constants";
+import { CATEGORIES, COUNTIES, FUELS, GEARBOXES, getCategory, MAX_IMAGES } from "@ofry/backend/convex/lib/constants";
 import { ProgressBar } from "@ofry/ui/components/ofry-feedback";
 import { ChoiceTile, PhotoUploader } from "@ofry/ui/components/ofry-flows";
 import { AffixField, RadioCards, Switch } from "@ofry/ui/components/ofry-forms";
 import { useMutation } from "convex/react";
 import { Gift, Loader2, PackageCheck, Phone, Recycle } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
-import { toast } from "@/lib/toast";
 import { CategoryIcon, categoryShortName, categoryTintName } from "@/components/category-icon";
 import { errorMessage, uploadErrorMessage } from "@/lib/format";
+import { toast } from "@/lib/toast";
 import { uploadPhoto } from "@/lib/upload";
 
 /** A listing photo and its small copy for cards (null on photos that could not be resized, and on older listings). */
@@ -121,13 +114,7 @@ function completeness(v: ListingFormValues) {
   return { value: (done / steps.length) * 100, next: steps.find(([ok]) => !ok)?.[1] };
 }
 
-function ImageUploader({
-  images,
-  onChange,
-}: {
-  images: UploadedImage[];
-  onChange: (images: UploadedImage[]) => void;
-}) {
+function ImageUploader({ images, onChange }: { images: UploadedImage[]; onChange: (images: UploadedImage[]) => void }) {
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
@@ -247,7 +234,9 @@ export function ListingForm({
                 label={categoryShortName(c.slug, c.name)}
                 tint={categoryTintName(c.slug)}
                 selected={v.category === c.slug}
-                onSelect={() => setV((p) => ({ ...p, category: c.slug, subcategory: p.category === c.slug ? p.subcategory : "" }))}
+                onSelect={() =>
+                  setV((p) => ({ ...p, category: c.slug, subcategory: p.category === c.slug ? p.subcategory : "" }))
+                }
                 className="gap-4 p-3"
               />
             ))}
@@ -258,7 +247,13 @@ export function ListingForm({
             <span className="label">Subcategorie</span>
             <div className="flex flex-wrap gap-2">
               {category.subcategories.map((sc) => (
-                <button key={sc.slug} type="button" className="chip chip-sm" aria-pressed={v.subcategory === sc.slug} onClick={() => set("subcategory", sc.slug)}>
+                <button
+                  key={sc.slug}
+                  type="button"
+                  className="chip chip-sm"
+                  aria-pressed={v.subcategory === sc.slug}
+                  onClick={() => set("subcategory", sc.slug)}
+                >
                   {sc.name}
                 </button>
               ))}
@@ -297,8 +292,18 @@ export function ListingForm({
               value={v.condition || undefined}
               onValueChange={(c) => set("condition", c)}
               options={[
-                { value: "new", label: "Nou", description: "Nefolosit, în ambalaj sau cu etichetă", icon: <PackageCheck /> },
-                { value: "used", label: "Folosit", description: "A mai fost folosit și funcționează", icon: <Recycle /> },
+                {
+                  value: "new",
+                  label: "Nou",
+                  description: "Nefolosit, în ambalaj sau cu etichetă",
+                  icon: <PackageCheck />,
+                },
+                {
+                  value: "used",
+                  label: "Folosit",
+                  description: "A mai fost folosit și funcționează",
+                  icon: <Recycle />,
+                },
               ]}
             />
           </div>
@@ -311,7 +316,13 @@ export function ListingForm({
                 <label className="label" htmlFor="year">
                   An fabricație
                 </label>
-                <input id="year" className="field" inputMode="numeric" value={v.year} onChange={(e) => set("year", e.target.value)} />
+                <input
+                  id="year"
+                  className="field"
+                  inputMode="numeric"
+                  value={v.year}
+                  onChange={(e) => set("year", e.target.value)}
+                />
               </div>
             )}
             {attrs.includes("mileage") && (
@@ -319,7 +330,13 @@ export function ListingForm({
                 <label className="label" htmlFor="mileage">
                   Kilometraj (km)
                 </label>
-                <input id="mileage" className="field" inputMode="numeric" value={v.mileage} onChange={(e) => set("mileage", e.target.value)} />
+                <input
+                  id="mileage"
+                  className="field"
+                  inputMode="numeric"
+                  value={v.mileage}
+                  onChange={(e) => set("mileage", e.target.value)}
+                />
               </div>
             )}
             {attrs.includes("fuel") && (
@@ -340,7 +357,12 @@ export function ListingForm({
                 <label className="label" htmlFor="gearbox">
                   Cutie de viteze
                 </label>
-                <select id="gearbox" className="field" value={v.gearbox} onChange={(e) => set("gearbox", e.target.value)}>
+                <select
+                  id="gearbox"
+                  className="field"
+                  value={v.gearbox}
+                  onChange={(e) => set("gearbox", e.target.value)}
+                >
                   <option value="">Alege</option>
                   {GEARBOXES.map((g) => (
                     <option key={g}>{g}</option>
@@ -353,7 +375,13 @@ export function ListingForm({
                 <label className="label" htmlFor="rooms">
                   Număr camere
                 </label>
-                <input id="rooms" className="field" inputMode="numeric" value={v.rooms} onChange={(e) => set("rooms", e.target.value)} />
+                <input
+                  id="rooms"
+                  className="field"
+                  inputMode="numeric"
+                  value={v.rooms}
+                  onChange={(e) => set("rooms", e.target.value)}
+                />
               </div>
             )}
             {attrs.includes("area") && (
@@ -361,7 +389,13 @@ export function ListingForm({
                 <label className="label" htmlFor="area">
                   Suprafață utilă (m²)
                 </label>
-                <input id="area" className="field" inputMode="decimal" value={v.area} onChange={(e) => set("area", e.target.value)} />
+                <input
+                  id="area"
+                  className="field"
+                  inputMode="decimal"
+                  value={v.area}
+                  onChange={(e) => set("area", e.target.value)}
+                />
               </div>
             )}
           </div>
@@ -384,7 +418,12 @@ export function ListingForm({
               onChange={(e) => set("price", e.target.value)}
             />
           </div>
-          <button type="button" className="chip w-fit pl-2" aria-pressed={v.price.trim() === "0"} onClick={() => set("price", v.price.trim() === "0" ? "" : "0")}>
+          <button
+            type="button"
+            className="chip w-fit pl-2"
+            aria-pressed={v.price.trim() === "0"}
+            onClick={() => set("price", v.price.trim() === "0" ? "" : "0")}
+          >
             <span className="flex size-6 items-center justify-center rounded-full bg-highlight text-highlight-foreground [&_svg]:size-3.5">
               <Gift />
             </span>
@@ -407,7 +446,13 @@ export function ListingForm({
             <label className="label" htmlFor="county">
               Județ
             </label>
-            <select id="county" className="field" required value={v.county} onChange={(e) => set("county", e.target.value)}>
+            <select
+              id="county"
+              className="field"
+              required
+              value={v.county}
+              onChange={(e) => set("county", e.target.value)}
+            >
               <option value="">Alege județul</option>
               {COUNTIES.map((c) => (
                 <option key={c}>{c}</option>
@@ -436,7 +481,8 @@ export function ListingForm({
           </div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Cumpărătorii te pot contacta oricum prin mesaje pe Ofry. Telefonul este vizibil doar utilizatorilor autentificați.
+          Cumpărătorii te pot contacta oricum prin mesaje pe Ofry. Telefonul este vizibil doar utilizatorilor
+          autentificați.
         </p>
       </Section>
 

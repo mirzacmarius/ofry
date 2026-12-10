@@ -9,7 +9,17 @@ const PAGES = [
 ] as const;
 
 /** Layout for help and legal pages: side menu on desktop, chips on phones. */
-export function StaticPage({ title, intro, updated, children }: { title: string; intro?: ReactNode; updated?: string; children: ReactNode }) {
+export function StaticPage({
+  title,
+  intro,
+  updated,
+  children,
+}: {
+  title: string;
+  intro?: ReactNode;
+  updated?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="container-page py-6 sm:py-10">
       <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
@@ -40,7 +50,9 @@ export function Block({ title, children }: { title: string; children: ReactNode 
   return (
     <section>
       <h2 className="mb-2 text-lg font-semibold">{title}</h2>
-      <div className="space-y-2 leading-relaxed text-foreground/85 [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1">{children}</div>
+      <div className="space-y-2 leading-relaxed text-foreground/85 [&_li]:ml-5 [&_li]:list-disc [&_ul]:space-y-1">
+        {children}
+      </div>
     </section>
   );
 }

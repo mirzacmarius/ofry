@@ -66,7 +66,9 @@ describe("photo copies", () => {
     const photo = await store(t, "image/webp");
     const thumb = await store(t, "image/webp");
 
-    expect(await t.mutation(internal.photos.attach, { listingId: id, expected: [png], images: [photo], thumbs: [thumb] })).toEqual({ attached: true });
+    expect(
+      await t.mutation(internal.photos.attach, { listingId: id, expected: [png], images: [photo], thumbs: [thumb] }),
+    ).toEqual({ attached: true });
     const after = await t.run((ctx) => ctx.db.get(id));
     expect(after?.images).toEqual([photo]);
     expect(after?.thumbs).toEqual([thumb]);
@@ -81,7 +83,9 @@ describe("photo copies", () => {
     const photo = await store(t, "image/webp");
     const thumb = await store(t, "image/webp");
 
-    expect(await t.mutation(internal.photos.attach, { listingId: id, expected: [png], images: [photo], thumbs: [thumb] })).toEqual({ attached: false });
+    expect(
+      await t.mutation(internal.photos.attach, { listingId: id, expected: [png], images: [photo], thumbs: [thumb] }),
+    ).toEqual({ attached: false });
     expect((await t.run((ctx) => ctx.db.get(id)))?.images).toEqual([replaced]);
     expect(await t.run((ctx) => ctx.storage.get(photo))).toBeNull();
     expect(await t.run((ctx) => ctx.storage.get(thumb))).toBeNull();
