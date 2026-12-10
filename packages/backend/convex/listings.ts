@@ -494,9 +494,9 @@ export const create = mutation({
 });
 
 async function getOwned(ctx: QueryCtx, id: Id<"listings">) {
-  await requireUser(ctx);
+  const user = await requireUser(ctx);
   const listing = await ctx.db.get(id);
-  if (!listing) {
+  if (!listing || listing.sellerId !== user.id) {
     throw new ConvexError("Anunțul nu a fost găsit.");
   }
   return listing;

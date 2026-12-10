@@ -16,7 +16,22 @@ import { matchesGlob } from "node:path";
  * Changes that can reach every test, or reach tests in ways `bun test --changed` cannot see
  * by following imports. A change to any of these runs the full suite.
  */
-export const RERUN_EVERYTHING: string[] = []; // DEMO, reverted before merge: imports alone decide.
+export const RERUN_EVERYTHING = [
+  // The tests load every Convex function by listing the convex/ folder (convex-test), so no
+  // import leads from a test file to the module under test. The rest of the package is its
+  // dependencies, Bun's test settings and tests/reset.ts, which runs before every file.
+  "packages/backend/**",
+  // Dependencies, the Bun canary, workspace and Bun settings, shared TypeScript settings.
+  "package.json",
+  "bun.lock",
+  "bunfig.toml",
+  "tsconfig.json",
+  "packages/config/**",
+  // How the tests run and how this run checks them.
+  ".github/workflows/ci.yml",
+  ".github/actions/**",
+  ".github/scripts/**",
+];
 
 /** The changed files that rerun everything; none when imports decide. */
 export const rerunsEverything = (files: string[]) =>
@@ -50,7 +65,6 @@ const select = async (): Promise<{ changedSince?: string; why: string }> => {
   );
   if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${GITHUB_BASE_REF}'s rules`);
   const rules = (await response.json()) as { type: string }[];
-  rules.push({ type: "merge_queue" }); // DEMO, reverted before merge: pretend main has a merge queue.
   if (!rules.some((rule) => rule.type === "merge_queue")) {
     return {
       why: `${GITHUB_BASE_REF} has no merge queue, so this pull request runs the full suite: nothing else would before it merges`,
