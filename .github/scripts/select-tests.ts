@@ -33,9 +33,9 @@ export const RERUN_EVERYTHING = [
   ".github/scripts/**",
 ];
 
-/** The first changed file that reruns everything, or undefined when imports decide. */
+/** The changed files that rerun everything; none when imports decide. */
 export const rerunsEverything = (files: string[]) =>
-  files.find(
+  files.filter(
     (file) =>
       !matchesGlob(file, "**/*.test.{ts,tsx}") && RERUN_EVERYTHING.some((pattern) => matchesGlob(file, pattern)),
   );
@@ -80,8 +80,8 @@ const select = async (): Promise<{ changedSince?: string; why: string }> => {
     throw new Error(`HEAD is not a pull request's merge commit (parents: ${parents.join(", ")})`);
 
   const changed = git("diff", "--name-only", "--no-renames", base, "HEAD").split("\n").filter(Boolean);
-  const reason = rerunsEverything(changed);
-  if (reason !== undefined) return { why: `${reason} can reach every test, so the full suite runs` };
+  const reasons = rerunsEverything(changed);
+  if (reasons.length > 0) return { why: `${reasons.join(", ")} can reach every test, so the full suite runs` };
   return {
     changedSince: base,
     why: `${changed.length} changed files, none that reruns everything: only the tests their imports reach run, and the merge queue runs the full suite`,

@@ -47,6 +47,8 @@ const expected = CHANGED_SINCE
 const ran = new Set<string>();
 let skipped = 0;
 for (const report of reports) {
+  // `bun test --changed` writes no report when the changes reach no test file.
+  if (CHANGED_SINCE && !(await Bun.file(report).exists())) continue;
   const xml = await Bun.file(report).text();
   for (const match of xml.matchAll(/<testsuite name="[^"]*" file="([^"]+)"/g)) {
     if (match[1] !== undefined) ran.add(relative(".", match[1]));
