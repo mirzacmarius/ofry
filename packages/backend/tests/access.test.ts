@@ -156,7 +156,7 @@ describe("listings", () => {
     await s.ana.mutation(api.listings.recordView, { id });
     await s.bogdan.mutation(api.listings.recordView, { id });
     await s.t.mutation(api.listings.recordView, { id });
-    expect((await s.ana.query(api.listings.get, { id }))?.views).toBe(2);
+    expect(await s.ana.query(api.listings.viewCount, { id })).toBe(2);
   });
 });
 

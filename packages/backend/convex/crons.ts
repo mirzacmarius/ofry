@@ -5,5 +5,6 @@ import { internal } from "./_generated/api";
 const crons = cronJobs();
 
 crons.interval("expire listings", { hours: 1 }, internal.listings.expire, {});
+crons.interval("count categories", { minutes: 10 }, internal.listings.recountCategories, {});
 
 export default crons;

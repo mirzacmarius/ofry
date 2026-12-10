@@ -280,6 +280,7 @@ function ListingPage() {
   const [showPhone, setShowPhone] = useState(false);
 
   const listingId = listing?._id;
+  const views = useQuery(api.listings.viewCount, listingId ? { id: listingId } : "skip");
   useEffect(() => {
     if (listingId) recordView({ id: listingId }).catch(() => {});
   }, [listingId, recordView]);
@@ -392,9 +393,11 @@ function ListingPage() {
                 <MapPin className="size-4" /> {listing.city}, {listing.county}
               </span>
               <span>Publicat {timeAgo(listing._creationTime)}</span>
-              <span className="flex items-center gap-1">
-                <Eye className="size-4" /> {formatNumber(listing.views)} vizualizări
-              </span>
+              {typeof views === "number" && (
+                <span className="flex items-center gap-1">
+                  <Eye className="size-4" /> {formatNumber(views)} vizualizări
+                </span>
+              )}
             </div>
           </div>
 

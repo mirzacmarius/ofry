@@ -64,6 +64,16 @@ export const listingFields = {
 };
 
 export default defineSchema({
+  /**
+   * Figures worked out on a schedule rather than on every visit (crons.ts): `categoryCounts`
+   * holds the active listings per category for the home page's tiles.
+   */
+  siteStats: defineTable({
+    key: v.string(),
+    counts: v.record(v.string(), v.number()),
+    updatedAt: v.number(),
+  }).index("by_key", ["key"]),
+
   listings: defineTable({
     ...listingFields,
     sellerId: v.string(),
@@ -85,9 +95,11 @@ export default defineSchema({
   })
     .index("by_status", ["status"])
     .index("by_status_category", ["status", "category"])
+    .index("by_status_category_subcategory", ["status", "category", "subcategory"])
     .index("by_status_price", ["status", "price"])
     .index("by_status_category_price", ["status", "category", "price"])
     .index("by_seller", ["sellerId"])
+    .index("by_seller_status", ["sellerId", "status"])
     .index("by_status_expires", ["status", "expiresAt"])
     .searchIndex("search_text", {
       searchField: "searchText",
