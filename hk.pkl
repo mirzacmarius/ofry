@@ -1,0 +1,52 @@
+amends "hk:/Config.pkl"
+
+// Git hooks, installed by `bun install` (scripts/hooks.ts). Pre-commit formats the staged
+// files and lints them; pre-push runs `bun run verify`, the same checks as CI. Bun's own
+// commands come from the canary that package.json pins, not the Bun on PATH.
+
+local bun = "node_modules/.bin/bun"
+
+local format = new Step {
+  glob = List("**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json,jsonc,css,html,md,yml,yaml}")
+  check = "\(bun) fmt --check {{files}}"
+  fix = "\(bun) fmt {{files}}"
+}
+
+local lint = new Step {
+  glob = List("**/*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}")
+  // .oxlintrc.json's ignorePatterns apply; a staged file they skip is not an error.
+  check = "\(bun) lint --no-script --type-aware --max-warnings 0 --no-error-on-unmatched-pattern {{files}}"
+  depends = List("format")
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ["format"] = format
+      ["lint"] = lint
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ["verify"] {
+        check = "\(bun) run verify"
+      }
+    }
+  }
+  // `hk check` and `hk fix` by hand, on the files you name or with --all.
+  ["check"] {
+    steps {
+      ["format"] = format
+      ["lint"] = lint
+    }
+  }
+  ["fix"] {
+    fix = true
+    steps {
+      ["format"] = format
+      ["lint"] = lint
+    }
+  }
+}

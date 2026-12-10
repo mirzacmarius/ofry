@@ -2,6 +2,8 @@ Ofry is a classifieds marketplace for Romania (Romanian words, prices in lei): a
 
 Development and CI run on the Bun canary pinned in `devDependencies` (`bun`): after `bun install`, put `node_modules/.bin` first on `PATH`. `packageManager` names the stable Bun that installs it.
 
+`bun install` also installs this clone's git hooks (`hk.pkl`, `scripts/hooks.ts`): pre-commit formats and lints the staged files, pre-push runs `bun run verify`. Never skip them (`--no-verify`, `HK=0`): a failing hook is a failing check.
+
 Work is done when `bun run verify` passes on a branch that holds the latest `main`. Build it with the CI placeholders `VITE_CONVEX_URL=https://ci-placeholder-1.convex.cloud` and `VITE_CONVEX_SITE_URL=https://ci-placeholder-1.convex.site` so sizes match CI.
 
 CI is heavy on Marius's Mac (`docs/CI.md`): it runs the checks of `.ci/factory.json` on each open PR into `main` and posts the commit status `ci-cd/gate`; read it with `gh api repos/mirzacmarius/ofry/commits/<sha>/status`. A `pending` that lasts means the Mac is asleep or off: say so instead of waiting. A new check goes in `.ci/factory.json`.

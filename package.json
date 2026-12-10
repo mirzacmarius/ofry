@@ -31,7 +31,7 @@
     "dev:setup": "turbo run dev:setup -F @ofry/backend --",
     "deploy": "turbo run deploy -F @ofry/infra --",
     "destroy": "turbo run destroy -F @ofry/infra --",
-    "postinstall": "bun run generate"
+    "postinstall": "bun run generate && bun scripts/hooks.ts"
   },
   "dependencies": {
     "zod": "catalog:"
