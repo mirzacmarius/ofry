@@ -9,3 +9,10 @@ typeAware = true
 # progress bar, rating radios, dialog preview and input groups are styled
 # elements with the right ARIA; native tags would need restyling, which is a
 # design-system change of its own.
+
+[fmt]
+printWidth = 120
+sortImports = true
+# Written by tools, not by hand: Convex's codegen, TanStack Router and heavy.
+# Everything .gitignore names is skipped too.
+ignorePatterns = ["packages/backend/convex/_generated/**", "apps/web/src/routeTree.gen.ts", ".heavy/**"]

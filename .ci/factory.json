@@ -13,7 +13,7 @@
     "checks": [
       {
         "id": "lint",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run lint"],
+        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run lint && PATH=\"$PWD/node_modules/.bin:$PATH\" bun fmt --check"],
         "when": "always",
         "seconds": 30
       },
