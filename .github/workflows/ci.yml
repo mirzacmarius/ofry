@@ -9,6 +9,8 @@ on:
 
 permissions:
   contents: read
+  # The budget step reads this run's job timings.
+  actions: read
 
 # A newer push to a pull request cancels its run in progress; every commit on main keeps its own.
 concurrency:
@@ -21,6 +23,8 @@ env:
   VITE_CONVEX_SITE_URL: https://ci-placeholder-1.convex.site
 
 # Three jobs side by side, none waiting on another: together they are `bun run verify`.
+# Every check and every job has a time budget, and goes red above it (docs/CI.md): a job
+# waits 5 s at most for its runner, sets up in 15 s and finishes in 35 s.
 # GitHub's own runner: free for this public repository, 4 vCPU, and it starts at once.
 # Side by side on 10 December 2026 (15 jobs each, the same work): a job waited 3 s at the
 # median and 4 s at p95 for it, against 18 s and 43 s for Jog's 2 vCPU runner.
@@ -41,15 +45,24 @@ jobs:
       - id: setup
         name: Setup
         uses: ./.github/actions/setup
+      # The lint rules that read types build a type program, which costs what a type check
+      # does (1.4 s here), so they share the type check's budget; the other rules get 1 s.
       - name: Lint
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: bun run lint
+        run: bash .github/scripts/within.sh 1 lint -- bun lint --no-script --no-type-aware --max-warnings 0
       - name: Format
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: bun fmt --check
+        run: bash .github/scripts/within.sh 1 format -- bun fmt --check
       - name: Types
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: bun check
+        run: bash .github/scripts/within.sh 5 types -- bun check
+      - name: Lint rules that read types
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bash .github/scripts/within.sh 5 "typed lint" -- bun lint --no-script --type-aware --max-warnings 0
+      - name: Budgets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/scripts/job-budget.ts "lint, format, types"
 
   # The production build of the web app, which fails above the page byte budgets (apps/web/budgets.ts).
   build:
@@ -65,7 +78,11 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
       - name: Build against the byte budgets
-        run: bun run build
+        run: bash .github/scripts/within.sh 15 build -- bun run build
+      - name: Budgets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/scripts/job-budget.ts build
 
   test:
     runs-on: ubuntu-latest
@@ -80,4 +97,8 @@ jobs:
       - name: Setup
         uses: ./.github/actions/setup
       - name: Tests
-        run: bun run test
+        run: bash .github/scripts/within.sh 30 tests -- bun run test
+      - name: Budgets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: bun .github/scripts/job-budget.ts test
