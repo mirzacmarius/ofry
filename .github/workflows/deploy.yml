@@ -20,7 +20,8 @@ jobs:
   deploy:
     # A push to main whose CI passed, or a run started by hand (which deploys main as it is).
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
-    runs-on: jog
+    # GitHub's runner: a job on jog that uses the production environment stayed queued (10 December 2026).
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
     permissions:

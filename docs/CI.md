@@ -1,0 +1,22 @@
+# CI runs on heavy, on Marius's Mac
+
+Marius decided (10 December 2026) to run Ofry's CI with [heavy](https://github.com/pnkfluffy/heavy) on his own Mac, as devize does (its ADR 0053). Heavy runs jobs over SSH on machines you own; its PR gate (`gh-tools/pr_gate.py`) runs on the Mac as a launchd agent, and one gate serves every repository enrolled on that Mac.
+
+## How heavy checks a PR
+
+- Every minute the gate lists the open PRs into `main`. It runs a PR only when its author and the account that pushed its head are in heavy's `pushers` (Marius's login, which every agent pushes as), and only from branches of this repository, never from forks.
+- It tests the merge of the PR into `main` with the checks of `.ci/factory.json` at the tip of `main`: lint, typecheck (which builds the web app against the page budgets, with the CI placeholder Convex URLs) and test. Each check is its own job and starts with `bun install --frozen-lockfile`. Together they are `bun run verify`.
+- It posts the result on the PR's head as the commit status `ci-cd/gate`: `pending` while it runs, then `success`, or `failure` naming the checks that failed. It checks `main`'s tip too. Read it with `gh api repos/mirzacmarius/ofry/commits/<sha>/status`.
+
+A check runs in a copy of the tree under `~/compute-router.noindex`, with the Node of `.node-version` (24), which heavy downloads, and the exact Bun of `package.json`'s `packageManager`, which heavy takes only from `~/compute-router.noindex/bun/v<version>`. Heavy keeps notes in a `.heavy` folder of each copy, so `.gitignore` names it.
+
+## Setting up the Mac
+
+From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On a Mac that already gates devize it adds Ofry's Bun, enrolls Ofry and restarts the gate; on a new Mac it also installs rsync, Git and gh, an SSH key that only the Mac itself accepts, heavy at the commit devize pins, and the launchd agent. Remote Login has to be on first. Run it again after `packageManager` moves to another Bun.
+
+## Consequences
+
+- CI runs only while the Mac is awake. A PR opened while it sleeps stays `pending` until it wakes, and nobody merges it on CI's word meanwhile.
+- The Mac runs the code of every PR that Marius's login pushes, with his account's rights. Heavy runs nothing that anyone else pushed.
+- Heavy is v0 with no support promise. `.ci/setup-mac.sh` pins the commit devize pins; moving it is a PR in both repositories.
+- The GitHub Actions `check` job runs beside the gate until the gate has passed on the Mac. Then it goes, and the deploy starts from the gate's `success` on `main` instead of from the `CI` workflow.

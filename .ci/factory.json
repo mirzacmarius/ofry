@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "project": "ofry",
+  "type": "direct",
+  "owner": { "name": "Ofry" },
+  "repo": {
+    "branch": "main",
+    "intake": "pull-request",
+    "merge": "merge-commit"
+  },
+  "gate": {
+    "budgetSeconds": 300,
+    "checks": [
+      {
+        "id": "lint",
+        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run lint"],
+        "when": "always",
+        "seconds": 30
+      },
+      {
+        "id": "typecheck",
+        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run check-types"],
+        "when": "always",
+        "seconds": 90,
+        "env": {
+          "VITE_CONVEX_URL": "https://ci-placeholder-1.convex.cloud",
+          "VITE_CONVEX_SITE_URL": "https://ci-placeholder-1.convex.site",
+          "TURBO_TELEMETRY_DISABLED": "1"
+        }
+      },
+      {
+        "id": "test",
+        "run": ["sh", "-c", "bun install --frozen-lockfile && bun run test"],
+        "when": "always",
+        "seconds": 40,
+        "env": { "TURBO_TELEMETRY_DISABLED": "1" }
+      }
+    ]
+  },
+  "release": { "driver": "none" }
+}
