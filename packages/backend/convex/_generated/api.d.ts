@@ -28,6 +28,7 @@ import type * as lib_session from "../lib/session.js";
 import type * as listings from "../listings.js";
 import type * as messages from "../messages.js";
 import type * as notifications from "../notifications.js";
+import type * as photos from "../photos.js";
 import type * as reports from "../reports.js";
 import type * as reviews from "../reviews.js";
 import type * as savedSearches from "../savedSearches.js";
@@ -61,6 +62,7 @@ import type * as seed from "../seed.js";
 "listings": typeof listings,
 "messages": typeof messages,
 "notifications": typeof notifications,
+"photos": typeof photos,
 "reports": typeof reports,
 "reviews": typeof reviews,
 "savedSearches": typeof savedSearches,
