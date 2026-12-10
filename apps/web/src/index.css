@@ -1,4 +1,4 @@
-@import "@fontsource-variable/onest";
+@import "./fonts.css";
 @import "@ofry/ui/globals.css";
 
 /* Tokens and component classes live in packages/ui (see docs/DESIGN.md). */
