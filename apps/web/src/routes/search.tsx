@@ -469,6 +469,8 @@ function SearchPage() {
             </EmptyState>
           ) : (
             <>
+              {/* Keeps the heading order h1, h2, h3 for the cards' titles. */}
+              <h2 className="sr-only">Rezultate</h2>
               <ListingGrid listings={results} />
               <div className="mt-6 flex justify-center">
                 {status === "CanLoadMore" && (
