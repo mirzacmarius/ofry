@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "convex dev",
     "dev:setup": "convex dev --configure --until-success",
-    "test": "bun test"
+    "test": "bun test --isolate=modules --randomize"
   },
   "dependencies": {
     "@convex-dev/better-auth": "catalog:",

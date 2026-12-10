@@ -1,0 +1,5 @@
+env = false
+
+[test]
+# Puts the clock and mocked functions back after each test and each file (tests/reset.ts).
+preload = ["./tests/reset.ts"]
