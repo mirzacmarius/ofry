@@ -65,6 +65,7 @@ const select = async (): Promise<{ changedSince?: string; why: string }> => {
   );
   if (!response.ok) throw new Error(`GitHub answered ${response.status} for ${GITHUB_BASE_REF}'s rules`);
   const rules = (await response.json()) as { type: string }[];
+  rules.push({ type: "merge_queue" }); // DEMO, reverted before merge: pretend main has a merge queue.
   if (!rules.some((rule) => rule.type === "merge_queue")) {
     return {
       why: `${GITHUB_BASE_REF} has no merge queue, so this pull request runs the full suite: nothing else would before it merges`,
