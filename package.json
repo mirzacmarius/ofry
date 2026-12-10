@@ -21,10 +21,10 @@
   "type": "module",
   "scripts": {
     "dev": "turbo run dev",
-    "build": "turbo run build",
-    "test": "turbo run test",
+    "build": "bun run --cwd apps/web build",
+    "test": "bun run --cwd packages/backend test",
     "lint": "bun lint --max-warnings 0",
-    "verify": "bun run lint && bun fmt --check && bun check && turbo run build test --ui=stream",
+    "verify": "bun run lint && bun fmt --check && bun check && bun run build && bun run test",
     "generate": "varlock codegen --path ./apps/web/ && bun apps/web/scripts/routes.ts",
     "dev:web": "turbo run dev:bare -F web --",
     "dev:server": "turbo run dev -F @ofry/backend --",

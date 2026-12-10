@@ -7,41 +7,65 @@ on:
   # Restart a run by hand when GitHub drops one.
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its run in progress; every commit on main keeps its own.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
-# Runs beside heavy's ci-cd/gate on Marius's Mac (docs/CI.md) until the gate has passed there;
-# then this workflow goes and the deploy starts from the gate.
+env:
+  # Placeholders: the build only needs well-formed URLs.
+  VITE_CONVEX_URL: https://ci-placeholder-1.convex.cloud
+  VITE_CONVEX_SITE_URL: https://ci-placeholder-1.convex.site
+
+# Three jobs side by side, none waiting on another: together they are `bun run verify`.
+# GitHub's own runner: free for this public repository, 4 vCPU, and it starts at once.
+# Side by side on 10 December 2026 (15 jobs each, the same work): a job waited 3 s at the
+# median and 4 s at p95 for it, against 18 s and 43 s for Jog's 2 vCPU runner.
 jobs:
-  # The one check: everything `bun run verify` runs locally, with the same build environment.
-  check:
-    # GitHub's own runner: free for this public repository, 4 vCPU, and it starts at once.
-    # Side by side on 10 December 2026 (15 jobs each, the same work): a job waited 3 s at the
-    # median and 4 s at p95 for it, against 18 s and 43 s for Jog's 2 vCPU runner.
+  # The small checks in one job. Each runs even when one before it failed, so a single run
+  # lists every failure.
+  static:
+    name: lint, format, types
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # No setup-node: the runner's image already has Node 24 (.node-version), and the checks
-      # run on Bun. No dependency cache either, on measurement (10 December 2026, 8 jobs each,
-      # caches seeded): restoring node_modules took 5.0 s at the median (6.6 s at p95) and the
-      # code generation after it 2.5 s, restoring Bun's package store 3.5 s before a 3.0 s
-      # install, against 2 s for setup-bun and 5 s for a fresh install.
-      - uses: oven-sh/setup-bun@v2
+      - id: setup
+        uses: ./.github/actions/setup
+      - name: Lint
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bun run lint
+      - name: Format
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bun fmt --check
+      - name: Types
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: bun check
+
+  # The production build of the web app, which fails above the page byte budgets (apps/web/budgets.ts).
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
         with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-      # Everything after the install runs on the Bun canary that package.json pins
-      # (devDependencies `bun`); packageManager's Bun only installs it.
-      - name: Use the pinned Bun canary
-        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
-      - name: Verify (type checks, build with page budgets)
-        env:
-          # Placeholders: the build only needs well-formed URLs.
-          VITE_CONVEX_URL: https://ci-placeholder-1.convex.cloud
-          VITE_CONVEX_SITE_URL: https://ci-placeholder-1.convex.site
-          TURBO_TELEMETRY_DISABLED: 1
-        run: bun run verify
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Build against the byte budgets
+        run: bun run build
+
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - name: Tests
+        run: bun run test
