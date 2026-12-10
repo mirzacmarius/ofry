@@ -11,6 +11,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Runs beside heavy's ci-cd/gate on Marius's Mac (docs/CI.md) until the gate has passed there;
+# then this workflow goes and the deploy starts from the gate.
 jobs:
   # The one check: everything `bun run verify` runs locally, with the same build environment.
   check:

@@ -43,6 +43,9 @@ lerna-debug.log*
 .turbo
 .nx
 
+# heavy's notes in its CI copies of the repository (.ci/factory.json)
+.heavy
+
 # Better-T-Stack
 .alchemy
 .vercel
