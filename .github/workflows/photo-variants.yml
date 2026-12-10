@@ -19,7 +19,8 @@ concurrency:
 
 jobs:
   variants:
-    runs-on: jog
+    # GitHub's runner: a job on jog that uses the production environment stayed queued (10 December 2026).
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     environment: production
     permissions:
