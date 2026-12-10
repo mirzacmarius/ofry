@@ -14,7 +14,10 @@ concurrency:
 jobs:
   # The one check: everything `bun run verify` runs locally, with the same build environment.
   check:
-    runs-on: ubuntu-latest
+    # Jog's runners, as in CollectionLite. A pull request from a fork runs on GitHub's own
+    # runners instead, so code from outside never reaches the paid machines.
+    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'jog' }}
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
