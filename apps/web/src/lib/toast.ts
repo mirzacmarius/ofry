@@ -16,7 +16,7 @@ const mounted = new Promise<void>((resolve) => {
 let library: Promise<Sonner> | undefined;
 
 export const toasterSlot = {
-  subscribe(listener: () => void) {
+  subscribe: (listener: () => void) => {
     listeners.add(listener);
     return () => listeners.delete(listener);
   },

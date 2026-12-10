@@ -83,10 +83,11 @@ export async function uploadPhoto(
   generateUploadUrl: () => Promise<string>,
 ): Promise<{ storageId: Id<"_storage">; thumbId: Id<"_storage"> | null }> {
   check(file);
-  const [photo, thumb] = (await shrink(file, [PHOTO, THUMB])) ?? [file];
+  // Null when the browser can't resize: the file is stored as it is, without a thumbnail.
+  const resized = await shrink(file, [PHOTO, THUMB]);
   const [storageId, thumbId] = await Promise.all([
-    put(photo ?? file, generateUploadUrl),
-    thumb ? put(thumb, generateUploadUrl) : null,
+    put(resized?.[0] ?? file, generateUploadUrl),
+    resized?.[1] ? put(resized[1], generateUploadUrl) : null,
   ]);
   return { storageId, thumbId };
 }
@@ -94,6 +95,6 @@ export async function uploadPhoto(
 /** Uploads one image (a chat photo, an avatar) at `size`, or as it is when it cannot be resized. Throws a readable error. */
 export async function uploadImage(file: File, generateUploadUrl: () => Promise<string>, size: Size = PHOTO): Promise<Id<"_storage">> {
   check(file);
-  const [resized] = (await shrink(file, [size])) ?? [file];
-  return await put(resized ?? file, generateUploadUrl);
+  const resized = await shrink(file, [size]);
+  return await put(resized?.[0] ?? file, generateUploadUrl);
 }

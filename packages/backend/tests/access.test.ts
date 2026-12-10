@@ -72,6 +72,15 @@ async function listing(t: Setup["t"], extra: Partial<{ status: "active" | "sold"
   );
 }
 
+/** Awaits a call that must fail with this message. */
+async function refused(call: Promise<unknown>, message: string) {
+  const error: unknown = await call.then(
+    () => null,
+    (e: unknown) => e,
+  );
+  expect(error instanceof Error ? error.message : error).toContain(message);
+}
+
 function found<T>(value: T | null | undefined): T {
   if (value === null || value === undefined) throw new Error("Test data is missing.");
   return value;
@@ -101,7 +110,7 @@ describe("listings", () => {
       () => s.cristi.mutation(api.listings.renew, { id }),
       () => s.cristi.mutation(api.listings.remove, { id }),
     ];
-    for (const attempt of attempts) await expect(attempt()).rejects.toThrow("Anunțul nu a fost găsit.");
+    for (const attempt of attempts) await refused(attempt(), "Anunțul nu a fost găsit.");
     expect(await s.t.run((ctx) => ctx.db.get(id))).toMatchObject({ title: FIELDS.title, status: "active" });
 
     await s.ana.mutation(api.listings.update, { id, ...FIELDS, title: "Casă renovată" });
@@ -137,7 +146,7 @@ describe("listings", () => {
     const s = setup();
     const old = await photo(s.t);
     setSystemTime(new Date(Date.now() + 7 * 60 * 60 * 1000));
-    await expect(s.cristi.mutation(api.listings.create, { ...FIELDS, images: [old] })).rejects.toThrow("O poză nu a putut fi folosită.");
+    await refused(s.cristi.mutation(api.listings.create, { ...FIELDS, images: [old] }), "O poză nu a putut fi folosită.");
   });
 
   test("the seller's own visits do not count as views", async () => {
@@ -160,8 +169,8 @@ describe("messages", () => {
 
     expect(await s.t.query(api.messages.thread, { conversationId })).toBeNull();
     expect(await s.cristi.query(api.messages.thread, { conversationId })).toBeNull();
-    await expect(s.cristi.mutation(api.messages.send, { conversationId, body: "Salut" })).rejects.toThrow("Conversația nu a fost găsită.");
-    await expect(s.cristi.mutation(api.messages.sendImage, { conversationId, storageId: image })).rejects.toThrow("Conversația nu a fost găsită.");
+    await refused(s.cristi.mutation(api.messages.send, { conversationId, body: "Salut" }), "Conversația nu a fost găsită.");
+    await refused(s.cristi.mutation(api.messages.sendImage, { conversationId, storageId: image }), "Conversația nu a fost găsită.");
     const before = await s.t.run((ctx) => ctx.db.get(conversationId));
     await s.cristi.mutation(api.messages.markRead, { conversationId });
     expect(await s.t.run((ctx) => ctx.db.get(conversationId))).toEqual(before);
@@ -174,8 +183,8 @@ describe("messages", () => {
     // Bug: a seller opens a chat with themselves, replies to it and leaves themselves a review.
     const s = setup();
     const listingId = await listing(s.t);
-    await expect(s.ana.mutation(api.messages.contactSeller, { listingId, body: "Test" })).rejects.toThrow("Nu îți poți trimite mesaje ție.");
-    await expect(s.ana.mutation(api.messages.makeOffer, { listingId, amount: 1000 })).rejects.toThrow("Nu îți poți trimite mesaje ție.");
+    await refused(s.ana.mutation(api.messages.contactSeller, { listingId, body: "Test" }), "Nu îți poți trimite mesaje ție.");
+    await refused(s.ana.mutation(api.messages.makeOffer, { listingId, amount: 1000 }), "Nu îți poți trimite mesaje ție.");
   });
 
   test("only the seller answers an offer, and only once", async () => {
@@ -192,10 +201,10 @@ describe("messages", () => {
     );
     const messageId = found(offer)._id;
 
-    await expect(s.bogdan.mutation(api.messages.respondToOffer, { messageId, accept: true })).rejects.toThrow("Doar vânzătorul poate răspunde la ofertă.");
-    await expect(s.cristi.mutation(api.messages.respondToOffer, { messageId, accept: true })).rejects.toThrow("Conversația nu a fost găsită.");
+    await refused(s.bogdan.mutation(api.messages.respondToOffer, { messageId, accept: true }), "Doar vânzătorul poate răspunde la ofertă.");
+    await refused(s.cristi.mutation(api.messages.respondToOffer, { messageId, accept: true }), "Conversația nu a fost găsită.");
     await s.ana.mutation(api.messages.respondToOffer, { messageId, accept: true });
-    await expect(s.ana.mutation(api.messages.respondToOffer, { messageId, accept: false })).rejects.toThrow("Ai răspuns deja la această ofertă.");
+    await refused(s.ana.mutation(api.messages.respondToOffer, { messageId, accept: false }), "Ai răspuns deja la această ofertă.");
   });
 });
 
@@ -206,12 +215,12 @@ describe("reviews", () => {
     const { conversationId } = await chat(s);
     const review = { conversationId, rating: 5, text: "Totul a fost bine." };
 
-    await expect(s.bogdan.mutation(api.reviews.create, review)).rejects.toThrow("Poți lăsa o recenzie după ce vânzătorul îți răspunde.");
+    await refused(s.bogdan.mutation(api.reviews.create, review), "Poți lăsa o recenzie după ce vânzătorul îți răspunde.");
     await s.ana.mutation(api.messages.send, { conversationId, body: "Da, este." });
-    await expect(s.ana.mutation(api.reviews.create, review)).rejects.toThrow("Poți evalua doar vânzătorii cu care ai vorbit.");
-    await expect(s.cristi.mutation(api.reviews.create, review)).rejects.toThrow("Poți evalua doar vânzătorii cu care ai vorbit.");
+    await refused(s.ana.mutation(api.reviews.create, review), "Poți evalua doar vânzătorii cu care ai vorbit.");
+    await refused(s.cristi.mutation(api.reviews.create, review), "Poți evalua doar vânzătorii cu care ai vorbit.");
     await s.bogdan.mutation(api.reviews.create, review);
-    await expect(s.bogdan.mutation(api.reviews.create, review)).rejects.toThrow("Ai lăsat deja o recenzie pentru această conversație.");
+    await refused(s.bogdan.mutation(api.reviews.create, review), "Ai lăsat deja o recenzie pentru această conversație.");
   });
 });
 
@@ -229,7 +238,7 @@ describe("other people's data", () => {
       () => s.cristi.mutation(api.savedSearches.setNotify, { id: savedSearchId, notify: false }),
       () => s.cristi.mutation(api.savedSearches.markSeen, { id: savedSearchId }),
     ]) {
-      await expect(attempt()).rejects.toThrow("Căutarea nu a fost găsită.");
+      await refused(attempt(), "Căutarea nu a fost găsită.");
     }
     await s.cristi.mutation(api.notifications.markRead, { id: notificationId });
     await s.cristi.mutation(api.notifications.markAllRead, {});
@@ -291,7 +300,7 @@ describe("signed-out visitors", () => {
       const name = path.replace(/^\.\.\/convex\//, "").replace(/\.(ts|js)$/, "");
       // These configure the app, auth and HTTP routes; they only load inside Convex.
       if (name.startsWith("_generated/") || name.endsWith(".config") || name === "http") continue;
-      for (const [fn, value] of Object.entries((await load()) as Record<string, { isMutation?: boolean; isPublic?: boolean }>)) {
+      for (const [fn, value] of Object.entries((await load()) as Record<string, { isMutation?: boolean; isPublic?: boolean } | null | undefined>)) {
         if (value?.isMutation && value.isPublic) publicMutations.push(`${name}:${fn}`);
       }
     }
@@ -304,6 +313,6 @@ describe("signed-out visitors", () => {
     // Bug: this mutation forgets requireUser.
     const s = setup();
     const ids = { ...(await chat(s)), image: await photo(s.t) };
-    await expect(call(s, ids)).rejects.toThrow(SIGN_IN);
+    await refused(call(s, ids), SIGN_IN);
   });
 });
