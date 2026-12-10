@@ -50,3 +50,14 @@ A pull request into a branch with a merge queue runs only the tests its changes 
 - `.github/workflows/ci.yml`, `.github/actions/**`, `.github/scripts/**`: how the tests run and how CI checks them.
 
 The proof: a change to `convex/listings.ts` that lets anyone edit someone else's listing reaches no test file by imports, so `bun test --changed` alone runs no test and passes; with the list above, CI ran the full suite and went red (pull request 33). A narrowed run must still run every test file it changed, and `.github/scripts/ran-every-test.ts` checks that.
+
+## Git hooks
+
+`bun install` installs each clone's git hooks with [hk](https://hk.jdx.dev) (`scripts/hooks.ts`; skipped in CI and in copies without git). hk is one binary from its GitHub release, pinned by version and SHA-256 and kept in `node_modules/.hk`; on a platform without a build (an Intel Mac), install it with `brew install hk`. `hk.pkl` says what runs:
+
+| Hook       | What                                                                                                                 | Time (10 December 2026, cloud container) |
+| ---------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| pre-commit | `bun fmt` on the staged files, restaged, then `bun lint` with types on them; unstaged edits are stashed and put back | 0.4 s for one file                       |
+| pre-push   | `bun run verify`: lint, format, types, build against the byte budgets, tests                                         | 7.4 s                                    |
+
+`hk check` and `hk fix` run the pre-commit steps by hand (`--all` for every file).
