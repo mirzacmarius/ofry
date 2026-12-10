@@ -1,12 +1,13 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useConvexAuth } from "convex/react";
 import { useEffect } from "react";
-import z from "zod";
 
 import { AuthCard } from "@/components/auth-card";
 
 export const Route = createFileRoute("/login")({
-  validateSearch: z.object({ redirect: z.string().optional().catch(undefined) }),
+  validateSearch: (raw: Record<string, unknown>): { redirect?: string } => ({
+    redirect: typeof raw.redirect === "string" ? raw.redirect : undefined,
+  }),
   component: LoginPage,
 });
 
