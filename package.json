@@ -23,6 +23,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "check-types": "turbo run check-types",
+    "verify": "turbo run check-types --ui=stream",
     "dev:web": "turbo run dev:bare -F web --",
     "dev:server": "turbo run dev -F @ofry/backend --",
     "dev:setup": "turbo run dev:setup -F @ofry/backend --",
