@@ -64,5 +64,5 @@ Only listings whose seller id starts with `seed:` are touched (with their photos
 
 ## CI and deploys (GitHub Actions)
 
-- `.github/workflows/ci.yml` typechecks Convex and builds the web app on every push and PR.
-- `.github/workflows/deploy.yml` deploys Convex and then the web app to Cloudflare on every push to `main`. It skips itself until the keys are configured: see **[docs/DEPLOY.md](docs/DEPLOY.md)** for exactly where to get each value and where to put it.
+- `.github/workflows/ci.yml` runs one job, `check`, on every push and PR: `bun run verify`, which type-checks all four packages and builds the web app with its page byte budgets (`apps/web/budgets.ts`). Run the same command locally before pushing; `BUDGETS_TABLE=1` prints every page's size.
+- `.github/workflows/deploy.yml` deploys Convex and then the web app to Cloudflare after CI passes on `main`, and only if that commit is still `main`'s newest, so an older commit never deploys over a newer one. It skips itself until the keys are configured: see **[docs/DEPLOY.md](docs/DEPLOY.md)** for exactly where to get each value and where to put it.

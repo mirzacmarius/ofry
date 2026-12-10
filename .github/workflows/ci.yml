@@ -4,12 +4,15 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Restart a run by hand when GitHub drops one.
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # The one check: everything `bun run verify` runs locally, with the same build environment.
   check:
     runs-on: ubuntu-latest
     steps:
@@ -21,13 +24,10 @@ jobs:
         with:
           bun-version: 1.4.4
       - run: bun install --frozen-lockfile
-      - name: Typecheck Convex functions
-        working-directory: packages/backend/convex
-        run: ../node_modules/.bin/tsc --noEmit -p .
-      - name: Typecheck and build web app
-        working-directory: apps/web
+      - name: Verify (type checks, build with page budgets)
         env:
           # Placeholders: the build only needs well-formed URLs.
           VITE_CONVEX_URL: https://ci-placeholder-1.convex.cloud
           VITE_CONVEX_SITE_URL: https://ci-placeholder-1.convex.site
-        run: bun run check-types
+          TURBO_TELEMETRY_DISABLED: 1
+        run: bun run verify

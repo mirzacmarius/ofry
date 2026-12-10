@@ -6,6 +6,7 @@ import { filesOf } from "./lib/cards";
 import { COUNTIES, DAY_MS } from "./lib/constants";
 import { getProfile } from "./lib/profile";
 import { getUser, requireUser } from "./lib/session";
+import { deleteViews, viewsOf } from "./lib/views";
 
 const DELETED_NAME = "Cont șters";
 
@@ -154,7 +155,7 @@ export const stats = query({
     const cumulative = (s: number[]) => s.map((_, i) => s.slice(0, i + 1).reduce((a, b) => a + b, 0));
 
     return {
-      views: { total: listings.reduce((a, l) => a + l.views, 0), data: cumulative(views), delta: delta(views) },
+      views: { total: (await Promise.all(listings.map((l) => viewsOf(ctx, l)))).reduce((a, b) => a + b, 0), data: cumulative(views), delta: delta(views) },
       saves: { total: totalSaves, data: cumulative(saves), delta: delta(saves) },
       buyers: { total: conversations.length, data: cumulative(buyers), delta: delta(buyers) },
       sold: listings.filter((l) => l.status === "sold").length,
@@ -179,7 +180,7 @@ export const purgeUserData = internalMutation({
       for (const file of filesOf(l)) await ctx.storage.delete(file);
       await deleteAll(ctx, "favorites", await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
       await deleteAll(ctx, "reports", await ctx.db.query("reports").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect());
-      await deleteAll(ctx, "dailyViews", await ctx.db.query("dailyViews").withIndex("by_listing_day", (i) => i.eq("listingId", l._id)).collect());
+      await deleteViews(ctx, l._id);
       await ctx.db.delete(l._id);
     }
     await deleteAll(ctx, "favorites", await ctx.db.query("favorites").withIndex("by_user", (i) => i.eq("userId", userId)).collect());
@@ -197,7 +198,7 @@ export const purgeUserData = internalMutation({
   },
 });
 
-async function deleteAll<T extends "favorites" | "reports" | "dailyViews" | "savedSearches" | "notifications" | "reviews">(
+async function deleteAll<T extends "favorites" | "reports" | "savedSearches" | "notifications" | "reviews">(
   ctx: MutationCtx,
   _table: T,
   rows: { _id: Id<T> }[],

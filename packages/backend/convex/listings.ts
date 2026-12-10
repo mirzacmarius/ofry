@@ -6,6 +6,7 @@ import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { filesOf, toCard } from "./lib/cards";
+import { countView, deleteViews, viewsOf } from "./lib/views";
 import { DAY_MS, formatLei, getCategory, getSubcategory, LISTING_DAYS, MAX_IMAGES, RENEW_WINDOW_DAYS } from "./lib/constants";
 import { notify } from "./lib/notify";
 import { publicProfile } from "./lib/profile";
@@ -295,6 +296,7 @@ export const get = query({
     const { searchText: _searchText, ...rest } = listing;
     return {
       ...rest,
+      views: await viewsOf(ctx, listing),
       // Only show the phone number to signed in users to reduce scraping.
       phone: user ? listing.phone : listing.phone ? "hidden" : undefined,
       images,
@@ -323,6 +325,7 @@ export const mine = query({
     return await Promise.all(
       listings.map(async (l) => ({
         ...(await toCard(ctx, l)),
+        views: await viewsOf(ctx, l),
         expiresAt: l.expiresAt,
         expiredAt: l.expiredAt,
         favoriteCount: (await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", l._id)).collect()).length,
@@ -547,11 +550,7 @@ export const remove = mutation({
       .withIndex("by_listing", (i) => i.eq("listingId", args.id))
       .collect();
     for (const r of reports) await ctx.db.delete(r._id);
-    const views = await ctx.db
-      .query("dailyViews")
-      .withIndex("by_listing_day", (i) => i.eq("listingId", args.id))
-      .collect();
-    for (const d of views) await ctx.db.delete(d._id);
+    await deleteViews(ctx, args.id);
     // Conversations are kept so both sides keep their message history.
     await ctx.db.delete(args.id);
   },
@@ -564,7 +563,7 @@ export const recordView = mutation({
     if (!listing) return;
     const user = await getUser(ctx);
     if (user?.id === listing.sellerId) return;
-    await ctx.db.patch(args.id, { views: listing.views + 1 });
+    await countView(ctx, listing);
     const day = Math.floor(Date.now() / DAY_MS);
     const today = await ctx.db
       .query("dailyViews")

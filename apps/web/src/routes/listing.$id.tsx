@@ -287,8 +287,8 @@ function ListingPage() {
   }, [listing?.title, listing?.price]);
   useEffect(() => {
     if (!listing || listing.isOwner || listing.status !== "active") return;
-    const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area } = listing;
-    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
+    const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area } = listing;
+    rememberListing({ _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, year, mileage, rooms, area, imageUrl: listing.images[0]?.thumbUrl ?? listing.images[0]?.url ?? null });
   }, [listing]);
 
   if (listing === undefined) return <ListingSkeleton />;
