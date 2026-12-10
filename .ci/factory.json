@@ -19,7 +19,7 @@
       },
       {
         "id": "typecheck",
-        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run check-types"],
+        "run": ["sh", "-c", "bun install --frozen-lockfile && PATH=\"$PWD/node_modules/.bin:$PATH\" bun check && PATH=\"$PWD/node_modules/.bin:$PATH\" bun run build"],
         "when": "always",
         "seconds": 90,
         "env": {

@@ -7,7 +7,6 @@
     "build": "vite build",
     "serve": "vite preview",
     "start": "vite",
-    "check-types": "vite build && tsc --noEmit",
     "generate-pwa-assets": "pwa-assets-generator",
     "dev:bare": "vite dev",
     "env:generate": "varlock codegen"
@@ -33,6 +32,7 @@
   "devDependencies": {
     "@ofry/config": "workspace:*",
     "@tanstack/react-router-devtools": "^1.167.2",
+    "@tanstack/router-generator": "1.167.46",
     "@tanstack/router-plugin": "^1.168.45",
     "@types/node": "^26.6.5",
     "@types/react": "^19.3.0",
