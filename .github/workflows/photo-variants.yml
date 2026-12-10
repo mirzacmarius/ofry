@@ -27,24 +27,21 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      # Bun, the dependencies and the pinned canary (.github/actions/setup), and a check that the
+      # runner's Node is .node-version's, which the Convex CLI runs on.
+      - name: Setup
+        uses: ./.github/actions/setup
         with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-      # Everything after the install runs on the Bun canary that package.json pins
-      # (devDependencies `bun`); packageManager's Bun only installs it.
-      - name: Use the pinned Bun canary
-        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          node: true
+      # Installed by Bun outside the workspace: the same packages npm installed, less sharp's
+      # WebAssembly fallback, and the same bytes out (10 December 2026).
       - name: Install sharp
         working-directory: ${{ runner.temp }}
-        run: npm install --no-save --no-audit --no-fund sharp@0.35.6
+        run: echo '{}' > package.json && bun add --no-save sharp@0.35.6
       - name: Make the missing copies
         working-directory: packages/backend
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
           SHARP_FROM: ${{ runner.temp }}/
           DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
-        run: node scripts/photo-variants.mjs
+        run: bun scripts/photo-variants.mjs
