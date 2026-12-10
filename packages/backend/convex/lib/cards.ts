@@ -16,7 +16,6 @@ export async function toCard(ctx: QueryCtx, listing: Doc<"listings">) {
     county: listing.county,
     city: listing.city,
     status: listing.status,
-    views: listing.views,
     year: listing.year,
     mileage: listing.mileage,
     rooms: listing.rooms,
