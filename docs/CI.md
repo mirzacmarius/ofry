@@ -8,11 +8,11 @@ Marius decided (10 December 2026) to run Ofry's CI with [heavy](https://github.c
 - It tests the merge of the PR into `main` with the checks of `.ci/factory.json` at the tip of `main`: lint, typecheck (which builds the web app against the page budgets, with the CI placeholder Convex URLs) and test. Each check is its own job and starts with `bun install --frozen-lockfile`. Together they are `bun run verify`.
 - It posts the result on the PR's head as the commit status `ci-cd/gate`: `pending` while it runs, then `success`, or `failure` naming the checks that failed. It checks `main`'s tip too. Read it with `gh api repos/mirzacmarius/ofry/commits/<sha>/status`.
 
-A check runs in a copy of the tree under `~/compute-router.noindex`, with the Node of `.node-version` (24), which heavy downloads, and the exact Bun of `package.json`'s `packageManager`, which heavy takes only from `~/compute-router.noindex/bun/v<version>`. Heavy keeps notes in a `.heavy` folder of each copy, so `.gitignore` names it.
+A check runs in a copy of the tree under `~/compute-router.noindex`, on the Mac or on another machine heavy has (Marius's iMac), with the Node of `.node-version` (24), which heavy downloads, and the exact Bun of `package.json`'s `packageManager`, which heavy takes only from `~/compute-router.noindex/bun/v<version>` on that machine. Heavy keeps notes in a `.heavy` folder of each copy, so `.gitignore` names it.
 
 ## Setting up the Mac
 
-From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On a Mac that already gates devize it adds Ofry's Bun, enrolls Ofry and restarts the gate; on a new Mac it also installs rsync, Git and gh, an SSH key that only the Mac itself accepts, heavy at the commit devize pins, and the launchd agent. Remote Login has to be on first. Run it again after `packageManager` moves to another Bun.
+From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On a Mac that already gates devize it adds Ofry's Bun, enrolls Ofry and restarts the gate; on a new Mac it also installs rsync, Git and gh, an SSH key that only the Mac itself accepts, heavy at the commit devize pins, and the launchd agent. It puts that Bun on heavy's other machines too, over SSH, so have them switched on; a machine without it fails every Ofry check sent there. Remote Login has to be on first. Run it again after `packageManager` moves to another Bun. It waits for the old gate to stop before starting the new one: starting it too soon failed once and left every repository on the Mac ungated.
 
 ## Consequences
 
