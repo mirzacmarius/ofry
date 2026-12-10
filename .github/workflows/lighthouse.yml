@@ -29,6 +29,8 @@ concurrency:
 jobs:
   lighthouse:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Stays on GitHub's runner: simulated scores depend on the machine, so every measurement
+    # since the first one ran here and stays comparable.
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
