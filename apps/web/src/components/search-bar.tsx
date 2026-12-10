@@ -70,8 +70,6 @@ export function SearchBar({
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
           placeholder={placeholder}
           aria-label="Caută anunțuri"
-          aria-expanded={showDropdown}
-          aria-autocomplete="list"
           autoComplete="off"
           enterKeyHint="search"
           className={cn("field", size === "lg" ? "h-14 rounded-xl pl-12 text-base" : "pl-10")}

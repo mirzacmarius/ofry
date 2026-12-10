@@ -329,13 +329,16 @@ function PromotedCard({
 function KeyFacts({ facts, className }: { facts: { icon: React.ReactNode; label: string; value: string }[]; className?: string }) {
   return (
     <dl className={cn("grid grid-cols-2 gap-2 sm:grid-cols-4", className)}>
+      {/* Each group holds only its dt and dd, as a dl requires; the icon sits inside the dt. */}
       {facts.map((f) => (
-        <div key={f.label} className="surface flex items-center gap-3 rounded-xl p-3">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-background text-brand-ink [&_svg]:size-[1.125rem]">{f.icon}</span>
-          <div className="min-w-0">
-            <dt className="truncate text-[11px] text-muted-foreground">{f.label}</dt>
-            <dd className="truncate text-sm font-semibold">{f.value}</dd>
-          </div>
+        <div key={f.label} className="surface relative flex min-h-15 min-w-0 flex-col justify-center rounded-xl p-3 pl-15">
+          <dt className="truncate text-[11px] text-muted-foreground">
+            <span aria-hidden className="absolute top-1/2 left-3 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg bg-background text-brand-ink [&_svg]:size-[1.125rem]">
+              {f.icon}
+            </span>
+            {f.label}
+          </dt>
+          <dd className="truncate text-sm font-semibold">{f.value}</dd>
         </div>
       ))}
     </dl>

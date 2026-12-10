@@ -7,8 +7,8 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Bell, BellRing, Camera, ChevronRight, Heart, KeyRound, Loader2, LogOut, MessageCircle, Phone, Store, Trash2, UserRound } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { authClient } from "@/lib/auth-client";

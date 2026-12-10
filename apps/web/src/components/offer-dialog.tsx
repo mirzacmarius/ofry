@@ -6,8 +6,8 @@ import { cn } from "@ofry/ui/lib/utils";
 import { useMutation } from "convex/react";
 import { HandCoins, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { errorMessage, formatPrice } from "@/lib/format";
 
 import { Modal, sheetOnPhone } from "./modal";
