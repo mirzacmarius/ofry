@@ -23,7 +23,7 @@ From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On 
 
 ## Time budgets on GitHub Actions
 
-Every check and every job of `.github/workflows/ci.yml` has a time budget and goes red above it (Marius's CI spec, 10 December 2026). A check is timed to the millisecond by `.github/scripts/within.sh`; a job's waiting, setup and total come from GitHub's own timings, read by `.github/scripts/job-budget.ts` in its last step. Each job's summary lists them.
+Every check and every job of `.github/workflows/ci.yml` has a time budget and goes red above it (Marius's CI spec, 10 December 2026). A check is timed to the millisecond by `.github/scripts/within.sh`; a job's waiting, setup and total are read by `.github/scripts/job-budget.ts` in its last step, from GitHub's own timings and the moment `.github/actions/setup` ended. Each job's summary lists them.
 
 | What                                    | Budget |
 | --------------------------------------- | ------ |
@@ -38,3 +38,15 @@ Every check and every job of `.github/workflows/ci.yml` has a time budget and go
 | `bun test`                              | 30 s   |
 
 The rules that read types build a type program, which costs what a type check does, so they share its budget. The build has no budget in the spec; 15 s keeps the build job inside its 35 s. A budget only goes down, or comes with a measured reason in its own pull request: a check over budget is a slowdown to find, not a number to raise. Never rerun a red job to get it green.
+
+## Test selection
+
+A pull request into a branch with a merge queue runs only the tests its changes can reach (`bun test --changed=<base>`, chosen by `.github/scripts/select-tests.ts`); the queue then runs the full suite before anything reaches the branch. Every other run is the full suite: pushes to main, the queue's own runs, and every pull request while main has no merge queue. Today main has none (a merge queue needs the repository in an organization), so every pull request runs the full suite.
+
+`bun test --changed` follows imports from test files. A change to any of these can reach tests in ways imports don't show, so it runs the full suite (`RERUN_EVERYTHING` in the script):
+
+- `packages/backend/**` except test files: the tests load every Convex function by listing `convex/` (convex-test), so no import leads to the module under test. The package's dependencies, Bun settings and `tests/reset.ts` reach every file too.
+- `package.json`, `bun.lock`, `bunfig.toml`, `tsconfig.json`, `packages/config/**`: dependencies, the Bun canary, Bun and TypeScript settings.
+- `.github/workflows/ci.yml`, `.github/actions/**`, `.github/scripts/**`: how the tests run and how CI checks them.
+
+The proof: a change to `convex/listings.ts` that lets anyone edit someone else's listing reaches no test file by imports, so `bun test --changed` alone runs no test and passes; with the list above, CI ran the full suite and went red (pull request 33). A narrowed run must still run every test file it changed, and `.github/scripts/ran-every-test.ts` checks that.
