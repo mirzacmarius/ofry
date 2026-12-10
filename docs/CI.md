@@ -20,3 +20,21 @@ From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On 
 - The Mac runs the code of every PR that Marius's login pushes, with his account's rights. Heavy runs nothing that anyone else pushed.
 - Heavy is v0 with no support promise. `.ci/setup-mac.sh` pins the commit devize pins; moving it is a PR in both repositories.
 - The GitHub Actions `check` job runs beside the gate until the gate has passed on the Mac. Then it goes, and the deploy starts from the gate's `success` on `main` instead of from the `CI` workflow.
+
+## Time budgets on GitHub Actions
+
+Every check and every job of `.github/workflows/ci.yml` has a time budget and goes red above it (Marius's CI spec, 10 December 2026). A check is timed to the millisecond by `.github/scripts/within.sh`; a job's waiting, setup and total come from GitHub's own timings, read by `.github/scripts/job-budget.ts` in its last step. Each job's summary lists them.
+
+| What                                    | Budget |
+| --------------------------------------- | ------ |
+| Waiting for a runner                    | 5 s    |
+| Setup (checkout, Bun, install)          | 15 s   |
+| Whole job                               | 35 s   |
+| `bun lint`, rules that don't read types | 1 s    |
+| `bun fmt --check`                       | 1 s    |
+| `bun check`                             | 5 s    |
+| `bun lint`, rules that read types       | 5 s    |
+| Build against the byte budgets          | 15 s   |
+| `bun test`                              | 30 s   |
+
+The rules that read types build a type program, which costs what a type check does, so they share its budget. The build has no budget in the spec; 15 s keeps the build job inside its 35 s. A budget only goes down, or comes with a measured reason in its own pull request: a check over budget is a slowdown to find, not a number to raise. Never rerun a red job to get it green.
