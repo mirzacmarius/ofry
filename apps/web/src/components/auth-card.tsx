@@ -4,7 +4,7 @@ import { useState } from "react";
 import z from "zod";
 
 import { toast } from "@/lib/toast";
-import { authClient } from "@/lib/auth-client";
+import { loadAuthClient, startAuth } from "@/lib/auth";
 
 const signInSchema = z.object({
   name: z.string(),
@@ -30,6 +30,8 @@ export function AuthCard({
     onSubmit: async ({ value }) => {
       const handlers = {
         onSuccess: () => {
+          // The session is stored now: switch the app to Better Auth (lib/auth.tsx).
+          void startAuth();
           toast.success(isSignUp ? "Cont creat. Bine ai venit pe Ofry!" : "Te-ai autentificat");
           onSuccess?.();
         },
@@ -37,6 +39,7 @@ export function AuthCard({
           toast.error(error.error.message || error.error.statusText);
         },
       };
+      const authClient = await loadAuthClient();
       if (isSignUp) {
         await authClient.signUp.email(
           { name: value.name.trim(), email: value.email, password: value.password },
@@ -89,6 +92,8 @@ export function AuthCard({
                   autoComplete={f.autoComplete}
                   className="field"
                   value={field.state.value}
+                  // Typing is the intent: fetch Better Auth's client before the submit needs it.
+                  onFocus={() => void loadAuthClient()}
                   onBlur={field.handleBlur}
                   onChange={(e) => field.handleChange(e.target.value)}
                 />

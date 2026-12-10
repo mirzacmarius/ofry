@@ -11,7 +11,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { toast } from "@/lib/toast";
 import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
-import { authClient } from "@/lib/auth-client";
+import { loadAuthClient } from "@/lib/auth";
 import { uploadErrorMessage } from "@/lib/format";
 import { THUMB, uploadImage } from "@/lib/upload";
 
@@ -108,7 +108,7 @@ function ProfileForm({ me }: { me: Me }) {
         setSaving(true);
         try {
           if (name !== me.name) {
-            const { error } = await authClient.updateUser({ name });
+            const { error } = await (await loadAuthClient()).updateUser({ name });
             if (error) throw new Error(error.message || "Nu am putut schimba numele.");
             await syncName();
           }
@@ -180,7 +180,7 @@ function PasswordForm() {
         e.preventDefault();
         if (next.length < 8) return toast.error("Parola nouă trebuie să aibă cel puțin 8 caractere.");
         setSaving(true);
-        const { error } = await authClient.changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
+        const { error } = await (await loadAuthClient()).changePassword({ currentPassword: current, newPassword: next, revokeOtherSessions: true });
         setSaving(false);
         if (error) return toast.error(error.message || "Parola actuală nu este corectă.");
         setCurrent("");
@@ -236,7 +236,7 @@ function DeleteAccount() {
           onSubmit={async (e) => {
             e.preventDefault();
             setBusy(true);
-            const { error } = await authClient.deleteUser({ password });
+            const { error } = await (await loadAuthClient()).deleteUser({ password });
             setBusy(false);
             if (error) return toast.error(error.message || "Parola nu este corectă.");
             toast.success("Contul a fost șters. Ne pare rău că pleci!");
@@ -334,7 +334,7 @@ function AccountPage() {
       <button
         type="button"
         className="btn btn-secondary w-full"
-        onClick={() => authClient.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } })}
+        onClick={() => void loadAuthClient().then((c) => c.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } }))}
       >
         <LogOut /> Ieși din cont
       </button>

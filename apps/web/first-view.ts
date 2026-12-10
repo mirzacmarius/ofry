@@ -5,7 +5,8 @@ import { HOME_LATEST_LIMIT, SEARCH_PAGE_SIZE } from "./src/lib/first-view-querie
 /*
  * The first view of the public pages starts with the HTML instead of after the app's script.
  * A small script in index.html, before the app's:
- * - preloads the current page's own chunks, which the app would only ask for once it runs;
+ * - preloads the current page's own chunks, which the app would only ask for once it runs, and
+ *   Better Auth's for a visitor who may be signed in (src/lib/auth.tsx, same test);
  * - asks Convex over HTTP for the data the page shows first (src/lib/first-view-queries.ts), and
  *   preloads the photo that is the page's largest paint as soon as the answer names it.
  * The page shows that answer until its live query arrives (src/lib/first-view.ts). A signed-in
@@ -16,6 +17,8 @@ const SPLIT = "?tsr-split=component";
 
 /** Route file (under src/routes, no extension) of each page the script knows. */
 const PAGES = { home: "index", search: "search", listing: "listing.$id", seller: "seller.$id" } as const;
+/** Better Auth's provider, which only visitors who may be signed in load (src/lib/auth.tsx). */
+const AUTH = "/src/lib/auth-provider.tsx";
 
 /** The JavaScript files a route's chunk needs beyond what index.html already loads. */
 function routeFiles(bundle: Rolldown.OutputBundle, html: string) {
@@ -28,14 +31,13 @@ function routeFiles(bundle: Rolldown.OutputBundle, html: string) {
     for (const dep of chunk.imports) closure(dep, into);
   };
   const out: Record<string, string[]> = {};
-  for (const [page, route] of Object.entries(PAGES)) {
-    const chunk = Object.values(bundle).find(
-      (c) => c.type === "chunk" && (c.facadeModuleId ?? "").endsWith(`/src/routes/${route}.tsx${SPLIT}`),
-    );
+  const ends = { ...Object.fromEntries(Object.entries(PAGES).map(([page, route]) => [page, `/src/routes/${route}.tsx${SPLIT}`])), auth: AUTH };
+  for (const [key, end] of Object.entries(ends)) {
+    const chunk = Object.values(bundle).find((c) => c.type === "chunk" && (c.facadeModuleId ?? "").endsWith(end));
     if (!chunk) continue;
     const files = new Set<string>();
     closure(chunk.fileName, files);
-    out[page] = [...files].map((f) => `/${f}`);
+    out[key] = [...files].map((f) => `/${f}`);
   }
   return out;
 }
@@ -46,12 +48,12 @@ export function firstViewScript(convex: string, files: Record<string, string[]>)
 var d=document,p=location.pathname,s=location.search,F=${JSON.stringify(files)};
 function l(r,h,i){var e=d.createElement("link");e.rel=r;e.href=h;if(i){e.as="image";e.fetchPriority="high"}d.head.appendChild(e)}
 var page=p==="/"?"home":p==="/search"?"search":/^\\/listing\\/[^/]+$/.test(p)?"listing":/^\\/seller\\/[^/]+$/.test(p)?"seller":"";
-(F[page]||[]).forEach(function(f){l("modulepreload",f)});
+var signedIn=/[?&]ott=/.test(s);try{signedIn=signedIn||/session_token/.test(localStorage.getItem("better-auth_cookie")||"")}catch(e){}
+(F[page]||[]).concat(signedIn?F.auth||[]:[]).forEach(function(f){l("modulepreload",f)});
 var a=null,photo;
 if(page==="home"){a=["listings:latest",{limit:${HOME_LATEST_LIMIT}}];photo=function(v){return v[0]&&v[0].imageUrl}}
 else if(page==="search"&&!s){a=["listings:search",{paginationOpts:{numItems:${SEARCH_PAGE_SIZE},cursor:null}}];photo=function(v){return v.page[0]&&v.page[0].imageUrl}}
-else if(page==="listing"){var signedIn=false;try{signedIn=/session_token/.test(localStorage.getItem("better-auth_cookie")||"")}catch(e){}
-if(!signedIn){a=["listings:get",{id:decodeURIComponent(p.slice(9))}];photo=function(v){return v&&v.images[0]&&v.images[0].url}}}
+else if(page==="listing"&&!signedIn){a=["listings:get",{id:decodeURIComponent(p.slice(9))}];photo=function(v){return v&&v.images[0]&&v.images[0].url}}
 if(!a)return;
 var w=window.__ofryFirstView={page:page,path:p+s};
 fetch(${JSON.stringify(convex)}+"/api/query",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({path:a[0],args:a[1],format:"json"})})
