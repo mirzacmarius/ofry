@@ -1,0 +1,5 @@
+# Cloudflare applies these to the static files (Alchemy sends this file with the deploy).
+# Files under /assets/ are named by their content's hash, so a new build never changes one:
+# browsers keep them a year without asking again.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

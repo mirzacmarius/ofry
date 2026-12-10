@@ -30,6 +30,17 @@ declare module "@tanstack/react-router" {
   }
 }
 
+// After a deploy, an open tab may ask for a chunk the new build no longer has: load the new build,
+// once (a second failure within a minute is a real error and shows as one).
+addEventListener("vite:preloadError", (event) => {
+  const key = "ofry:reloaded-at";
+  const last = Number(sessionStorage.getItem(key) ?? 0);
+  if (Date.now() - last < 60_000) return;
+  sessionStorage.setItem(key, String(Date.now()));
+  event.preventDefault();
+  location.reload();
+});
+
 const rootElement = document.getElementById("app");
 
 if (!rootElement) {

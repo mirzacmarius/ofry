@@ -26,6 +26,8 @@ export default defineConfig({
     pwaOutDir(),
     VitePWA({
       registerType: "autoUpdate",
+      // Registers the service worker after the page is parsed: the default script in <head> held up the first paint.
+      injectRegister: "script-defer",
       workbox: {
         globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
         manifestTransforms: [precacheShellOnly],
