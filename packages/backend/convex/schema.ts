@@ -67,6 +67,7 @@ export default defineSchema({
     sellerId: v.string(),
     sellerName: v.string(),
     status: listingStatus,
+    /** Views counted before `listingViews` existed; the live count is in `listingViews` (see lib/views.ts). */
     views: v.number(),
     /** Title + description + city, used by the full text search index. */
     searchText: v.string(),
@@ -102,6 +103,12 @@ export default defineSchema({
   }).index("by_user", ["userId"]),
 
   /** Views per listing per day (day = days since 1970, UTC), for the seller charts. */
+  /** Total views per listing, kept off the listing so a view does not re-run every query over listings. */
+  listingViews: defineTable({
+    listingId: v.id("listings"),
+    views: v.number(),
+  }).index("by_listing", ["listingId"]),
+
   dailyViews: defineTable({
     listingId: v.id("listings"),
     sellerId: v.string(),
