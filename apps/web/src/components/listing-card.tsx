@@ -20,7 +20,16 @@ function highlights(l: Card) {
  * Listing card: photo in a soft grey well, heart in the corner, then title,
  * price and a quiet meta line. No border; the grey well carries the shape.
  */
-export function ListingCard({ listing, isFavorite }: { listing: Card; isFavorite?: boolean }) {
+export function ListingCard({
+  listing,
+  isFavorite,
+  photo = "lazy",
+}: {
+  listing: Card;
+  isFavorite?: boolean;
+  /** "first" for the photo most likely to be the largest paint, "eager" for others in the first view. */
+  photo?: "first" | "eager" | "lazy";
+}) {
   const extra = highlights(listing);
   return (
     <div className="group relative flex flex-col">
@@ -30,7 +39,9 @@ export function ListingCard({ listing, isFavorite }: { listing: Card; isFavorite
             <img
               src={listing.imageUrl}
               alt=""
-              loading="lazy"
+              loading={photo === "lazy" ? "lazy" : "eager"}
+              fetchPriority={photo === "first" ? "high" : "auto"}
+              decoding="async"
               className="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
             />
           ) : (
@@ -72,12 +83,20 @@ export function ListingCard({ listing, isFavorite }: { listing: Card; isFavorite
   );
 }
 
-export function ListingGrid({ listings }: { listings: Card[] }) {
+/** Photos of the first cards a phone shows (one row of two) load at once in a grid that starts in the first view. */
+const FIRST_VIEW_CARDS = 2;
+
+export function ListingGrid({ listings, inFirstView = false }: { listings: Card[]; inFirstView?: boolean }) {
   const favoriteIds = useFavoriteIds();
   return (
     <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4">
-      {listings.map((l) => (
-        <ListingCard key={l._id} listing={l} isFavorite={favoriteIds.has(l._id)} />
+      {listings.map((l, i) => (
+        <ListingCard
+          key={l._id}
+          listing={l}
+          isFavorite={favoriteIds.has(l._id)}
+          photo={!inFirstView || i >= FIRST_VIEW_CARDS ? "lazy" : i === 0 ? "first" : "eager"}
+        />
       ))}
     </div>
   );

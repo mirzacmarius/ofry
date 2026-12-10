@@ -16,6 +16,7 @@ import { internalAction, internalMutation, type ActionCtx } from "./_generated/s
 import { getSubcategory } from "./lib/constants";
 import { placeholderSvg } from "./lib/placeholder";
 import { priceInRon, SEED_LISTINGS, SEED_SELLERS, type SeedListing } from "./lib/seedData";
+import { deleteViews } from "./lib/views";
 import { listingFields, listingStatus } from "./schema";
 
 const SEED_PREFIX = "seed:";
@@ -196,11 +197,7 @@ export const deleteBatch = internalMutation({
         .withIndex("by_listing", (i) => i.eq("listingId", listing._id))
         .collect();
       for (const r of reports) await ctx.db.delete(r._id);
-      const views = await ctx.db
-        .query("dailyViews")
-        .withIndex("by_listing_day", (i) => i.eq("listingId", listing._id))
-        .collect();
-      for (const d of views) await ctx.db.delete(d._id);
+      await deleteViews(ctx, listing._id);
 
       const conversations = await ctx.db
         .query("conversations")

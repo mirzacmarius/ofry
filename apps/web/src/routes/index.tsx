@@ -116,7 +116,7 @@ function HomeComponent() {
             Fii primul care publică un anunț pe Ofry.
           </EmptyState>
         ) : (
-          <ListingGrid listings={latest} />
+          <ListingGrid listings={latest} inFirstView />
         )}
       </section>
 
