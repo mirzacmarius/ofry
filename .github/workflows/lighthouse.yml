@@ -22,8 +22,10 @@ on:
 permissions:
   contents: read
 
+# A newer run replaces one in progress, but a pull request's run never replaces main's: on
+# 10 December 2026 one cancelled the measurement after a deploy.
 concurrency:
-  group: lighthouse
+  group: lighthouse-${{ github.event.pull_request.number || 'main' }}
   cancel-in-progress: true
 
 jobs:
