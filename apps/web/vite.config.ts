@@ -6,6 +6,7 @@ import { VitePWA } from "vite-plugin-pwa";
 
 import { agents } from "./agents.ts";
 import { budgets } from "./budgets.ts";
+import { firstView } from "./first-view.ts";
 import { assetsOnFirstUse, precacheShellOnly, pwaOutDir } from "./pwa.ts";
 
 export default defineConfig({
@@ -42,6 +43,7 @@ export default defineConfig({
       devOptions: { enabled: true },
     }),
     agents(),
+    firstView(),
     budgets(),
   ],
 });
