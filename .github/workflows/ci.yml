@@ -23,9 +23,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
         with:
-          node-version: 24
+          persist-credentials: false
+      # No setup-node: the runner's image already has Node 24 (.node-version), and the checks
+      # run on Bun. No dependency cache either, on measurement (10 December 2026, 8 jobs each,
+      # caches seeded): restoring node_modules took 5.0 s at the median (6.6 s at p95) and the
+      # code generation after it 2.5 s, restoring Bun's package store 3.5 s before a 3.0 s
+      # install, against 2 s for setup-bun and 5 s for a fresh install.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: 1.4.4
