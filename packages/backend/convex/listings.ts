@@ -76,13 +76,16 @@ async function similarPriceRange(
   ctx: QueryCtx,
   listing: { _id: Id<"listings">; category: string; subcategory: string },
 ) {
+  // Only the subcategory's range: a change elsewhere in the category doesn't re-run the listing page.
   const similar = await ctx.db
     .query("listings")
-    .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", listing.category))
+    .withIndex("by_status_category_subcategory", (i) =>
+      i.eq("status", "active").eq("category", listing.category).eq("subcategory", listing.subcategory),
+    )
     .order("desc")
     .take(400);
   const prices = similar
-    .filter((l) => l.subcategory === listing.subcategory && l._id !== listing._id && l.price > 0)
+    .filter((l) => l._id !== listing._id && l.price > 0)
     .map((l) => l.price)
     .sort((a, b) => a - b);
   if (prices.length < 5) return null;
@@ -281,22 +284,28 @@ export const get = query({
           .withIndex("by_user_listing", (i) => i.eq("userId", user.id).eq("listingId", id))
           .unique()
       : null;
-    const sellerListings = await ctx.db
+    const sellerListingCount = (
+      await ctx.db
+        .query("listings")
+        .withIndex("by_seller_status", (i) => i.eq("sellerId", listing.sellerId).eq("status", "active"))
+        .take(1000)
+    ).length;
+    // The seller's first listing, oldest first in the index: this one, at the latest.
+    const first = await ctx.db
       .query("listings")
       .withIndex("by_seller", (i) => i.eq("sellerId", listing.sellerId))
-      .collect();
-    const sellerListingCount = sellerListings.filter((l) => l.status === "active").length;
-    const sellerSince = Math.min(...sellerListings.map((l) => l._creationTime));
+      .first();
+    const sellerSince = first?._creationTime ?? listing._creationTime;
     const priceStats = listing.price > 0 ? await similarPriceRange(ctx, listing) : null;
     const favoriteCount = isOwner
       ? (await ctx.db.query("favorites").withIndex("by_listing", (i) => i.eq("listingId", id)).collect()).length
       : undefined;
     const seller = await publicProfile(ctx, listing.sellerId);
 
-    const { searchText: _searchText, ...rest } = listing;
+    // `views` is its own query (viewCount): counting a view then re-runs only that, not this page.
+    const { searchText: _searchText, views: _views, ...rest } = listing;
     return {
       ...rest,
-      views: await viewsOf(ctx, listing),
       // Only show the phone number to signed in users to reduce scraping.
       phone: user ? listing.phone : listing.phone ? "hidden" : undefined,
       images,
@@ -361,32 +370,79 @@ export const similar = query({
     const listing = await ctx.db.get(args.id);
     if (!listing) return [];
     const limit = Math.min(args.limit ?? 8, 24);
-    const candidates = await ctx.db
-      .query("listings")
-      .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", listing.category))
-      .order("desc")
-      .take(200);
-    const others = candidates.filter((l) => l._id !== listing._id);
-    const sameSub = others.filter((l) => l.subcategory === listing.subcategory);
-    const rest = others.filter((l) => l.subcategory !== listing.subcategory);
+    const sameSub = (
+      await ctx.db
+        .query("listings")
+        .withIndex("by_status_category_subcategory", (i) =>
+          i.eq("status", "active").eq("category", listing.category).eq("subcategory", listing.subcategory),
+        )
+        .order("desc")
+        .take(60)
+    ).filter((l) => l._id !== listing._id);
     // Prefer similar prices inside the subcategory.
     sameSub.sort((a, b) => Math.abs(a.price - listing.price) - Math.abs(b.price - listing.price));
+    // Then the newest of the rest of the category, only when the subcategory has too few.
+    const rest =
+      sameSub.length >= limit
+        ? []
+        : (
+            await ctx.db
+              .query("listings")
+              .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", listing.category))
+              .order("desc")
+              .take(limit * 4)
+          ).filter((l) => l.subcategory !== listing.subcategory);
     const picked = [...sameSub, ...rest].slice(0, limit);
     return await Promise.all(picked.map((l) => toCard(ctx, l)));
   },
 });
 
+/** Active listings per category, counted up to 5000. */
+async function countCategories(ctx: QueryCtx) {
+  const counts: Record<string, number> = {};
+  const active = await ctx.db
+    .query("listings")
+    .withIndex("by_status", (i) => i.eq("status", "active"))
+    .take(5000);
+  for (const l of active) counts[l.category] = (counts[l.category] ?? 0) + 1;
+  return counts;
+}
+
+const statsOf = (ctx: QueryCtx, key: string) =>
+  ctx.db
+    .query("siteStats")
+    .withIndex("by_key", (i) => i.eq("key", key))
+    .unique();
+
+/**
+ * The home page's tile counts, as last counted (crons.ts, every 10 minutes): one document per
+ * visit instead of every active listing, and no re-run each time a listing changes.
+ */
 export const categoryCounts = query({
   args: {},
+  handler: async (ctx) => (await statsOf(ctx, "categoryCounts"))?.counts ?? (await countCategories(ctx)),
+});
+
+/** Counts the categories again; writes only when a count changed, so the home page re-runs only then. */
+export const recountCategories = internalMutation({
+  args: {},
   handler: async (ctx) => {
-    const counts: Record<string, number> = {};
-    // Fine for an MVP; switch to an aggregate component once listings grow.
-    const active = await ctx.db
-      .query("listings")
-      .withIndex("by_status", (i) => i.eq("status", "active"))
-      .take(5000);
-    for (const l of active) counts[l.category] = (counts[l.category] ?? 0) + 1;
-    return counts;
+    const counts = await countCategories(ctx);
+    const row = await statsOf(ctx, "categoryCounts");
+    if (!row) return void (await ctx.db.insert("siteStats", { key: "categoryCounts", counts, updatedAt: Date.now() }));
+    const same =
+      Object.keys(counts).length === Object.keys(row.counts).length &&
+      Object.entries(counts).every(([category, n]) => row.counts[category] === n);
+    if (!same) await ctx.db.patch(row._id, { counts, updatedAt: Date.now() });
+  },
+});
+
+/** A listing's view count, apart from `get` so that counting a view re-runs only this. */
+export const viewCount = query({
+  args: { id: v.id("listings") },
+  handler: async (ctx, args) => {
+    const listing = await ctx.db.get(args.id);
+    return listing ? await viewsOf(ctx, listing) : null;
   },
 });
 
