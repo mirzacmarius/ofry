@@ -4,8 +4,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Loader2, Send } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { StaticPage } from "@/components/static-page";
 import { errorMessage } from "@/lib/format";
 

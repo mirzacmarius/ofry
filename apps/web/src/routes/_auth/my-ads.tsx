@@ -9,8 +9,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { Eye, Heart, MessageCircle, Plus, RefreshCw, Store, Tag, Trash2, TrendingUp } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
 import { errorMessage, formatNumber, timeAgo } from "@/lib/format";

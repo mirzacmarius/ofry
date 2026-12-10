@@ -23,7 +23,7 @@ Live preview: open **`/design`** in the app (tokens, every component, phone mock
 | Posting and search flows | `packages/ui/src/components/ofry-flows.tsx` |
 | Live catalogue | `/design` (`apps/web/src/routes/design.tsx`, `apps/web/src/components/design/`) |
 | App components built on the system | `apps/web/src/components/` (`listing-card`, `category-tile`, `search-bar`, `bottom-nav`, `logo`) |
-| Font | Onest Variable via `@fontsource-variable/onest` (full Romanian diacritics) |
+| Font | Onest Variable, self-hosted subsets in `apps/web/src/assets/fonts` (one file covers Romanian; regenerate with `apps/web/scripts/subset-onest.py`) |
 
 The shadcn primitives in `packages/ui/src/components` read the same tokens, so
 `Button`, `Input`, dropdowns and toasts match automatically.

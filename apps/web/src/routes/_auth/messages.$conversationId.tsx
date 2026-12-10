@@ -7,8 +7,8 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { ArrowLeft, HandCoins, ImageOff, Loader2, Star } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import Loader from "@/components/loader";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReviewDialog } from "@/components/review-dialog";

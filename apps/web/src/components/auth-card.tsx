@@ -1,9 +1,9 @@
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
 import z from "zod";
 
+import { toast } from "@/lib/toast";
 import { authClient } from "@/lib/auth-client";
 
 const signInSchema = z.object({

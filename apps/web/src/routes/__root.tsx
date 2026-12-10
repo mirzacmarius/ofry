@@ -1,4 +1,3 @@
-import { Toaster } from "@ofry/ui/components/sonner";
 import { HeadContent, Link, Outlet, createRootRouteWithContext } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 
@@ -6,6 +5,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import Header from "@/components/header";
 import { Logo } from "@/components/logo";
 import { ThemeProvider } from "@/components/theme-provider";
+import { Toasts } from "@/components/toaster-slot";
 
 import "../index.css";
 
@@ -81,7 +81,7 @@ function RootComponent() {
           <Footer />
           <BottomNav />
         </div>
-        <Toaster richColors position="top-center" />
+        <Toasts />
       </ThemeProvider>
       {import.meta.env.DEV && <TanStackRouterDevtools position="bottom-left" />}
     </>

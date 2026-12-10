@@ -1,0 +1,11 @@
+# Listings, search and sellers are public. Pages that need an account only show a sign-in form.
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /edit/
+Disallow: /favorites
+Disallow: /messages
+Disallow: /my-ads
+Disallow: /new
+Disallow: /notifications
+Disallow: /saved-searches

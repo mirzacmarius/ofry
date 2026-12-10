@@ -1,0 +1,69 @@
+name: Lighthouse
+
+# Measures the live site with Lighthouse: after each production deploy, by hand from the
+# Actions tab, and on a pull request that changes this workflow. The table is in the run's
+# summary; the full reports are the run's artifact.
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Site address, empty for the production site"
+        required: false
+  pull_request:
+    paths:
+      - .github/workflows/lighthouse.yml
+      - .github/scripts/lighthouse-summary.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse
+  cancel-in-progress: true
+
+jobs:
+  lighthouse:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SITE: ${{ inputs.url || vars.SITE_URL || 'https://ofry-web-prod-3ipqixvmzjxvhjfn.mirzacmarius.workers.dev' }}
+      CONVEX_URL: ${{ vars.VITE_CONVEX_URL || 'https://little-ladybug-86.convex.cloud' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Lighthouse
+        working-directory: ${{ runner.temp }}
+        run: npm install --no-save --no-audit --no-fund lighthouse@13.8.0
+      - name: Run Lighthouse
+        env:
+          LIGHTHOUSE: ${{ runner.temp }}/node_modules/.bin/lighthouse
+        run: |
+          # The newest active listing, so the listing page has real data.
+          id=$(curl -sf "$CONVEX_URL/api/query" -H 'content-type: application/json' \
+            -d '{"path":"listings:latest","args":{"limit":1},"format":"json"}' | jq -r '.value[0]._id // empty')
+          pages="/ /search /login"
+          [ -n "$id" ] && pages="/ /search /listing/$id /login"
+          mkdir -p reports
+          run() { # form factor, round, page, extra flags
+            name="$1~$2~$(printf %s "$3" | tr '/' '_')"
+            "$LIGHTHOUSE" "$SITE$3" $4 --quiet --chrome-flags="--headless=new --no-sandbox" \
+              --output=json --output=html --output-path="reports/$name" || echo "failed: $1 $3"
+          }
+          # Pages interleaved, so a slow minute on the host does not land on one page.
+          for round in 1 2 3; do for p in $pages; do run mobile "$round" "$p" ""; done; done
+          for round in 1 2; do for p in $pages; do run desktop "$round" "$p" "--preset=desktop"; done; done
+      - name: Summary
+        run: node .github/scripts/lighthouse-summary.mjs reports | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: reports
+          retention-days: 14

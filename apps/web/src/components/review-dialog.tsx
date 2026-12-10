@@ -5,8 +5,8 @@ import { RatingInput } from "@ofry/ui/components/ofry-forms";
 import { useMutation } from "convex/react";
 import { Loader2, Star } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
 
 import { Modal, sheetOnPhone } from "./modal";

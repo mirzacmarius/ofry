@@ -4,8 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Bell, BellRing } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
 import { filterKey, pickFilters, type SearchFilters } from "@/lib/search-labels";
 

@@ -4,7 +4,9 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+import { agents } from "./agents.ts";
 import { budgets } from "./budgets.ts";
+import { assetsOnFirstUse, precacheShellOnly, pwaOutDir } from "./pwa.ts";
 
 export default defineConfig({
   server: {
@@ -20,9 +22,16 @@ export default defineConfig({
       autoCodeSplitting: true,
     }),
     react(),
+    pwaOutDir(),
     VitePWA({
       registerType: "autoUpdate",
-      workbox: { globPatterns: ["**/*.{js,css,html,png,svg,ico}"] },
+      workbox: {
+        globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
+        manifestTransforms: [precacheShellOnly],
+        runtimeCaching: [assetsOnFirstUse],
+        // Files for crawlers and agents are real files: the app's HTML must not answer for them.
+        navigateFallbackDenylist: [/^\/\.well-known\//, /\.(txt|md|json|xml)$/],
+      },
       manifest: {
         name: "Ofry.ro",
         short_name: "Ofry",
@@ -32,6 +41,7 @@ export default defineConfig({
       pwaAssets: { disabled: false, config: true },
       devOptions: { enabled: true },
     }),
+    agents(),
     budgets(),
   ],
 });

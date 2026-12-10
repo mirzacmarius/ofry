@@ -5,8 +5,8 @@ import { Switch } from "@ofry/ui/components/ofry-forms";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
 import { BellRing, Search, Trash2 } from "lucide-react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { CategoryIcon, categoryTintName } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
 import { errorMessage } from "@/lib/format";

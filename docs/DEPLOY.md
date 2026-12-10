@@ -1,6 +1,6 @@
 # Deploying Ofry.ro
 
-Every push to `main` runs `.github/workflows/deploy.yml`, which deploys:
+Every push to `main` runs CI first. When CI passes and the commit is still the newest on `main`, `.github/workflows/deploy.yml` deploys:
 
 1. the **backend** (database, functions, file storage, login) to **Convex**, then
 2. the **website** to **Cloudflare Workers**.
@@ -50,7 +50,7 @@ Alchemy is the tool that deploys the website. It needs a password to encrypt its
 
 ## Step 4: Run the deploy
 
-1. Open <https://github.com/mirzacmarius/ofry/actions/workflows/deploy.yml> and click **Run workflow** → **Run workflow**. Any later push to `main` also deploys.
+1. Open <https://github.com/mirzacmarius/ofry/actions/workflows/deploy.yml> and click **Run workflow** → **Run workflow**. Any later push to `main` also deploys, once its CI passes.
 2. When the run turns green, open the **Deploy web app to Cloudflare** step. The website address is near the end of the log, something like `https://ofry-web-prod.<your-subdomain>.workers.dev`.
 3. Set Convex `SITE_URL` (Step 1.4) to that address, or to `https://ofry.ro` once the domain is connected.
 4. Optional demo data: Convex dashboard (Production) → **Functions** → `seed:run` → **Run function**.

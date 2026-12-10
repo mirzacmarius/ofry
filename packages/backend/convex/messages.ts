@@ -4,6 +4,7 @@ import type { WithoutSystemFields } from "convex/server";
 
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx } from "./_generated/server";
+import { thumbOf } from "./lib/cards";
 import { formatLei } from "./lib/constants";
 import { notify } from "./lib/notify";
 import { getUser, requireUser, type SessionUser } from "./lib/session";
@@ -222,7 +223,8 @@ export const conversations = query({
     return await Promise.all(
       all.map(async (c) => {
         const listing = await ctx.db.get(c.listingId);
-        const imageUrl = listing?.images[0] ? await ctx.storage.getUrl(listing.images[0]) : null;
+        const thumb = listing ? thumbOf(listing) : undefined;
+        const imageUrl = thumb ? await ctx.storage.getUrl(thumb) : null;
         return {
           _id: c._id,
           listingId: c.listingId,
@@ -269,6 +271,7 @@ export const thread = query({
     const c = await ctx.db.get(id);
     if (!c || (c.buyerId !== user.id && c.sellerId !== user.id)) return null;
     const listing = await ctx.db.get(c.listingId);
+    const thumb = listing ? thumbOf(listing) : undefined;
     const messages = await ctx.db
       .query("messages")
       .withIndex("by_conversation", (i) => i.eq("conversationId", id))
@@ -280,7 +283,7 @@ export const thread = query({
       listingPrice: listing?.price,
       listingNegotiable: listing?.negotiable ?? false,
       listingStatus: listing?.status,
-      imageUrl: listing?.images[0] ? await ctx.storage.getUrl(listing.images[0]) : null,
+      imageUrl: thumb ? await ctx.storage.getUrl(thumb) : null,
       otherName: c.buyerId === user.id ? c.sellerName : c.buyerName,
       role: c.buyerId === user.id ? ("buyer" as const) : ("seller" as const),
       /** When the other person last opened the conversation, for read ticks. */

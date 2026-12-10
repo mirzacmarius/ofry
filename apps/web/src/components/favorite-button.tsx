@@ -4,8 +4,8 @@ import { cn } from "@ofry/ui/lib/utils";
 import { useNavigate } from "@tanstack/react-router";
 import { useConvexAuth, useMutation } from "convex/react";
 import { Heart } from "lucide-react";
-import { toast } from "sonner";
 
+import { toast } from "@/lib/toast";
 import { errorMessage } from "@/lib/format";
 
 export function FavoriteButton({

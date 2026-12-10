@@ -7,7 +7,6 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import { useRef, useState } from "react";
-import z from "zod";
 
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
@@ -17,32 +16,59 @@ import { SaveSearchButton } from "@/components/save-search-button";
 import { categoryName, formatNumber, formatPrice, subcategoryName } from "@/lib/format";
 import { rememberSearch } from "@/lib/local-history";
 
-const searchSchema = z.object({
-  q: z.string().optional().catch(undefined),
-  category: z.string().optional().catch(undefined),
-  subcategory: z.string().optional().catch(undefined),
-  county: z.string().optional().catch(undefined),
-  condition: z.enum(["new", "used"]).optional().catch(undefined),
-  minPrice: z.number().nonnegative().optional().catch(undefined),
-  maxPrice: z.number().nonnegative().optional().catch(undefined),
-  minYear: z.number().int().optional().catch(undefined),
-  maxYear: z.number().int().optional().catch(undefined),
-  maxMileage: z.number().nonnegative().optional().catch(undefined),
-  fuel: z.string().optional().catch(undefined),
-  gearbox: z.string().optional().catch(undefined),
-  minRooms: z.number().int().positive().optional().catch(undefined),
-  minArea: z.number().nonnegative().optional().catch(undefined),
-  maxArea: z.number().nonnegative().optional().catch(undefined),
-  sort: z.enum(["newest", "price_asc", "price_desc"]).optional().catch(undefined),
-});
+type SearchParams = {
+  q?: string;
+  category?: string;
+  subcategory?: string;
+  county?: string;
+  condition?: "new" | "used";
+  minPrice?: number;
+  maxPrice?: number;
+  minYear?: number;
+  maxYear?: number;
+  maxMileage?: number;
+  fuel?: string;
+  gearbox?: string;
+  minRooms?: number;
+  minArea?: number;
+  maxArea?: number;
+  sort?: "newest" | "price_asc" | "price_desc";
+};
+
+// Hand-written so the search page's URL check does not pull a validation library into every page.
+// A value of the wrong type is dropped, as before.
+const text = (v: unknown) => (typeof v === "string" ? v : undefined);
+const number = (v: unknown, ok: (n: number) => boolean = () => true) =>
+  typeof v === "number" && Number.isFinite(v) && ok(v) ? v : undefined;
+const oneOf = <T extends string>(v: unknown, options: readonly T[]) => options.find((o) => o === v);
+const atLeastZero = (n: number) => n >= 0;
+
+function validateSearch(raw: Record<string, unknown>): SearchParams {
+  return {
+    q: text(raw.q),
+    category: text(raw.category),
+    subcategory: text(raw.subcategory),
+    county: text(raw.county),
+    condition: oneOf(raw.condition, ["new", "used"]),
+    minPrice: number(raw.minPrice, atLeastZero),
+    maxPrice: number(raw.maxPrice, atLeastZero),
+    minYear: number(raw.minYear, Number.isInteger),
+    maxYear: number(raw.maxYear, Number.isInteger),
+    maxMileage: number(raw.maxMileage, atLeastZero),
+    fuel: text(raw.fuel),
+    gearbox: text(raw.gearbox),
+    minRooms: number(raw.minRooms, (n) => Number.isInteger(n) && n > 0),
+    minArea: number(raw.minArea, atLeastZero),
+    maxArea: number(raw.maxArea, atLeastZero),
+    sort: oneOf(raw.sort, ["newest", "price_asc", "price_desc"]),
+  };
+}
 
 /** Filters that only make sense inside one category, cleared when it changes. */
 const CATEGORY_FILTERS = { minYear: undefined, maxYear: undefined, maxMileage: undefined, fuel: undefined, gearbox: undefined, minRooms: undefined, minArea: undefined, maxArea: undefined };
 
-type SearchParams = z.infer<typeof searchSchema>;
-
 export const Route = createFileRoute("/search")({
-  validateSearch: searchSchema,
+  validateSearch,
   component: SearchPage,
 });
 
@@ -479,7 +505,9 @@ function SearchPage() {
             </EmptyState>
           ) : (
             <>
-              <ListingGrid listings={results} />
+              {/* Keeps the heading order h1, h2, h3 for the cards' titles. */}
+              <h2 className="sr-only">Rezultate</h2>
+              <ListingGrid listings={results} inFirstView />
               <div className="mt-6 flex justify-center">
                 {status === "CanLoadMore" && (
                   <button type="button" className="btn btn-secondary" onClick={() => loadMore(PAGE_SIZE)}>
