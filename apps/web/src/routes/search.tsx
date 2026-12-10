@@ -14,6 +14,8 @@ import { Modal } from "@/components/modal";
 import { ListingGrid, ListingGridSkeleton } from "@/components/listing-card";
 import { SaveSearchButton } from "@/components/save-search-button";
 import { categoryName, formatNumber, formatPrice, subcategoryName } from "@/lib/format";
+import { useFirstView } from "@/lib/first-view";
+import { SEARCH_PAGE_SIZE } from "@/lib/first-view-queries";
 import { rememberSearch } from "@/lib/local-history";
 
 type SearchParams = {
@@ -72,7 +74,7 @@ export const Route = createFileRoute("/search")({
   component: SearchPage,
 });
 
-const PAGE_SIZE = 24;
+const PAGE_SIZE = SEARCH_PAGE_SIZE;
 
 type FilterProps = { params: SearchParams; update: (p: Partial<SearchParams>) => void };
 
@@ -357,6 +359,10 @@ function SearchPage() {
     },
     { initialNumItems: PAGE_SIZE },
   );
+  // Until the first page arrives live, the one index.html asked for (only on /search with no filters).
+  const firstPageLoading = status === "LoadingFirstPage";
+  const early = useFirstView<{ page: typeof results }>("search", firstPageLoading ? undefined : results);
+  const shown = firstPageLoading ? early?.page : results;
   const { sort: _sort, ...countArgs } = params;
   const total = useQuery(api.listings.searchCount, showFilters ? countArgs : "skip");
 
@@ -487,9 +493,9 @@ function SearchPage() {
             </div>
           )}
 
-          {status === "LoadingFirstPage" ? (
+          {shown === undefined ? (
             <ListingGridSkeleton />
-          ) : results.length === 0 ? (
+          ) : shown.length === 0 ? (
             <EmptyState
               icon={<SearchX />}
               title="Niciun anunț găsit"
@@ -507,7 +513,7 @@ function SearchPage() {
             <>
               {/* Keeps the heading order h1, h2, h3 for the cards' titles. */}
               <h2 className="sr-only">Rezultate</h2>
-              <ListingGrid listings={results} inFirstView />
+              <ListingGrid listings={shown} inFirstView />
               <div className="mt-6 flex justify-center">
                 {status === "CanLoadMore" && (
                   <button type="button" className="btn btn-secondary" onClick={() => loadMore(PAGE_SIZE)}>

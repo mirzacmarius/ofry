@@ -10,6 +10,8 @@ import { CategoryRailItem, CategoryTile } from "@/components/category-tile";
 import { EmptyState } from "@/components/empty-state";
 import { ListingCard, ListingGrid, ListingGridSkeleton } from "@/components/listing-card";
 import { SearchBar } from "@/components/search-bar";
+import { useFirstView } from "@/lib/first-view";
+import { HOME_LATEST_LIMIT } from "@/lib/first-view-queries";
 import { recentListings } from "@/lib/local-history";
 import { useFavoriteIds } from "@/lib/use-favorite-ids";
 
@@ -36,7 +38,9 @@ function RecentlyViewed() {
 }
 
 function HomeComponent() {
-  const latest = useQuery(api.listings.latest, { limit: 16 });
+  const live = useQuery(api.listings.latest, { limit: HOME_LATEST_LIMIT });
+  const early = useFirstView<typeof live>("home", live);
+  const latest = live ?? early;
   const counts = useQuery(api.listings.categoryCounts);
 
   return (

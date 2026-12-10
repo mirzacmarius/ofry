@@ -36,6 +36,7 @@ import { FavoriteButton } from "@/components/favorite-button";
 import { ListingGrid } from "@/components/listing-card";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReportDialog } from "@/components/report-dialog";
+import { useFirstView } from "@/lib/first-view";
 import { rememberListing } from "@/lib/local-history";
 import { categoryName, errorMessage, formatNumber, formatPrice, monthYear, subcategoryName, timeAgo } from "@/lib/format";
 
@@ -271,7 +272,10 @@ function SimilarListings({ listingId }: { listingId: Id<"listings"> }) {
 
 function ListingPage() {
   const { id } = Route.useParams();
-  const listing = useQuery(api.listings.get, { id });
+  const live = useQuery(api.listings.get, { id });
+  // index.html asks for it for signed-out visitors only: a signed-in one may be its owner.
+  const early = useFirstView<typeof live>("listing", live);
+  const listing = live ?? early;
   const recordView = useMutation(api.listings.recordView);
   const [showPhone, setShowPhone] = useState(false);
 
