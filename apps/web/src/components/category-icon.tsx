@@ -28,7 +28,7 @@ const ICONS = {
 } as const;
 
 export function CategoryIcon({ icon, ...props }: { icon: string } & LucideProps) {
-  const Icon = ICONS[icon as keyof typeof ICONS] ?? Tag;
+  const Icon = icon in ICONS ? ICONS[icon as keyof typeof ICONS] : Tag;
   return <Icon {...props} />;
 }
 

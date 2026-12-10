@@ -86,7 +86,7 @@ async function similarPriceRange(
     .map((l) => l.price)
     .sort((a, b) => a - b);
   if (prices.length < 5) return null;
-  const at = (q: number) => prices[Math.min(prices.length - 1, Math.floor(q * (prices.length - 1)))]!;
+  const at = (q: number) => prices[Math.min(prices.length - 1, Math.floor(q * (prices.length - 1)))];
   const low = at(0.25);
   const high = at(0.75);
   if (high <= low) return null;
@@ -212,11 +212,11 @@ export const priceHistogram = query({
       .sort((a, b) => a - b);
     if (prices.length < 3) return null;
     // Cut the long tail so the slider is usable; the top end means "no limit".
-    const p95 = prices[Math.floor(prices.length * 0.95)]!;
+    const p95 = prices[Math.floor(prices.length * 0.95)];
     const magnitude = 10 ** Math.max(0, Math.floor(Math.log10(p95)) - 1);
     const max = Math.ceil(p95 / magnitude) * magnitude;
     const buckets = Array.from({ length: BUCKETS }, () => 0);
-    for (const p of prices) buckets[Math.min(BUCKETS - 1, Math.floor((p / max) * BUCKETS))]! += 1;
+    for (const p of prices) buckets[Math.min(BUCKETS - 1, Math.floor((p / max) * BUCKETS))] += 1;
     return { max, step: magnitude, buckets };
   },
 });
@@ -346,7 +346,7 @@ export const bySeller = query({
     return {
       ...(await publicProfile(ctx, args.sellerId)),
       ...(await ratingSummary(ctx, args.sellerId)),
-      sellerName: listings[0]?.sellerName ?? null,
+      sellerName: listings.length > 0 ? listings[0].sellerName : null,
       sellerSince: listings.length ? Math.min(...listings.map((l) => l._creationTime)) : null,
       soldCount: listings.filter((l) => l.status === "sold").length,
       listings: await Promise.all(active.map((l) => toCard(ctx, l))),

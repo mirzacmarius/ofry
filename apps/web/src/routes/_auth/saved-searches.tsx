@@ -35,7 +35,7 @@ function SavedSearchesPage() {
 
   const open = (id: Id<"savedSearches">, params: ReturnType<typeof pickFilters>) => {
     markSeen({ id }).catch(() => {});
-    navigate({ to: "/search", search: params });
+    void navigate({ to: "/search", search: params });
   };
 
   return (

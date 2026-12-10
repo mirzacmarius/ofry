@@ -6,7 +6,7 @@ import { cn } from "@ofry/ui/lib/utils";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { usePaginatedQuery, useQuery } from "convex/react";
 import { Search, SearchX, SlidersHorizontal, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { CategoryIcon } from "@/components/category-icon";
 import { EmptyState } from "@/components/empty-state";
@@ -84,7 +84,12 @@ const parseNumber = (s: string) => {
 /** Number field that applies on Enter or when it loses focus. */
 function NumberFilter({ value, onCommit, ...props }: { value: number | undefined; onCommit: (n: number | undefined) => void } & Omit<React.ComponentProps<typeof AffixField>, "value" | "onChange">) {
   const [text, setText] = useState(value?.toString() ?? "");
-  useEffect(() => setText(value?.toString() ?? ""), [value]);
+  // Follow the address when it changes from outside (a cleared filter, the back button).
+  const [shown, setShown] = useState(value);
+  if (value !== shown) {
+    setShown(value);
+    setText(value?.toString() ?? "");
+  }
   const commit = () => {
     const n = parseNumber(text);
     if (n !== value) onCommit(n);
@@ -110,11 +115,16 @@ function PriceFilter({ params, update }: FilterProps) {
   const histogram = useQuery(api.listings.priceHistogram, { category: params.category, subcategory: params.subcategory });
   const free = params.maxPrice === 0;
   const max = histogram?.max ?? 0;
-  const [range, setRange] = useState<[number, number]>([params.minPrice ?? 0, Math.min(params.maxPrice ?? max, max)]);
+  const fromAddress = (): [number, number] => [Math.min(params.minPrice ?? 0, max), Math.min(params.maxPrice ?? max, max)];
+  const [range, setRange] = useState<[number, number]>(fromAddress);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  useEffect(() => {
-    if (!free) setRange([Math.min(params.minPrice ?? 0, max), Math.min(params.maxPrice ?? max, max)]);
-  }, [params.minPrice, params.maxPrice, max, free]);
+  // Follow the address and the histogram's maximum when they change.
+  const source = `${params.minPrice}|${params.maxPrice}|${max}|${free}`;
+  const [synced, setSynced] = useState(source);
+  if (source !== synced) {
+    setSynced(source);
+    if (!free) setRange(fromAddress());
+  }
 
   return (
     <div>
@@ -385,7 +395,7 @@ function SearchPage() {
         onSubmit={(e) => {
           e.preventDefault();
           rememberSearch(q);
-          update({ q: q.trim() || undefined });
+          void update({ q: q.trim() || undefined });
         }}
       >
         <div className="relative flex-1">
@@ -464,7 +474,7 @@ function SearchPage() {
                   type="button"
                   onClick={() => {
                     if ("q" in c.clear) setQ("");
-                    update(c.clear);
+                    void update(c.clear);
                   }}
                   className="chip chip-sm chip-active"
                 >

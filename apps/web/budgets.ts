@@ -125,8 +125,8 @@ export function budgets(): Plugin {
     closeBundle() {
       if (!outDir || routes.size === 0) return;
       const { shell, pages } = measure(outDir, chunks, routes);
+      if (pages.length === 0) return;
       const first = pages[0];
-      if (!first) return;
       const top = pages.reduce((a, b) => (b.pageScript > a.pageScript ? b : a));
       console.log(
         `budgets (Brotli kB): shell ${shell}; cold script max ${first.coldScript} (${first.page}) of ${BUDGETS.coldScript}; ` +

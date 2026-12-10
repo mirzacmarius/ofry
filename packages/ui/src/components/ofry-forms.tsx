@@ -41,6 +41,7 @@ function Switch({
   const [on, setOn] = useControllable(checked, defaultChecked, onCheckedChange);
   const id = React.useId();
   const toggle = (
+    // oxlint-disable-next-line jsx-a11y/control-has-associated-label -- named by the <label htmlFor={id}> below
     <button
       id={id}
       type="button"
@@ -450,6 +451,7 @@ function RatingInput({
   const shown = hover || rating;
   return (
     <div className={cn("flex items-center gap-3", className)}>
+      {/* oxlint-disable-next-line jsx-a11y/interactive-supports-focus -- focus goes to the radio buttons inside */}
       <div className="flex gap-1" onMouseLeave={() => setHover(0)} role="radiogroup" aria-label="Notă">
         {[1, 2, 3, 4, 5].map((n) => (
           <button

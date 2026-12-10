@@ -25,7 +25,9 @@ export function SaveSearchButton({ params, className }: { params: SearchFilters;
     if (unseen) markSeen({ id: unseen }).catch(() => {});
   }, [unseen, markSeen]);
 
-  const empty = Object.values(filters).every((v) => v === undefined || v === "");
+  // Typed unknown: the linter reads optional fields as never undefined, which they are at runtime.
+  const values: unknown[] = Object.values(filters);
+  const empty = values.every((v) => v === undefined || v === "");
   if (empty) return null;
 
   if (!isAuthenticated) {

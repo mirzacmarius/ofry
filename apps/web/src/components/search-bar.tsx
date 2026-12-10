@@ -36,7 +36,7 @@ export function SearchBar({
   const go = (text: string, category?: string) => {
     rememberSearch(text);
     setOpen(false);
-    navigate({ to: "/search", search: { q: text.trim() || undefined, category } });
+    void navigate({ to: "/search", search: { q: text.trim() || undefined, category } });
   };
 
   const recent = open ? recentSearches().filter((r) => !q || r.toLowerCase().includes(q.trim().toLowerCase())).slice(0, 5) : [];

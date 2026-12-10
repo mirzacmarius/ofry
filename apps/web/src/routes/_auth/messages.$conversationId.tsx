@@ -90,10 +90,10 @@ function ConversationPage() {
 
   const active = thread.listingStatus === "active";
   const canOffer = thread.role === "buyer" && active && thread.listingNegotiable && (thread.listingPrice ?? 0) > 0;
-  const otherReadAt = thread.otherReadAt ?? 0;
+  const otherReadAt = thread.otherReadAt;
   const last = thread.messages.at(-1);
   // Offer quick replies when it's your turn to answer and you haven't started typing.
-  const showReplies = !body && thread.role && (!last || !last.mine) && thread.listingStatus === "active";
+  const showReplies = !body && (!last || !last.mine) && thread.listingStatus === "active";
 
   return (
     <div className="flex h-[calc(100dvh-9.75rem)] flex-col md:h-full">
@@ -143,8 +143,7 @@ function ConversationPage() {
 
       <div className="flex-1 space-y-2 overflow-y-auto px-3 py-4 sm:px-4">
         {thread.messages.map((m, i) => {
-          const prev = thread.messages[i - 1];
-          const newDay = !prev || new Date(prev._creationTime).toDateString() !== new Date(m._creationTime).toDateString();
+          const newDay = i === 0 || new Date(thread.messages[i - 1]._creationTime).toDateString() !== new Date(m._creationTime).toDateString();
           return (
             <Fragment key={m._id}>
               {newDay && <DateDivider>{dayLabel(m._creationTime)}</DateDivider>}
@@ -225,7 +224,7 @@ function ConversationPage() {
           hidden
           onChange={(e) => {
             const file = e.target.files?.[0];
-            if (file) attach(file);
+            if (file) void attach(file);
             e.target.value = "";
           }}
         />

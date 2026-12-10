@@ -22,12 +22,14 @@ export function Modal({ open, onClose, children, className }: { open: boolean; o
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
-      previous?.focus?.();
+      previous?.focus();
     };
   }, [open, onClose]);
 
   if (!open) return null;
   return createPortal(
+    // A click on the backdrop closes, like Escape (handled above) does for the keyboard.
+    // oxlint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-ink/45 backdrop-blur-[2px] sm:items-center sm:p-4"
       onMouseDown={(e) => {

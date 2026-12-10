@@ -57,7 +57,7 @@ export function OfferDialog({
         className="w-full"
         onSubmit={(e) => {
           e.preventDefault();
-          submit();
+          void submit();
         }}
       >
         <DialogCard

@@ -39,6 +39,9 @@ function NotFound() {
   );
 }
 
+/** Read when the app loads, not on every render. */
+const YEAR = new Date().getFullYear();
+
 const FOOTER_LINKS = [
   { to: "/help", label: "Ajutor" },
   { to: "/terms", label: "Termeni" },
@@ -51,7 +54,7 @@ function Footer() {
     <footer className="mt-16 border-t border-border pb-20 md:pb-0">
       <div className="container-page flex flex-col gap-4 py-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
         <span className="flex items-center gap-3">
-          <Logo className="text-xl text-foreground" />© {new Date().getFullYear()} Ofry.ro
+          <Logo className="text-xl text-foreground" />© {YEAR} Ofry.ro
         </span>
         <nav aria-label="Informații" className="flex flex-wrap gap-x-5 gap-y-2">
           {FOOTER_LINKS.map((l) => (
