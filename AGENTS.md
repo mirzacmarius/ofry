@@ -8,7 +8,7 @@ Until 24 December 2026, every test failure you fix gets a row in `docs/TEST-LOG.
 
 Work is done when `bun run verify` passes on a branch that holds the latest `main`. Build it with the CI placeholders `VITE_CONVEX_URL=https://ci-placeholder-1.convex.cloud` and `VITE_CONVEX_SITE_URL=https://ci-placeholder-1.convex.site` so sizes match CI.
 
-CI is heavy on Marius's Mac (`docs/CI.md`): it runs the checks of `.ci/factory.json` on each open PR into `main` and posts the commit status `ci-cd/gate`; read it with `gh api repos/mirzacmarius/ofry/commits/<sha>/status`. A `pending` that lasts means the Mac is asleep or off: say so instead of waiting. A new check goes in `.ci/factory.json`.
+CI is GitHub Actions (`docs/CI.md`): three jobs side by side on each pull request, `lint, format, types`, `build` and `test`, each failing above its time budget. Read them with `gh api repos/mirzacmarius/ofry/commits/<sha>/check-runs`. A new check goes in `.github/workflows/ci.yml` and in `bun run verify`; checks and lint rules are only ever added. Heavy's `ci-cd/gate` status no longer gates Ofry: ignore it.
 
 Pages are built from the parts in `packages/ui`; `docs/DESIGN.md` says what each is for and `/design` shows them live.
 
