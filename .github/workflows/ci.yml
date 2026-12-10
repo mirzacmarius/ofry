@@ -32,10 +32,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
+      # A shallow fetch of the commit under test, with no credentials kept.
+      - name: Checkout
+        run: |
+          git init -q .
+          git fetch -q --depth=1 --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
       - id: setup
+        name: Setup
         uses: ./.github/actions/setup
       - name: Lint
         if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
@@ -52,10 +56,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      # A shallow fetch of the commit under test, with no credentials kept.
+      - name: Checkout
+        run: |
+          git init -q .
+          git fetch -q --depth=1 --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Setup
+        uses: ./.github/actions/setup
       - name: Build against the byte budgets
         run: bun run build
 
@@ -63,9 +71,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
+      # A shallow fetch of the commit under test, with no credentials kept.
+      - name: Checkout
+        run: |
+          git init -q .
+          git fetch -q --depth=1 --no-tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+          git checkout -q FETCH_HEAD
+      - name: Setup
+        uses: ./.github/actions/setup
       - name: Tests
         run: bun run test
