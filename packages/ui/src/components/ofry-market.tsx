@@ -37,7 +37,7 @@ function Avatar({
   verified?: boolean;
   className?: string;
 }) {
-  const tint = AVATAR_TINTS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_TINTS.length];
+  const tint = AVATAR_TINTS[Array.from(name).reduce((a, c) => a + c.charCodeAt(0), 0) % AVATAR_TINTS.length];
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
       <span

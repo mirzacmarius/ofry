@@ -18,7 +18,7 @@ function LoginPage() {
   const target = redirect?.startsWith("/") && !redirect.startsWith("//") ? redirect : "/";
 
   useEffect(() => {
-    if (isAuthenticated) navigate({ href: target, replace: true });
+    if (isAuthenticated) void navigate({ href: target, replace: true });
   }, [isAuthenticated, navigate, target]);
 
   return (

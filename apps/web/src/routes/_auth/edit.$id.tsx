@@ -53,7 +53,7 @@ function EditListingPage() {
         onSubmit={async (values) => {
           await update({ id: listing._id, ...toListingArgs(values) });
           toast.success("Modificările au fost salvate");
-          navigate({ to: "/listing/$id", params: { id: listing._id } });
+          void navigate({ to: "/listing/$id", params: { id: listing._id } });
         }}
       />
     </div>

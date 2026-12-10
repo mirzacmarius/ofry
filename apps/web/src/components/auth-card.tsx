@@ -71,7 +71,7 @@ export function AuthCard({
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
-          form.handleSubmit();
+          void form.handleSubmit();
         }}
         className="mt-6 space-y-4"
       >

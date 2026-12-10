@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { authClient } from "@/lib/auth-client";
-import { errorMessage, uploadErrorMessage } from "@/lib/format";
+import { uploadErrorMessage } from "@/lib/format";
 import { uploadImage } from "@/lib/upload";
 
 export const Route = createFileRoute("/_auth/account")({
@@ -240,7 +240,7 @@ function DeleteAccount() {
             setBusy(false);
             if (error) return toast.error(error.message || "Parola nu este corectă.");
             toast.success("Contul a fost șters. Ne pare rău că pleci!");
-            navigate({ to: "/" });
+            void navigate({ to: "/" });
           }}
         >
           <DialogCard

@@ -157,7 +157,7 @@ function ImageUploader({
         uploading={uploading}
         onAdd={() => inputRef.current?.click()}
         onRemove={(i) => onChange(images.filter((_, j) => j !== i))}
-        onMakeCover={(i) => onChange([images[i]!, ...images.filter((_, j) => j !== i)])}
+        onMakeCover={(i) => onChange([images[i], ...images.filter((_, j) => j !== i)])}
         hint="Maximum 8 MB fiecare. Prima poză apare în rezultate; anunțurile cu 5+ poze primesc mai multe mesaje."
       />
       <input
@@ -167,7 +167,7 @@ function ImageUploader({
         multiple
         hidden
         onChange={(e) => {
-          if (e.target.files?.length) upload(e.target.files);
+          if (e.target.files?.length) void upload(e.target.files);
           e.target.value = "";
         }}
       />

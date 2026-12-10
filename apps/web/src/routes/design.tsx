@@ -390,10 +390,10 @@ function DesignPage() {
           <Phone375>
             <div className="p-4 pt-6">
               <div className="surface aspect-square overflow-hidden rounded-3xl">
-                <img src={SAMPLE[0]!.imageUrl ?? ""} alt="" className="size-full object-cover" />
+                <img src={SAMPLE[0].imageUrl ?? ""} alt="" className="size-full object-cover" />
               </div>
               <ImageDots count={3} active={0} className="mt-3" />
-              <h3 className="mt-3 text-lg leading-snug font-semibold">{SAMPLE[0]!.title}</h3>
+              <h3 className="mt-3 text-lg leading-snug font-semibold">{SAMPLE[0].title}</h3>
               <div className="mt-2 flex gap-1.5">
                 <span className="badge">Mobilă</span>
                 <span className="badge badge-brand">Negociabil</span>

@@ -113,7 +113,7 @@ export const stats = query({
       .query("dailyViews")
       .withIndex("by_seller_day", (i) => i.eq("sellerId", user.id).gte("day", from))
       .collect();
-    for (const d of daily) views[d.day - from]! += d.views;
+    for (const d of daily) views[d.day - from] += d.views;
 
     const listings = await ctx.db
       .query("listings")
@@ -129,7 +129,7 @@ export const stats = query({
       totalSaves += favs.length;
       for (const f of favs) {
         const day = Math.floor(f._creationTime / DAY_MS);
-        if (day >= from) saves[day - from]! += 1;
+        if (day >= from) saves[day - from] += 1;
       }
     }
 
@@ -140,7 +140,7 @@ export const stats = query({
     const buyers = series();
     for (const c of conversations) {
       const day = Math.floor(c._creationTime / DAY_MS);
-      if (day >= from) buyers[day - from]! += 1;
+      if (day >= from) buyers[day - from] += 1;
     }
 
     /** Last 7 days against the 7 before, in percent. */

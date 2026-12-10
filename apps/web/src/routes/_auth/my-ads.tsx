@@ -48,7 +48,8 @@ function MyAdsPage() {
 
   const shown = listings?.filter((l) => tab === "all" || l.status === tab) ?? [];
   const count = (t: Tab) => listings?.filter((l) => t === "all" || l.status === t).length ?? 0;
-  const now = Date.now();
+  // Read once per visit: render must not call Date.now(), and the countdowns are in hours.
+  const [now] = useState(Date.now);
   const buyers = conversations?.filter((c) => c.role === "seller") ?? [];
   const waiting = buyers.filter((c) => c.unread).length;
   const freshest = listings?.filter((l) => l.status === "active").sort((a, b) => b.views - a.views)[0];
@@ -123,7 +124,7 @@ function MyAdsPage() {
       ) : (
         <ul className="space-y-3">
           {shown.map((l) => {
-            const id = l._id as Id<"listings">;
+            const id = l._id;
             return (
               <li key={l._id} className="panel p-3 sm:p-4">
                 <Link to="/listing/$id" params={{ id }} className="block rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-ring/40">

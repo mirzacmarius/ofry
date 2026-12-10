@@ -19,7 +19,7 @@ const TOPICS = ["Întrebare", "Problemă tehnică", "Anunț sau utilizator suspe
 function ContactPage() {
   const me = useQuery(api.auth.getCurrentUser);
   const send = useMutation(api.contact.send);
-  const [v, setV] = useState({ name: "", email: "", topic: TOPICS[0]!, body: "" });
+  const [v, setV] = useState({ name: "", email: "", topic: TOPICS[0], body: "" });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const name = v.name || me?.name || "";

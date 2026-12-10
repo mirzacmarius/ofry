@@ -33,7 +33,7 @@ export function FavoriteButton({
         e.preventDefault();
         e.stopPropagation();
         if (!isAuthenticated) {
-          navigate({ to: "/login", search: { redirect: location.pathname } });
+          void navigate({ to: "/login", search: { redirect: location.pathname } });
           return;
         }
         try {

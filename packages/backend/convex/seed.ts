@@ -92,14 +92,14 @@ export const run = internalAction({
     const order = SEED_LISTINGS.map((_, i) => i);
     for (let i = order.length - 1; i > 0; i--) {
       const j = Math.floor(rand() * (i + 1));
-      [order[i], order[j]] = [order[j]!, order[i]!];
+      [order[i], order[j]] = [order[j], order[i]];
     }
 
     let inserted = 0;
     for (let start = 0; start < order.length; start += INSERT_BATCH) {
       const batch = [];
       for (const index of order.slice(start, start + INSERT_BATCH)) {
-        const l = SEED_LISTINGS[index]!;
+        const l = SEED_LISTINGS[index];
         if (!getSubcategory(l.category, l.subcategory)) {
           throw new Error(`Unknown category ${l.category}/${l.subcategory} in "${l.title}"`);
         }

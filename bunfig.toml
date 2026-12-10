@@ -1,1 +1,9 @@
-env = false
+[lint]
+# Rules that read types run too: floating promises, exhaustive switches, and
+# conditions and assertions the types already settle. Rules live in .oxlintrc.json.
+typeAware = true
+
+# Left off in .oxlintrc.json: jsx-a11y/prefer-tag-over-role. The design system's
+# progress bar, rating radios, dialog preview and input groups are styled
+# elements with the right ARIA; native tags would need restyling, which is a
+# design-system change of its own.

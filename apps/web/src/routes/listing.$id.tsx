@@ -130,7 +130,9 @@ function PhoneButton({
 
 async function share(title: string) {
   const url = location.href;
-  if (navigator.share) await navigator.share({ title, url }).catch(() => {});
+  // Desktop Firefox and others have no share sheet, whatever the DOM types say.
+  const { share: shareSheet } = navigator as Partial<Navigator>;
+  if (shareSheet) await shareSheet.call(navigator, { title, url }).catch(() => {});
   else {
     await navigator.clipboard.writeText(url);
     toast.success("Link copiat");
@@ -189,7 +191,7 @@ function ContactBox({
         try {
           const conversationId = await contact({ listingId, body });
           toast.success(`Mesaj trimis către ${sellerName}`);
-          navigate({ to: "/messages/$conversationId", params: { conversationId } });
+          void navigate({ to: "/messages/$conversationId", params: { conversationId } });
         } catch (err) {
           toast.error(errorMessage(err));
         } finally {
@@ -254,14 +256,16 @@ function ListingPage() {
   useEffect(() => {
     if (listingId) recordView({ id: listingId }).catch(() => {});
   }, [listingId, recordView]);
+  const title = listing?.title;
+  const price = listing?.price;
   useEffect(() => {
-    if (!listing) return;
+    if (title === undefined || price === undefined) return;
     const previous = document.title;
-    document.title = `${listing.title} · ${formatPrice(listing.price)} · Ofry.ro`;
+    document.title = `${title} · ${formatPrice(price)} · Ofry.ro`;
     return () => {
       document.title = previous;
     };
-  }, [listing?.title, listing?.price]);
+  }, [title, price]);
   useEffect(() => {
     if (!listing || listing.isOwner || listing.status !== "active") return;
     const { _id, _creationTime, title, price, previousPrice, negotiable, category, subcategory, county, city, status, views, year, mileage, rooms, area } = listing;

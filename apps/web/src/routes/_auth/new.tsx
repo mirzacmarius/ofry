@@ -26,7 +26,7 @@ function NewListingPage() {
         onSubmit={async (values) => {
           const id = await create(toListingArgs(values));
           toast.success("Anunțul a fost publicat!");
-          navigate({ to: "/listing/$id", params: { id } });
+          void navigate({ to: "/listing/$id", params: { id } });
         }}
       />
     </div>
