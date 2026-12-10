@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "convex dev",
     "dev:setup": "convex dev --configure --until-success",
-    "check-types": "tsc --noEmit -p convex"
+    "check-types": "tsc --noEmit -p convex && tsc --noEmit -p tests",
+    "test": "bun test"
   },
   "dependencies": {
     "@convex-dev/better-auth": "catalog:",
@@ -17,7 +18,9 @@
   },
   "devDependencies": {
     "@ofry/config": "workspace:*",
+    "@types/bun": "1.4.4",
     "@types/node": "^26.4.1",
+    "convex-test": "0.0.76",
     "typescript": "catalog:"
   }
 }
