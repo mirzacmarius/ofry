@@ -1,3 +1,5 @@
+env = false
+
 [lint]
 # Rules that read types run too: floating promises, exhaustive switches, and
 # conditions and assertions the types already settle. Rules live in .oxlintrc.json.
