@@ -10,9 +10,24 @@ description: Bun, the dependencies, and the pinned Bun canary first on PATH.
 # seeded): restoring node_modules took 5.0 s at the median (6.6 s at p95) and the code
 # generation after it 2.5 s, restoring Bun's package store 3.5 s before a 3.0 s install,
 # against 2 s for setup-bun and 5 s for a fresh install.
+inputs:
+  node:
+    description: >-
+      "true" for jobs that run tools on Node (the Convex and Alchemy CLIs): fails unless the
+      runner's Node has the major version of .node-version.
+    default: "false"
 runs:
   using: composite
   steps:
+    # The runner's image brings Node; this only makes sure it is still the one .node-version names.
+    - name: Node
+      if: inputs.node == 'true'
+      shell: bash
+      run: |
+        case "$(node --version)" in
+          "v$(cat .node-version)."*) node --version ;;
+          *) echo "::error::The runner has Node $(node --version); .node-version says $(cat .node-version)"; exit 1 ;;
+        esac
     # The Bun of package.json's packageManager, which only installs; its official build,
     # checked against the SHA-256 of the release's SHASUMS256.txt.
     - name: Bun

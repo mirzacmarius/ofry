@@ -1,5 +1,5 @@
 // Prints a Markdown table of Lighthouse runs: the median per page and form factor.
-// Usage: node lighthouse-summary.mjs <dir of "<form>~<round>~<page>.report.json" files>
+// Usage: bun lighthouse-summary.mjs <dir of "<form>~<round>~<page>.report.json" files>
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 

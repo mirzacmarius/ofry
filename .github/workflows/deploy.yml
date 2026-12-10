@@ -53,21 +53,13 @@ jobs:
         if: steps.config.outputs.ready == 'true'
         with:
           ref: ${{ env.SHA }}
-      - uses: actions/setup-node@v4
+      # Bun, the dependencies and the pinned canary (.github/actions/setup), and a check that the
+      # runner's Node is .node-version's, which the Convex CLI runs on.
+      - name: Setup
         if: steps.config.outputs.ready == 'true'
+        uses: ./.github/actions/setup
         with:
-          node-version: 24
-      - uses: oven-sh/setup-bun@v2
-        if: steps.config.outputs.ready == 'true'
-        with:
-          bun-version: 1.4.4
-      - run: bun install --frozen-lockfile
-        if: steps.config.outputs.ready == 'true'
-      # Everything after the install runs on the Bun canary that package.json pins
-      # (devDependencies `bun`); packageManager's Bun only installs it.
-      - name: Use the pinned Bun canary
-        if: steps.config.outputs.ready == 'true'
-        run: echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          node: true
       - name: Deploy Convex backend
         if: steps.config.outputs.ready == 'true'
         working-directory: packages/backend
