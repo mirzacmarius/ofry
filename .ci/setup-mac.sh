@@ -166,6 +166,30 @@ done
 # Enroll the repository: its ID, main, and the logins whose PRs the gate runs.
 heavy project add
 
+# Heavy copies a PR's tree without Git and leaves out every `.env.*` file, to keep
+# secrets off its machines. Ofry's two `.env.schema` files are committed and hold
+# no secret, but without them `bun install` fails at `varlock codegen`, so name
+# them in routing.json's sync.untracked_allow_paths. `.env` and `.env.local` stay
+# out (never_sync_globs wins). The setting is the Mac's, for every project.
+/usr/bin/python3 - <<'EOF'
+import json, os
+path = os.path.expanduser("~/.config/compute/routing.json")
+try:
+    with open(path) as file:
+        routing = json.load(file)
+except FileNotFoundError:
+    routing = {}
+allowed = routing.setdefault("sync", {}).setdefault("untracked_allow_paths", [])
+for schema in ("apps/web/.env.schema", "packages/infra/.env.schema"):
+    if schema not in allowed:
+        allowed.append(schema)
+os.makedirs(os.path.dirname(path), exist_ok=True)
+with open(path + ".tmp", "w") as file:
+    json.dump(routing, file, indent=2)
+    file.write("\n")
+os.replace(path + ".tmp", path)
+EOF
+
 # The gate: a launchd agent that checks the open PRs every minute.
 plist=$HOME/Library/LaunchAgents/$LABEL.plist
 log=$HOME/Library/Logs/heavy-pr-gate.log
