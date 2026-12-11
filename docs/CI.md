@@ -10,6 +10,12 @@ A pull request's result arrives about 20 s after the push. Read its checks with 
 
 Each job sets up with shell steps (`.github/actions/setup`): a shallow fetch of the commit, the Bun of `packageManager` from its release (checked against its SHA-256), `bun install`, and the pinned canary first on `PATH`. There is no dependency cache: restoring one was slower than installing (measured 10 December 2026, figures in the action's comments).
 
+## The rule on main
+
+`main` has a ruleset, `main: CI must pass` (repository settings, Rules; read it with `gh api repos/mirzacmarius/ofry/rulesets`). A pull request merges only when `lint, format, types`, `build` and `test` from GitHub Actions are green on a branch that holds the latest `main`, so the full suite has run on exactly what lands. A commit that hasn't passed them can't be pushed to `main` either, and `main` can't be force-pushed or deleted. The ruleset has no bypass list: it holds for everyone.
+
+When a merge is refused because the branch is behind, bring `main` in (`gh api -X PUT repos/mirzacmarius/ofry/pulls/<n>/update-branch`), wait for the three checks, then merge. A merge queue would do that step by itself; it needs the repository in an organization (see Test selection).
+
 ## Why GitHub's runners
 
 Measured side by side on 10 December 2026 (15 runs of the same job on each):
