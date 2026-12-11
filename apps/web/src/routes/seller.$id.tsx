@@ -1,10 +1,10 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import { Rating } from "@ofry/ui/components/ofry";
 import { SafetyTip } from "@ofry/ui/components/ofry-feedback";
-import { Avatar, SellerCard } from "@ofry/ui/components/ofry-market";
+import { Avatar, SellerCard, TrustBadge } from "@ofry/ui/components/ofry-market";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "convex/react";
-import { MapPin, Search, Star, Store } from "lucide-react";
+import { MailCheck, MapPin, Search, Star, Store } from "lucide-react";
 import { useEffect } from "react";
 
 import { EmptyState } from "@/components/empty-state";
@@ -105,6 +105,7 @@ function SellerPage() {
               memberSince={data.sellerSince ? monthYear(data.sellerSince) : "—"}
               activeListings={data.listings.length}
               sold={data.soldCount}
+              badges={data.emailVerified && <TrustBadge icon={<MailCheck />}>Email confirmat</TrustBadge>}
             />
           )}
           {data && (data.bio || data.city) && (

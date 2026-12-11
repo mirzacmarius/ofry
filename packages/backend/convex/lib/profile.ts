@@ -15,5 +15,6 @@ export async function publicProfile(ctx: QueryCtx, userId: string) {
     bio: p?.bio ?? null,
     city: p?.city ?? null,
     county: p?.county ?? null,
+    emailVerified: p?.emailVerified ?? false,
   };
 }

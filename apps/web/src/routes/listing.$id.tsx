@@ -26,6 +26,7 @@ import {
   Gauge,
   HandCoins,
   ImageOff,
+  MailCheck,
   MapPin,
   Pencil,
   Phone,
@@ -606,7 +607,14 @@ function ListingPage() {
             reviews={listing.sellerRating.reviews || undefined}
             memberSince={listing.sellerSince ? monthYear(listing.sellerSince) : "—"}
             activeListings={listing.sellerListingCount}
-            badges={listing.phone ? <TrustBadge icon={<Phone />}>Telefon în anunț</TrustBadge> : undefined}
+            badges={
+              (listing.sellerEmailVerified || listing.phone) && (
+                <>
+                  {listing.sellerEmailVerified && <TrustBadge icon={<MailCheck />}>Email confirmat</TrustBadge>}
+                  {listing.phone && <TrustBadge icon={<Phone />}>Telefon în anunț</TrustBadge>}
+                </>
+              )
+            }
             actions={
               <Link to="/seller/$id" params={{ id: listing.sellerId }} className="btn btn-secondary flex-1">
                 <Store /> Toate anunțurile

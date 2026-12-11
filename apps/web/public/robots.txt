@@ -8,4 +8,6 @@ Disallow: /messages
 Disallow: /my-ads
 Disallow: /new
 Disallow: /notifications
+Disallow: /reset-password
 Disallow: /saved-searches
+Disallow: /verify-email

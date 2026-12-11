@@ -4,6 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx, query } from "./_generated/server";
 import { filesOf } from "./lib/cards";
 import { COUNTIES, DAY_MS } from "./lib/constants";
+import { emailEnabled } from "./lib/email";
 import { getProfile } from "./lib/profile";
 import { getUser, requireUser } from "./lib/session";
 import { deleteViews, viewsOf } from "./lib/views";
@@ -29,6 +30,9 @@ export const me = query({
       bio: profile?.bio ?? "",
       avatarUrl: profile?.avatarId ? await ctx.storage.getUrl(profile.avatarId) : null,
       hasListing: !!listing,
+      /** Whether email is configured: the account shows the address's status and the email switch only then. */
+      emailEnabled: emailEnabled(),
+      emailNotifications: profile?.emailNotifications !== false,
     };
   },
 });
@@ -53,6 +57,23 @@ export const updateProfile = mutation({
       city: args.city.trim().slice(0, 80) || undefined,
       bio: args.bio.trim() || undefined,
     });
+  },
+});
+
+/** Emails about messages, offers, saved searches and listings: on or off. */
+export const setEmailNotifications = mutation({
+  args: { on: v.boolean() },
+  handler: async (ctx, args) => {
+    const user = await requireUser(ctx);
+    await upsertProfile(ctx, user.id, { emailNotifications: args.on });
+  },
+});
+
+/** Called by Better Auth once the user opened the confirmation link (auth.ts). */
+export const markEmailVerified = internalMutation({
+  args: { userId: v.string() },
+  handler: async (ctx, { userId }) => {
+    await upsertProfile(ctx, userId, { emailVerified: true });
   },
 });
 

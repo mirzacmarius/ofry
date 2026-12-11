@@ -55,6 +55,19 @@ Alchemy is the tool that deploys the website. It needs a password to encrypt its
 3. Set Convex `SITE_URL` (Step 1.4) to that address, or to `https://ofry.ro` once the domain is connected.
 4. Optional demo data: Convex dashboard (Production) → **Functions** → `seed:run` → **Run function**.
 
+## Optional: email
+
+Without email the site works, but nobody can reset a forgotten password, addresses are not confirmed, and a seller only learns about a new message when the site is open. To switch email on:
+
+1. Create an account at <https://resend.com> and add your domain under **Domains**. Resend lists a few DNS records; add them where the domain's DNS is kept and wait for **Verified**.
+2. Under **API Keys**, create a key with **Sending access**.
+3. In Convex (Production → **Settings** → **Environment Variables**) add:
+   - `RESEND_API_KEY`: the key from step 2.
+   - `EMAIL_FROM`: the sender on the verified domain, for example `Ofry <noreply@ofry.ro>`.
+   - `SITE_NAME` (optional): the name used in emails. Defaults to `Ofry`.
+
+Nothing needs deploying: from the next request, the sign-in form offers "Ai uitat parola?", new accounts get a confirmation email, **Contul meu** shows the email settings, and unread messages, offers, price drops, saved-search matches and expiring listings are emailed. Every email has a one-press unsubscribe link. Remove `RESEND_API_KEY` to switch it all off again.
+
 ## Checklist
 
 | Name                    | Kind (GitHub tab)  | Where it comes from                                                                                     |
@@ -67,3 +80,5 @@ Alchemy is the tool that deploys the website. It needs a password to encrypt its
 | `ALCHEMY_PASSWORD`      | Secret             | Any random string you make up                                                                           |
 | `BETTER_AUTH_SECRET`    | **Convex** env var | Any random string you make up                                                                           |
 | `SITE_URL`              | **Convex** env var | The site's address (workers.dev URL for now, later `https://ofry.ro`)                                   |
+| `RESEND_API_KEY`        | **Convex** env var | Optional, for email: Resend → API Keys                                                                  |
+| `EMAIL_FROM`            | **Convex** env var | Optional, for email: the sender on a domain verified in Resend, e.g. `Ofry <noreply@ofry.ro>`           |
