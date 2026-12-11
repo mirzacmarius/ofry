@@ -567,13 +567,15 @@ function SearchPage() {
             <select
               aria-label="Sortează"
               className="field h-8 w-auto rounded-full pl-3 text-xs"
-              value={params.sort ?? "newest"}
-              disabled={!!params.q}
-              title={params.q ? "Rezultatele căutării sunt ordonate după relevanță" : undefined}
-              onChange={(e) =>
-                update({ sort: e.target.value === "newest" ? undefined : (e.target.value as SearchParams["sort"]) })
-              }
+              // No sort in the URL means the default: by relevance for a search for words, newest first otherwise.
+              value={params.sort ?? (params.q ? "relevance" : "newest")}
+              onChange={(e) => {
+                const sort = e.target.value;
+                const isDefault = sort === "relevance" || (sort === "newest" && !params.q);
+                void update({ sort: isDefault ? undefined : (sort as SearchParams["sort"]) });
+              }}
             >
+              {params.q && <option value="relevance">Cele mai relevante</option>}
               <option value="newest">Cele mai noi</option>
               <option value="price_asc">Preț crescător</option>
               <option value="price_desc">Preț descrescător</option>

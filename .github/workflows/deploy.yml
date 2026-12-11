@@ -66,6 +66,13 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: bunx convex deploy --yes
+      # Changes to stored data that the new code needs (convex/migrations.ts): each runs once.
+      - name: Run data migrations
+        if: steps.config.outputs.ready == 'true'
+        working-directory: packages/backend
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: bunx convex run migrations:run
       - name: Deploy web app to Cloudflare
         if: steps.config.outputs.ready == 'true'
         working-directory: packages/infra

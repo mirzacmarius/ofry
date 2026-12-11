@@ -3,7 +3,7 @@ import type { ObjectType } from "convex/values";
 import { ConvexError, v } from "convex/values";
 
 import { internal } from "./_generated/api";
-import type { Id } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { filesOf, toCard } from "./lib/cards";
 import {
@@ -17,6 +17,7 @@ import {
 } from "./lib/constants";
 import { notify } from "./lib/notify";
 import { publicProfile } from "./lib/profile";
+import { buildSearchText, normalize } from "./lib/searchText";
 import { getUser, requireUser } from "./lib/session";
 import { countView, deleteViews, viewsOf } from "./lib/views";
 import { ratingSummary } from "./reviews";
@@ -25,10 +26,6 @@ import { listingFields, listingStatus } from "./schema";
 const UPLOAD_MAX_AGE_MS = 6 * 60 * 60 * 1000;
 
 const sortValidator = v.union(v.literal("newest"), v.literal("price_asc"), v.literal("price_desc"));
-
-function buildSearchText(l: { title: string; description: string; city: string }) {
-  return `${l.title} ${l.description} ${l.city}`;
-}
 
 /** Rejects photos that were not uploaded just now (e.g. ids taken from other listings). */
 async function checkFreshImages(ctx: QueryCtx, ids: Id<"_storage">[], keep: Id<"_storage">[] = []) {
@@ -128,7 +125,8 @@ type SearchArgs = ObjectType<typeof searchArgs>;
 
 /** The filtered listings query behind search and its result count. */
 function buildSearch(ctx: QueryCtx, args: SearchArgs) {
-  const q = args.q?.trim();
+  // As `searchText` is stored (lib/searchText.ts): lowercase, without diacritics.
+  const q = normalize(args.q ?? "").trim();
   const sort = args.sort ?? "newest";
   const { category, county, minPrice, maxPrice } = args;
 
@@ -187,9 +185,30 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
   });
 }
 
+/** The most matches of a search for words that are read to sort them by date or price. */
+const SORTED_SEARCH_CAP = 500;
+
+const SORTS = {
+  newest: (a, b) => b._creationTime - a._creationTime,
+  price_asc: (a, b) => a.price - b.price || b._creationTime - a._creationTime,
+  price_desc: (a, b) => b.price - a.price || b._creationTime - a._creationTime,
+} satisfies Record<string, (a: Doc<"listings">, b: Doc<"listings">) => number>;
+
 export const search = query({
   args: { ...searchArgs, paginationOpts: paginationOptsValidator },
   handler: async (ctx, { paginationOpts, ...args }) => {
+    if (args.q?.trim() && args.sort) {
+      // The text index orders by relevance only. For another order, read the matches (capped),
+      // sort them here and page by position: the cursor is the position of the next page.
+      const rows = (await buildSearch(ctx, args).take(SORTED_SEARCH_CAP)).sort(SORTS[args.sort]);
+      const start = Math.max(0, Number(paginationOpts.cursor ?? 0) || 0);
+      const end = start + paginationOpts.numItems;
+      return {
+        page: await Promise.all(rows.slice(start, end).map((l) => toCard(ctx, l))),
+        isDone: end >= rows.length,
+        continueCursor: String(end),
+      };
+    }
     const result = await buildSearch(ctx, args).paginate(paginationOpts);
     return { ...result, page: await Promise.all(result.page.map((l) => toCard(ctx, l))) };
   },
@@ -241,7 +260,7 @@ export const priceHistogram = query({
 export const suggest = query({
   args: { q: v.string() },
   handler: async (ctx, args) => {
-    const q = args.q.trim();
+    const q = normalize(args.q).trim();
     if (q.length < 2) return [];
     const rows = await ctx.db
       .query("listings")

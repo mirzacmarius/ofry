@@ -23,10 +23,12 @@ import type * as lib_notify from "../lib/notify.js";
 import type * as lib_placeholder from "../lib/placeholder.js";
 import type * as lib_profile from "../lib/profile.js";
 import type * as lib_searchMatch from "../lib/searchMatch.js";
+import type * as lib_searchText from "../lib/searchText.js";
 import type * as lib_seedData from "../lib/seedData.js";
 import type * as lib_session from "../lib/session.js";
 import type * as listings from "../listings.js";
 import type * as messages from "../messages.js";
+import type * as migrations from "../migrations.js";
 import type * as notifications from "../notifications.js";
 import type * as photos from "../photos.js";
 import type * as reports from "../reports.js";
@@ -57,10 +59,12 @@ import type * as seed from "../seed.js";
 "lib/placeholder": typeof lib_placeholder,
 "lib/profile": typeof lib_profile,
 "lib/searchMatch": typeof lib_searchMatch,
+"lib/searchText": typeof lib_searchText,
 "lib/seedData": typeof lib_seedData,
 "lib/session": typeof lib_session,
 "listings": typeof listings,
 "messages": typeof messages,
+"migrations": typeof migrations,
 "notifications": typeof notifications,
 "photos": typeof photos,
 "reports": typeof reports,
