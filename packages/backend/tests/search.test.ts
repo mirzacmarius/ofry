@@ -1,5 +1,5 @@
 /** What a buyer finds by typing words (convex/listings.ts, lib/searchText.ts). Each test names the bug it catches. */
-import { describe, expect, mock, test } from "bun:test";
+import { afterEach, describe, expect, jest, mock, test } from "bun:test";
 import { readdirSync } from "node:fs";
 
 import { convexTest } from "convex-test";
@@ -64,11 +64,9 @@ const page = { numItems: 10, cursor: null };
 const titles = async (t: T, args: { q: string; sort?: "newest" | "price_asc" | "price_desc" }) =>
   (await t.query(api.listings.search, { ...args, paginationOpts: page })).page.map((l) => l.title);
 
-/** Scheduled functions start on a timer: let it fire, then wait for what it started. */
-async function settle(t: T) {
-  await Bun.sleep(0);
-  await t.finishInProgressScheduledFunctions();
-}
+afterEach(() => {
+  jest.useRealTimers();
+});
 
 describe("search for words", () => {
   test("words typed without diacritics find listings written with them, and the other way round", async () => {
@@ -158,8 +156,10 @@ describe("migrations", () => {
     });
     expect(await titles(t, { q: "masina" })).toEqual([]);
 
+    // Each batch schedules the next on a timer: with the test's own clock, run them all to the end.
+    jest.useFakeTimers();
     expect(await t.mutation(internal.migrations.run, {})).toEqual(["searchTextWithoutDiacritics"]);
-    for (let i = 0; i < 5; i++) await settle(t);
+    await t.finishAllScheduledFunctions(() => jest.runAllTimers());
     const rows = await t.run((ctx) => ctx.db.query("listings").collect());
     expect(rows.filter((l) => l.searchText === buildSearchText(CAR))).toHaveLength(120);
     expect(await t.run((ctx) => ctx.db.query("migrations").collect())).toMatchObject([
