@@ -16,6 +16,7 @@ import {
   LogOut,
   MessageCircle,
   Phone,
+  ShieldCheck,
   Store,
   Trash2,
   UserRound,
@@ -25,7 +26,7 @@ import { type ReactNode, useRef, useState } from "react";
 import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { loadAuthClient } from "@/lib/auth";
-import { uploadErrorMessage } from "@/lib/format";
+import { errorMessage, timeAgo, uploadErrorMessage } from "@/lib/format";
 import { toast } from "@/lib/toast";
 import { THUMB, uploadImage } from "@/lib/upload";
 
@@ -368,6 +369,42 @@ function DeleteAccount() {
   );
 }
 
+/** The people the user blocked in chat, each with a way back. Shows nothing while the list is empty. */
+function BlockedPeople() {
+  const blocks = useQuery(api.blocks.list);
+  const unblock = useMutation(api.blocks.remove);
+  if (!blocks || blocks.length === 0) return null;
+  return (
+    <Section title="Utilizatori blocați" hint="Nu vă puteți scrie unul altuia.">
+      <ul className="divide-y divide-border">
+        {blocks.map((b) => (
+          <li key={b._id} className="flex items-center gap-3 py-2.5">
+            <Avatar name={b.name} size="md" />
+            <div className="min-w-0 flex-1">
+              <div className="truncate font-medium">{b.name}</div>
+              <div className="text-xs text-muted-foreground">Blocat {timeAgo(b.at)}</div>
+            </div>
+            <button
+              type="button"
+              className="btn btn-outline btn-sm"
+              onClick={async () => {
+                try {
+                  await unblock({ id: b._id });
+                  toast.success("Utilizator deblocat");
+                } catch (err) {
+                  toast.error(errorMessage(err));
+                }
+              }}
+            >
+              Deblochează
+            </button>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
 const LINKS = [
   { to: "/my-ads", label: "Anunțurile mele", icon: <Store /> },
   { to: "/messages", label: "Mesaje", icon: <MessageCircle /> },
@@ -399,6 +436,21 @@ function AccountPage() {
           </Link>
         </div>
       </div>
+
+      {me.suspended && (
+        <Alert
+          tone="danger"
+          title="Contul tău este suspendat"
+          action={
+            <Link to="/contact" className="btn btn-secondary btn-sm">
+              Scrie-ne
+            </Link>
+          }
+        >
+          Anunțurile tale nu mai sunt pe site și nu poți publica sau trimite mesaje. Dacă crezi că e o greșeală,
+          scrie-ne.
+        </Alert>
+      )}
 
       {c.missing.length > 0 && (
         <div className="flex items-center gap-5 rounded-3xl bg-linear-to-br from-promo to-promo-to p-5 text-promo-foreground sm:p-6">
@@ -435,6 +487,16 @@ function AccountPage() {
             <ChevronRight className="size-4 text-muted-foreground" />
           </Link>
         ))}
+        {me.isModerator && (
+          <Link
+            to="/moderation"
+            className="flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition hover:bg-surface [&>svg:first-child]:size-5 [&>svg:first-child]:text-muted-foreground"
+          >
+            <ShieldCheck />
+            <span className="flex-1">Moderare</span>
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </Link>
+        )}
       </nav>
 
       <Section title="Profil" hint="Cum te văd cumpărătorii.">
@@ -450,6 +512,8 @@ function AccountPage() {
       <Section title="Parolă">
         <PasswordForm />
       </Section>
+
+      <BlockedPeople />
 
       <button
         type="button"

@@ -2,7 +2,8 @@ import { ConvexError, v } from "convex/values";
 
 import type { Doc } from "./_generated/dataModel";
 import { mutation, query, type QueryCtx } from "./_generated/server";
-import { getUser, requireUser } from "./lib/session";
+import { limit } from "./lib/rateLimit";
+import { getUser, requireActiveUser } from "./lib/session";
 
 /** Average and count for a seller, used on listing and seller pages. */
 export async function ratingSummary(ctx: QueryCtx, sellerId: string) {
@@ -68,7 +69,8 @@ export const forConversation = query({
 export const create = mutation({
   args: { conversationId: v.id("conversations"), rating: v.number(), text: v.string() },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "review", user.id);
     const c = await ctx.db.get(args.conversationId);
     if (!c || c.buyerId !== user.id) throw new ConvexError("Poți evalua doar vânzătorii cu care ai vorbit.");
     if (!Number.isInteger(args.rating) || args.rating < 1 || args.rating > 5)

@@ -316,6 +316,13 @@ const NEEDS_ACCOUNT: Record<
   "account:syncName": ({ t }) => t.mutation(api.account.syncName, {}),
   "account:updateProfile": ({ t }) =>
     t.mutation(api.account.updateProfile, { phone: "", county: "", city: "", bio: "" }),
+  "blocks:remove": async ({ t }) => {
+    const id = await t.run((ctx) =>
+      ctx.db.insert("blocks", { blockerId: SELLER.subject, blockedId: BUYER.subject, blockedName: BUYER.name }),
+    );
+    return await t.mutation(api.blocks.remove, { id });
+  },
+  "blocks:set": ({ t }, { conversationId }) => t.mutation(api.blocks.set, { conversationId, blocked: true }),
   "favorites:toggle": ({ t }, { listingId }) => t.mutation(api.favorites.toggle, { listingId }),
   "files:generateUploadUrl": ({ t }) => t.mutation(api.files.generateUploadUrl, {}),
   "listings:create": ({ t }) => t.mutation(api.listings.create, FIELDS),
@@ -343,6 +350,14 @@ const NEEDS_ACCOUNT: Record<
   "messages:send": ({ t }, { conversationId }) => t.mutation(api.messages.send, { conversationId, body: "Salut" }),
   "messages:sendImage": ({ t }, { conversationId, image }) =>
     t.mutation(api.messages.sendImage, { conversationId, storageId: image }),
+  "moderation:decide": ({ t }, { listingId }) => t.mutation(api.moderation.decide, { listingId, keep: false }),
+  "moderation:handleMessage": async ({ t }) => {
+    const id = await t.run((ctx) =>
+      ctx.db.insert("contactMessages", { name: "Ion", email: "ion@ofry.test", topic: "other", body: "Salut" }),
+    );
+    return await t.mutation(api.moderation.handleMessage, { id, handled: true });
+  },
+  "moderation:suspend": ({ t }) => t.mutation(api.moderation.suspend, { userId: SELLER.subject, suspended: true }),
   "notifications:markAllRead": ({ t }) => t.mutation(api.notifications.markAllRead, {}),
   "notifications:markRead": async ({ t }) => {
     const id = await t.run((ctx) =>

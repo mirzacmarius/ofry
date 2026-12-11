@@ -3,7 +3,7 @@ import type { Doc } from "@ofry/backend/convex/_generated/dataModel";
 import { NotificationItem } from "@ofry/ui/components/ofry-market";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { Bell, BellRing, CheckCheck, Clock, HandCoins, Search, TrendingDown } from "lucide-react";
+import { Bell, BellRing, CheckCheck, Clock, HandCoins, Search, ShieldAlert, TrendingDown } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { EmptyState } from "@/components/empty-state";
@@ -21,6 +21,8 @@ const LOOK: Record<Doc<"notifications">["kind"], { icon: ReactNode; tone: "brand
     price_drop: { icon: <TrendingDown />, tone: "highlight" },
     saved_search: { icon: <Search />, tone: "mint" },
     expiring: { icon: <Clock />, tone: "peach" },
+    moderation: { icon: <ShieldAlert />, tone: "peach" },
+    review: { icon: <ShieldAlert />, tone: "brand" },
   };
 
 function NotificationsPage() {
@@ -33,6 +35,8 @@ function NotificationsPage() {
 
   const open = (n: NonNullable<typeof notifications>[number]) => {
     markRead({ id: n._id }).catch(() => {});
+    if (n.kind === "review") return navigate({ to: "/moderation" });
+    if (n.kind === "moderation") return navigate({ to: n.listingId ? "/my-ads" : "/account" });
     if (n.conversationId)
       return navigate({ to: "/messages/$conversationId", params: { conversationId: n.conversationId } });
     if (n.kind === "saved_search" && n.savedSearchId) {

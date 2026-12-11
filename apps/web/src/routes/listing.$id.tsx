@@ -460,7 +460,13 @@ function ListingPage() {
         <Alert
           tone={listing.status === "sold" ? "info" : "warning"}
           className="mb-4"
-          title={listing.status === "sold" ? "Acest produs a fost vândut" : "Anunț dezactivat"}
+          title={
+            listing.status === "sold"
+              ? "Acest produs a fost vândut"
+              : listing.hiddenAt === undefined
+                ? "Anunț dezactivat"
+                : "Anunț ascuns"
+          }
           action={
             listing.status === "sold" ? (
               <Link
@@ -475,7 +481,9 @@ function ListingPage() {
         >
           {listing.status === "sold"
             ? "Vânzătorul l-a marcat ca vândut. Poate găsești ceva asemănător."
-            : "Nu apare în căutări. Îl poți reactiva din Anunțurile mele."}
+            : listing.hiddenAt === undefined
+              ? "Nu apare în căutări. Îl poți reactiva din Anunțurile mele."
+              : "Nu mai este pe site până îl verifică un moderator."}
         </Alert>
       )}
 

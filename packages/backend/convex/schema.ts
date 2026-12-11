@@ -18,6 +18,10 @@ export const notificationKind = v.union(
   v.literal("price_drop"),
   v.literal("saved_search"),
   v.literal("expiring"),
+  /** To a seller: a listing was hidden or shown again, or the account was suspended or restored. */
+  v.literal("moderation"),
+  /** To a moderator: something waits on the moderation page. */
+  v.literal("review"),
 );
 /** The filters of a search, as in the /search URL. */
 export const searchParams = {
@@ -101,6 +105,13 @@ export default defineSchema({
     expiryNotified: v.optional(v.boolean()),
     /** Set when the listing was switched off because it expired. */
     expiredAt: v.optional(v.number()),
+    /**
+     * Set when the listing was hidden after reports, by a moderator or with its seller's suspension
+     * (moderation.ts). A hidden listing is inactive and only a moderator can show it again.
+     */
+    hiddenAt: v.optional(v.number()),
+    /** The status the listing had when it was hidden, and returns to when shown again. */
+    hiddenFrom: v.optional(listingStatus),
   })
     .index("by_status", ["status"])
     .index("by_status_category", ["status", "category"])
@@ -110,6 +121,7 @@ export default defineSchema({
     .index("by_seller", ["sellerId"])
     .index("by_seller_status", ["sellerId", "status"])
     .index("by_status_expires", ["status", "expiresAt"])
+    .index("by_hidden", ["hiddenAt"])
     .searchIndex("search_text", {
       searchField: "searchText",
       filterFields: ["status", "category", "county"],
@@ -127,7 +139,11 @@ export default defineSchema({
     emailVerified: v.optional(v.boolean()),
     /** False when the user switched off emails about messages and listings. Missing means on. */
     emailNotifications: v.optional(v.boolean()),
-  }).index("by_user", ["userId"]),
+    /** Set while a moderator has suspended the account: it cannot publish, write, review or report. */
+    suspendedAt: v.optional(v.number()),
+  })
+    .index("by_user", ["userId"])
+    .index("by_suspended", ["suspendedAt"]),
 
   /** Total views per listing, kept off the listing so a view does not re-run every query over listings. */
   listingViews: defineTable({
@@ -230,21 +246,46 @@ export default defineSchema({
     .index("by_conversation", ["conversationId"])
     .index("by_reviewer", ["reviewerId"]),
 
-  /** Messages sent through the contact page, read from the Convex dashboard. */
+  /** Messages sent through the contact page, read on the moderation page. */
   contactMessages: defineTable({
     name: v.string(),
     email: v.string(),
     topic: v.string(),
     body: v.string(),
     userId: v.optional(v.string()),
-  }),
+    /** Set once a moderator dealt with the message. */
+    handledAt: v.optional(v.number()),
+  }).index("by_handled", ["handledAt"]),
 
   reports: defineTable({
     listingId: v.id("listings"),
     reporterId: v.string(),
     reason: reportReason,
     details: v.string(),
+    /** Set once a moderator decided about the listing. Open reports are the ones without it. */
+    resolvedAt: v.optional(v.number()),
   })
     .index("by_listing", ["listingId"])
-    .index("by_reporter_listing", ["reporterId", "listingId"]),
+    .index("by_reporter_listing", ["reporterId", "listingId"])
+    .index("by_resolved", ["resolvedAt"]),
+
+  /** One person stopped another from writing to them (blocks.ts). Neither can message the other. */
+  blocks: defineTable({
+    blockerId: v.string(),
+    blockedId: v.string(),
+    /** The blocked person's name when it happened, for the list in the account. */
+    blockedName: v.string(),
+  })
+    .index("by_pair", ["blockerId", "blockedId"])
+    .index("by_blocked", ["blockedId"]),
+
+  /** How often someone did a limited thing in the current window (lib/rateLimit.ts). */
+  rateLimits: defineTable({
+    /** The limit, its window and who: "message/60000/user-id". */
+    key: v.string(),
+    windowStart: v.number(),
+    count: v.number(),
+  })
+    .index("by_key", ["key"])
+    .index("by_window", ["windowStart"]),
 });

@@ -145,6 +145,8 @@ function MyAdsPage() {
         <ul className="space-y-3">
           {shown.map((l) => {
             const id = l._id;
+            // Hidden after reports or by a moderator: its status changes only when a moderator shows it again.
+            const hidden = l.hiddenAt !== undefined;
             return (
               <li key={l._id} className="panel p-3 sm:p-4">
                 <Link
@@ -159,7 +161,7 @@ function MyAdsPage() {
                     badges={
                       <>
                         <span className={cn("badge", STATUS[l.status].className)}>
-                          {l.expiredAt ? "Expirat" : STATUS[l.status].label}
+                          {hidden ? "Ascuns" : l.expiredAt ? "Expirat" : STATUS[l.status].label}
                         </span>
                         {l.status === "active" && l.expiresAt !== undefined && (
                           <Countdown hoursLeft={Math.max(0, (l.expiresAt - now) / 3_600_000)} />
@@ -180,8 +182,14 @@ function MyAdsPage() {
                   />
                 </Link>
                 <div>
+                  {hidden && (
+                    <p className="mt-3 text-sm text-muted-foreground">
+                      Nu mai este pe site până îl verifică un moderator. Îl poți edita sau șterge între timp.
+                    </p>
+                  )}
                   <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-                    {l.status !== "sold" &&
+                    {!hidden &&
+                      l.status !== "sold" &&
                       (l.expiredAt !== undefined ||
                         (l.expiresAt !== undefined && l.expiresAt - now <= RENEW_WINDOW_DAYS * DAY_MS)) && (
                         <button
@@ -195,7 +203,7 @@ function MyAdsPage() {
                     <Link to="/edit/$id" params={{ id }} className="btn btn-outline btn-sm">
                       Editează
                     </Link>
-                    {l.status !== "sold" && (
+                    {!hidden && l.status !== "sold" && (
                       <button
                         type="button"
                         className="btn btn-outline btn-sm"
@@ -204,7 +212,7 @@ function MyAdsPage() {
                         Marchează vândut
                       </button>
                     )}
-                    {l.expiredAt !== undefined ? null : l.status === "active" ? (
+                    {hidden || l.expiredAt !== undefined ? null : l.status === "active" ? (
                       <button
                         type="button"
                         className="btn btn-outline btn-sm"
