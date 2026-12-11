@@ -27,6 +27,15 @@ export function pwaOutDir(): Plugin {
   };
 }
 
+/**
+ * Keeps a plugin to the browser's files. A deploy also builds the Worker beside them
+ * (worker/index.ts), and the service worker and the manifest have no place in it.
+ */
+export const browserOnly = (plugin: Plugin): Plugin => ({
+  ...plugin,
+  applyToEnvironment: (environment) => environment.name === "client",
+});
+
 /** Keeps the files outside /assets/ and the assets index.html names; drops the other route chunks. */
 export const precacheShellOnly: ManifestTransform = async (entries) => {
   const html = join(outDir, "index.html");

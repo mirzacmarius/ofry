@@ -68,6 +68,15 @@ Without email the site works, but nobody can reset a forgotten password, address
 
 Nothing needs deploying: from the next request, the sign-in form offers "Ai uitat parola?", new accounts get a confirmation email, **Contul meu** shows the email settings, and unread messages, offers, price drops, saved-search matches and expiring listings are emailed. Every email has a one-press unsubscribe link. Remove `RESEND_API_KEY` to switch it all off again.
 
+## Search engines and link previews
+
+Nothing to set up. A small Worker (`apps/web/worker`) is deployed beside the site's files. A browser opening a page gets the files straight from Cloudflare, as before, without running it. Search engines and link previews (a link pasted in WhatsApp, Facebook or Slack) do not run the app, so the Worker fills in the title, description and photo of a listing, a seller or a search from Convex, answers 404 for a listing that is gone, and serves `/sitemap.xml`. `/robots.txt` names the sitemap.
+
+- To see what they get: `curl -H "x-crawler-view: 1" https://<site>/listing/<id>`. The sitemap: `curl https://<site>/sitemap.xml` (a browser tab shows the app instead, since a browser opening a page is always given the app).
+- Only these requests count towards the Workers plan's daily allowance (100,000 on the free plan). Past it they are refused until the next day; people's visits are not affected.
+- When the site moves to its own domain, set the address in two places: Convex's `SITE_URL` (the addresses inside pages and in the sitemap) and the GitHub repository variable `SITE_URL` (`robots.txt` and the files for agents, at the next deploy).
+- Once the domain is connected, add it in [Google Search Console](https://search.google.com/search-console) and submit `https://<domain>/sitemap.xml` there.
+
 ## Checklist
 
 | Name                    | Kind (GitHub tab)  | Where it comes from                                                                                     |
