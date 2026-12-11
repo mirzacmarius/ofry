@@ -54,3 +54,35 @@ export const assetsOnFirstUse: RuntimeCaching = {
     expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 30 },
   },
 };
+
+/**
+ * Fails the build when the service worker it wrote would wait for every tab to close before it
+ * replaces the previous one: until then the previous shell is served, and the route files it asks
+ * for are gone after a deploy ("Something went wrong" on any page not opened before).
+ */
+export function workerTakesOver(): Plugin {
+  return {
+    name: "ofry-pwa-worker-takes-over",
+    apply: "build",
+    applyToEnvironment: (environment) => environment.name === "client",
+    closeBundle: {
+      // After the PWA plugin, which writes sw.js in its own closeBundle.
+      sequential: true,
+      order: "post",
+      handler() {
+        const { root, build } = this.environment.config;
+        const file = resolve(root, build.outDir, "sw.js");
+        const worker = existsSync(file) ? readFileSync(file, "utf8") : "";
+        if (
+          !worker.includes("self.skipWaiting()") ||
+          !worker.includes("clientsClaim()") ||
+          worker.includes("SKIP_WAITING")
+        ) {
+          this.error(
+            `${file} must call skipWaiting() and clientsClaim() on its own: set workbox.skipWaiting and workbox.clientsClaim in vite.config.ts.`,
+          );
+        }
+      },
+    },
+  };
+}
