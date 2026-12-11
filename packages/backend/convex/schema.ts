@@ -74,6 +74,15 @@ export default defineSchema({
     updatedAt: v.number(),
   }).index("by_key", ["key"]),
 
+  /** One-off changes to stored data and how far each got (migrations.ts). */
+  migrations: defineTable({
+    name: v.string(),
+    done: v.boolean(),
+    /** Where the next batch starts; null before the first. */
+    cursor: v.union(v.string(), v.null()),
+    updatedAt: v.number(),
+  }).index("by_name", ["name"]),
+
   listings: defineTable({
     ...listingFields,
     sellerId: v.string(),
@@ -81,7 +90,7 @@ export default defineSchema({
     status: listingStatus,
     /** Views counted before `listingViews` existed; the live count is in `listingViews` (see lib/views.ts). */
     views: v.number(),
-    /** Title + description + city, used by the full text search index. */
+    /** What the full text search index reads, lowercase and without diacritics (lib/searchText.ts). */
     searchText: v.string(),
     /** Price before the latest reduction, shown crossed out. Cleared when the price goes back up. */
     previousPrice: v.optional(v.number()),

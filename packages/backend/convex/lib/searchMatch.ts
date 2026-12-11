@@ -1,4 +1,5 @@
 import type { Doc } from "../_generated/dataModel";
+import { normalize } from "./searchText";
 
 export type SearchFilters = Pick<
   Doc<"savedSearches">,
@@ -22,14 +23,6 @@ export type SearchFilters = Pick<
 const within = (value: number | undefined, min: number | undefined, max: number | undefined) =>
   (min === undefined && max === undefined) ||
   (value !== undefined && (min === undefined || value >= min) && (max === undefined || value <= max));
-
-/** Lowercase without diacritics, so "bicicleta" finds "bicicletă". */
-export function normalize(text: string) {
-  return text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-}
 
 /**
  * Whether a listing matches a saved search. Close to what the search index

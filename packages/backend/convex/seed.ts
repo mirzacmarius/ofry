@@ -15,6 +15,7 @@ import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction, internalMutation } from "./_generated/server";
 import { getSubcategory } from "./lib/constants";
 import { placeholderSvg } from "./lib/placeholder";
+import { buildSearchText } from "./lib/searchText";
 import { priceInRon, SEED_LISTINGS, SEED_SELLERS, type SeedListing } from "./lib/seedData";
 import { deleteViews } from "./lib/views";
 import { listingFields, listingStatus } from "./schema";
@@ -130,7 +131,7 @@ export const run = internalAction({
           sellerName: seller.name,
           status: l.status ?? "active",
           views: Math.floor(rand() * rand() * 1500) + 3,
-          searchText: `${l.title} ${l.description} ${l.city}`,
+          searchText: buildSearchText(l),
         });
       }
       await ctx.runMutation(internal.seed.insertBatch, { listings: batch });
