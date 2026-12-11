@@ -6,7 +6,7 @@
  *   bun scripts/hooks.ts
  *
  * hk is a single binary from its GitHub release, pinned by version and SHA-256, kept in
- * node_modules/.hk. Skipped in CI and outside a git checkout (heavy copies trees without git).
+ * node_modules/.hk. Skipped in CI and outside a git checkout (a copy of the tree without .git).
  */
 import { mkdir, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";

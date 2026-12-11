@@ -14,7 +14,7 @@ Each job sets up with shell steps (`.github/actions/setup`): a shallow fetch of 
 
 `main` has a ruleset, `main: CI must pass` (repository settings, Rules; read it with `gh api repos/mirzacmarius/ofry/rulesets`). A pull request merges only when `lint, format, types`, `build` and `test` from GitHub Actions are green on a branch that holds the latest `main`, so the full suite has run on exactly what lands. A commit that hasn't passed them can't be pushed to `main` either, and `main` can't be force-pushed or deleted. The ruleset has no bypass list: it holds for everyone.
 
-When a merge is refused because the branch is behind, bring `main` in (`gh api -X PUT repos/mirzacmarius/ofry/pulls/<n>/update-branch`), wait for the three checks, then merge. A merge queue would do that step by itself; it needs the repository in an organization (see Test selection).
+When a merge is refused because the branch is behind, bring `main` in (`gh api -X PUT repos/mirzacmarius/ofry/pulls/<n>/update-branch`), wait for the three checks, then merge. A merge queue would do that step by itself, but it needs the repository in an organization, and Marius chose on 11 December 2026 to keep it under his own account, without one.
 
 ## Why GitHub's runners
 
@@ -31,26 +31,14 @@ GitHub's runner is the only one inside the 5 s waiting budget today, at no cost.
 
 ## Heavy, retired for Ofry
 
-Marius set up [heavy](https://github.com/pnkfluffy/heavy) on 10 December 2026 to gate Ofry from his Mac (pull requests 17 and 18), as it gates devize. It no longer gates Ofry, on evidence:
+Marius set up [heavy](https://github.com/pnkfluffy/heavy) on 10 December 2026 to gate Ofry from his Mac (pull requests 17 and 18), as it gates devize. It was retired for Ofry the same week, on evidence:
 
-- Its `ci-cd/gate` status failed on every Ofry pull request (0 of 7 green), for its copy of the tree, not Ofry's code.
+- Its `ci-cd/gate` status failed on every Ofry pull request (0 of 7 green when measured on 10 December), for its copy of the tree, not Ofry's code.
 - It looks for work once a minute, so a result can't come within the spec's minute.
 - It retries a failed check once. The CI spec forbids retries, because a retry hides a flaky check.
-- It runs only while the Mac is awake, and a GitHub merge queue can't wait on it.
+- It runs only while the Mac is awake.
 
-`.ci/factory.json` and `.ci/setup-mac.sh` stay until Ofry is taken off the gate on the Mac, since the same gate serves devize and orvibo. Ignore `ci-cd/gate` on Ofry until then. How it worked:
-
-### How heavy checks a PR
-
-- Every minute the gate lists the open PRs into `main`. It runs a PR only when its author and the account that pushed its head are in heavy's `pushers` (Marius's login, which every agent pushes as), and only from branches of this repository, never from forks.
-- It tests the merge of the PR into `main` with the checks of `.ci/factory.json` at the tip of `main`: lint, typecheck (which builds the web app against the page budgets, with the CI placeholder Convex URLs) and test. Each check is its own job and starts with `bun install --frozen-lockfile`. Together they are `bun run verify`.
-- It posts the result on the PR's head as the commit status `ci-cd/gate`: `pending` while it runs, then `success`, or `failure` naming the checks that failed. It checks `main`'s tip too. Read it with `gh api repos/mirzacmarius/ofry/commits/<sha>/status`.
-
-A check runs in a copy of the tree under `~/compute-router.noindex`, on the Mac or on another machine heavy has (Marius's iMac), with the Node of `.node-version` (24), which heavy downloads, and the exact Bun of `package.json`'s `packageManager`, which heavy takes only from `~/compute-router.noindex/bun/v<version>` on that machine. That Bun only installs: each check then puts `node_modules/.bin` first on `PATH`, so lint, types, build and tests run on the Bun canary that `devDependencies` pins, as on GitHub Actions and in development. Heavy accepts only a stable release in `packageManager`, so the canary cannot go there. Heavy keeps notes in a `.heavy` folder of each copy, so `.gitignore` names it. The copy leaves out every `.env.*` file, to keep secrets off the machines; the setup script names Ofry's two committed `.env.schema` files in `~/.config/compute/routing.json` (`sync.untracked_allow_paths`), since `bun install` fails at `varlock codegen` without them.
-
-### Setting up the Mac
-
-From an up-to-date checkout of `main` on the Mac, run `sh .ci/setup-mac.sh`. On a Mac that already gates devize it adds Ofry's Bun, enrolls Ofry and restarts the gate; on a new Mac it also installs rsync, Git and gh, an SSH key that only the Mac itself accepts, heavy at the commit devize pins, and the launchd agent. It puts that Bun on heavy's other machines too, over SSH, so have them switched on; a machine without it fails every Ofry check sent there. Remote Login has to be on first. Run it again after `packageManager` moves to another Bun. It waits for the old gate to stop before starting the new one: starting it too soon failed once and left every repository on the Mac ungated.
+Ofry came off the gate's list on the Mac in the night of 11 to 12 December 2026 (its entry removed from `~/.config/compute/system.json`, the earlier file kept beside it as `system.json.bak-ofry`; the gate still serves Marius's other repositories), and `.ci/` left the repository with it. Heavy's last status on Ofry is on pull request 42's merge. Pull requests up to 42 carry a failing `ci-cd/gate` status and a "Heavy gate" comment: they say nothing about the change. Pull requests 17 and 18 hold the setup, should Ofry ever go back.
 
 ## Time budgets
 
@@ -72,7 +60,7 @@ The rules that read types build a type program, which costs what a type check do
 
 ## Test selection
 
-A pull request into a branch with a merge queue runs only the tests its changes can reach (`bun test --changed=<base>`, chosen by `.github/scripts/select-tests.ts`); the queue then runs the full suite before anything reaches the branch. Every other run is the full suite: pushes to main, the queue's own runs, and every pull request while main has no merge queue. Today main has none (a merge queue needs the repository in an organization), so every pull request runs the full suite.
+A pull request into a branch with a merge queue runs only the tests its changes can reach (`bun test --changed=<base>`, chosen by `.github/scripts/select-tests.ts`); the queue then runs the full suite before anything reaches the branch. Every other run is the full suite: pushes to main, the queue's own runs, and every pull request while main has no merge queue. Main has none, by Marius's choice (see The rule on main), so every pull request runs the full suite.
 
 `bun test --changed` follows imports from test files. A change to any of these can reach tests in ways imports don't show, so it runs the full suite (`RERUN_EVERYTHING` in the script):
 

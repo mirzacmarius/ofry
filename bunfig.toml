@@ -18,6 +18,6 @@ typeAware = true
 [fmt]
 printWidth = 120
 sortImports = true
-# Written by tools, not by hand: Convex's codegen, TanStack Router and heavy.
+# Written by tools, not by hand: Convex's codegen and TanStack Router.
 # Everything .gitignore names is skipped too.
-ignorePatterns = ["packages/backend/convex/_generated/**", "apps/web/src/routeTree.gen.ts", ".heavy/**"]
+ignorePatterns = ["packages/backend/convex/_generated/**", "apps/web/src/routeTree.gen.ts"]
