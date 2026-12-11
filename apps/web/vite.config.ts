@@ -8,7 +8,7 @@ import { agents } from "./agents.ts";
 import { budgets } from "./budgets.ts";
 import { crawlers } from "./crawlers.ts";
 import { firstView } from "./first-view.ts";
-import { assetsOnFirstUse, browserOnly, precacheShellOnly, pwaOutDir } from "./pwa.ts";
+import { assetsOnFirstUse, browserOnly, precacheShellOnly, pwaOutDir, workerTakesOver } from "./pwa.ts";
 
 export default defineConfig({
   server: {
@@ -30,6 +30,12 @@ export default defineConfig({
       // Registers the service worker after the page is parsed: the default script in <head> held up the first paint.
       injectRegister: "script-defer",
       workbox: {
+        // A new build's service worker takes over at once. The plugin sets these two only for its
+        // own way of registering, not for "script-defer": without them the previous worker kept
+        // serving the previous shell until every tab was closed, and that shell asks for route
+        // files the deploy has removed.
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
         manifestTransforms: [precacheShellOnly],
         runtimeCaching: [assetsOnFirstUse],
@@ -45,6 +51,7 @@ export default defineConfig({
       pwaAssets: { disabled: false, config: true },
       devOptions: { enabled: true },
     }).map((plugin) => browserOnly(plugin)),
+    workerTakesOver(),
     agents(),
     crawlers(),
     firstView(),
