@@ -1,7 +1,7 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import { COUNTIES } from "@ofry/backend/convex/lib/constants";
 import { Alert, DialogCard, ProgressRing } from "@ofry/ui/components/ofry-feedback";
-import { AffixField } from "@ofry/ui/components/ofry-forms";
+import { AffixField, Switch } from "@ofry/ui/components/ofry-forms";
 import { Avatar } from "@ofry/ui/components/ofry-market";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
@@ -198,6 +198,45 @@ function ProfileForm({ me }: { me: Me }) {
         </button>
       </div>
     </form>
+  );
+}
+
+/** Shown once email is configured: the address's status and the switch for emails about activity. */
+function EmailSettings({ me }: { me: Me }) {
+  const setEmailNotifications = useMutation(api.account.setEmailNotifications);
+  const [sent, setSent] = useState(false);
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <p className="min-w-0 flex-1 truncate font-medium">{me.email}</p>
+        {me.emailVerified ? (
+          <span className="badge badge-brand">Confirmată</span>
+        ) : (
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={sent}
+            onClick={async () => {
+              setSent(true);
+              const { error } = await (await loadAuthClient()).sendVerificationEmail({ email: me.email });
+              if (error) {
+                setSent(false);
+                return toast.error(error.message || "Nu am putut trimite emailul. Încearcă din nou.");
+              }
+              toast.success("Ți-am trimis un email. Deschide linkul din el ca să confirmi adresa.");
+            }}
+          >
+            {sent ? "Email trimis" : "Confirmă adresa"}
+          </button>
+        )}
+      </div>
+      <Switch
+        checked={me.emailNotifications}
+        onCheckedChange={(on) => void setEmailNotifications({ on })}
+        label="Emailuri despre mesaje și anunțuri"
+        description="Mesaje necitite, oferte, reduceri la favorite, anunțuri noi pentru căutările salvate și anunțuri care expiră."
+      />
+    </div>
   );
 }
 
@@ -401,6 +440,12 @@ function AccountPage() {
       <Section title="Profil" hint="Cum te văd cumpărătorii.">
         <ProfileForm me={me} />
       </Section>
+
+      {me.emailEnabled && (
+        <Section title="Email" hint="Un cont cu adresa confirmată primește mai multă încredere.">
+          <EmailSettings me={me} />
+        </Section>
+      )}
 
       <Section title="Parolă">
         <PasswordForm />

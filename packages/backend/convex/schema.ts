@@ -123,6 +123,10 @@ export default defineSchema({
     city: v.optional(v.string()),
     bio: v.optional(v.string()),
     avatarId: v.optional(v.id("_storage")),
+    /** Set once the user confirmed their address from the link we emailed (auth.ts). */
+    emailVerified: v.optional(v.boolean()),
+    /** False when the user switched off emails about messages and listings. Missing means on. */
+    emailNotifications: v.optional(v.boolean()),
   }).index("by_user", ["userId"]),
 
   /** Total views per listing, kept off the listing so a view does not re-run every query over listings. */
@@ -161,6 +165,9 @@ export default defineSchema({
     lastSenderId: v.string(),
     buyerLastReadAt: v.number(),
     sellerLastReadAt: v.number(),
+    /** When each side was last emailed about unread messages here (emails.ts). */
+    buyerEmailedAt: v.optional(v.number()),
+    sellerEmailedAt: v.optional(v.number()),
   })
     .index("by_buyer", ["buyerId", "lastMessageAt"])
     .index("by_seller", ["sellerId", "lastMessageAt"])

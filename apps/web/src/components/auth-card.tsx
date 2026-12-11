@@ -1,5 +1,7 @@
+import { api } from "@ofry/backend/convex/_generated/api";
 import { useForm } from "@tanstack/react-form";
 import { Link } from "@tanstack/react-router";
+import { useQuery } from "convex/react";
 import { useState } from "react";
 import z from "zod";
 
@@ -14,10 +16,15 @@ const signInSchema = z.object({
 const signUpSchema = signInSchema.extend({
   name: z.string().trim().min(2, "Numele trebuie să aibă cel puțin 2 caractere"),
 });
+const forgotSchema = signInSchema.extend({ password: z.string() });
+
+const TITLES = { signIn: "Intră în cont", signUp: "Creează cont", forgot: "Ai uitat parola?" };
 
 export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?: string }) {
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
+  const [mode, setMode] = useState<"signIn" | "signUp" | "forgot">("signIn");
   const isSignUp = mode === "signUp";
+  // Password reset and the confirmation email exist only once email is configured on the server.
+  const email = useQuery(api.emails.enabled) === true;
 
   const form = useForm({
     defaultValues: { name: "", email: "", password: "" },
@@ -26,7 +33,13 @@ export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?:
         onSuccess: () => {
           // The session is stored now: switch the app to Better Auth (lib/auth.tsx).
           void startAuth();
-          toast.success(isSignUp ? "Cont creat. Bine ai venit pe Ofry!" : "Te-ai autentificat");
+          toast.success(
+            !isSignUp
+              ? "Te-ai autentificat"
+              : email
+                ? "Cont creat. Ți-am trimis un email ca să îți confirmi adresa."
+                : "Cont creat. Bine ai venit pe Ofry!",
+          );
           onSuccess?.();
         },
         onError: (error: { error: { message?: string; statusText: string } }) => {
@@ -34,6 +47,17 @@ export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?:
         },
       };
       const authClient = await loadAuthClient();
+      if (mode === "forgot") {
+        const { error } = await authClient.requestPasswordReset({ email: value.email });
+        if (error) {
+          toast.error(error.message || "Nu am putut trimite emailul. Încearcă din nou.");
+          return;
+        }
+        // The same answer whether or not the address has an account.
+        toast.success("Dacă există un cont cu această adresă, ți-am trimis un link pentru o parolă nouă.");
+        setMode("signIn");
+        return;
+      }
       if (isSignUp) {
         await authClient.signUp.email(
           { name: value.name.trim(), email: value.email, password: value.password },
@@ -43,25 +67,31 @@ export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?:
         await authClient.signIn.email({ email: value.email, password: value.password }, handlers);
       }
     },
-    validators: { onSubmit: isSignUp ? signUpSchema : signInSchema },
+    validators: { onSubmit: isSignUp ? signUpSchema : mode === "forgot" ? forgotSchema : signInSchema },
   });
 
   const fields = [
     ...(isSignUp ? [{ name: "name" as const, label: "Nume", type: "text", autoComplete: "name" }] : []),
     { name: "email" as const, label: "Email", type: "email", autoComplete: "email" },
-    {
-      name: "password" as const,
-      label: "Parolă",
-      type: "password",
-      autoComplete: isSignUp ? "new-password" : "current-password",
-    },
+    ...(mode === "forgot"
+      ? []
+      : [
+          {
+            name: "password" as const,
+            label: "Parolă",
+            type: "password",
+            autoComplete: isSignUp ? "new-password" : "current-password",
+          },
+        ]),
   ];
 
   return (
     <div className="panel mx-auto mt-10 w-full max-w-md p-6 sm:p-8">
-      <h1 className="text-2xl font-bold">{isSignUp ? "Creează cont" : "Intră în cont"}</h1>
+      <h1 className="text-2xl font-bold">{TITLES[mode]}</h1>
       <p className="mt-1 text-sm text-muted-foreground">
-        {intro ?? "Publică anunțuri, salvează favorite și vorbește cu vânzătorii."}
+        {mode === "forgot"
+          ? "Scrie adresa contului și îți trimitem un link pentru o parolă nouă."
+          : (intro ?? "Publică anunțuri, salvează favorite și vorbește cu vânzătorii.")}
       </p>
 
       <form
@@ -104,11 +134,23 @@ export function AuthCard({ onSuccess, intro }: { onSuccess?: () => void; intro?:
         <form.Subscribe selector={(s) => ({ canSubmit: s.canSubmit, isSubmitting: s.isSubmitting })}>
           {({ canSubmit, isSubmitting }) => (
             <button type="submit" className="btn btn-primary w-full" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? "Se trimite..." : isSignUp ? "Creează cont" : "Intră în cont"}
+              {isSubmitting ? "Se trimite..." : mode === "forgot" ? "Trimite linkul" : TITLES[mode]}
             </button>
           )}
         </form.Subscribe>
       </form>
+
+      {email && mode !== "signUp" && (
+        <p className="mt-4 text-center text-sm">
+          <button
+            type="button"
+            className="font-medium text-muted-foreground underline underline-offset-4"
+            onClick={() => setMode(mode === "forgot" ? "signIn" : "forgot")}
+          >
+            {mode === "forgot" ? "Înapoi la autentificare" : "Ai uitat parola?"}
+          </button>
+        </p>
+      )}
 
       {isSignUp && (
         <p className="mt-4 text-center text-xs text-muted-foreground">

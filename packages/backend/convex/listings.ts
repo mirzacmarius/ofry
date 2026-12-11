@@ -353,6 +353,7 @@ export const get = query({
       priceStats,
       favoriteCount,
       sellerAvatarUrl: seller.avatarUrl,
+      sellerEmailVerified: seller.emailVerified,
       sellerRating: await ratingSummary(ctx, listing.sellerId),
     };
   },

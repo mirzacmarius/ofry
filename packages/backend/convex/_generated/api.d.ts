@@ -13,12 +13,14 @@
 import type * as auth from "../auth.js";
 import type * as contact from "../contact.js";
 import type * as crons from "../crons.js";
+import type * as emails from "../emails.js";
 import type * as favorites from "../favorites.js";
 import type * as files from "../files.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as lib_cards from "../lib/cards.js";
 import type * as lib_constants from "../lib/constants.js";
+import type * as lib_email from "../lib/email.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_placeholder from "../lib/placeholder.js";
 import type * as lib_profile from "../lib/profile.js";
@@ -49,12 +51,14 @@ import type * as seed from "../seed.js";
 "auth": typeof auth,
 "contact": typeof contact,
 "crons": typeof crons,
+"emails": typeof emails,
 "favorites": typeof favorites,
 "files": typeof files,
 "healthCheck": typeof healthCheck,
 "http": typeof http,
 "lib/cards": typeof lib_cards,
 "lib/constants": typeof lib_constants,
+"lib/email": typeof lib_email,
 "lib/notify": typeof lib_notify,
 "lib/placeholder": typeof lib_placeholder,
 "lib/profile": typeof lib_profile,

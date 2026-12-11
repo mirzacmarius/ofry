@@ -312,6 +312,7 @@ const NEEDS_ACCOUNT: Record<
   (s: Setup, ids: Awaited<ReturnType<typeof chat>> & { image: Id<"_storage"> }) => Promise<unknown>
 > = {
   "account:setAvatar": ({ t }) => t.mutation(api.account.setAvatar, { storageId: null }),
+  "account:setEmailNotifications": ({ t }) => t.mutation(api.account.setEmailNotifications, { on: false }),
   "account:syncName": ({ t }) => t.mutation(api.account.syncName, {}),
   "account:updateProfile": ({ t }) =>
     t.mutation(api.account.updateProfile, { phone: "", county: "", city: "", bio: "" }),

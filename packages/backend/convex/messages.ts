@@ -1,10 +1,12 @@
 import type { WithoutSystemFields } from "convex/server";
 import { ConvexError, v } from "convex/values";
 
+import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, type MutationCtx, query } from "./_generated/server";
 import { thumbOf } from "./lib/cards";
 import { formatLei } from "./lib/constants";
+import { emailEnabled, MESSAGE_EMAIL_DELAY_MS } from "./lib/email";
 import { notify } from "./lib/notify";
 import { getUser, requireUser, type SessionUser } from "./lib/session";
 
@@ -67,10 +69,27 @@ async function ownConversation(ctx: MutationCtx, conversationId: Id<"conversatio
   return c;
 }
 
-/** Adds a message and moves the conversation to the top of both inboxes. */
-async function post(ctx: MutationCtx, c: Doc<"conversations">, senderId: string, fields: MessageFields) {
+/**
+ * Adds a message and moves the conversation to the top of both inboxes. A message still unread a
+ * few minutes later is emailed to the other person (emails.ts), unless `emailLater` is false: an
+ * offer and its answer already send their own notification.
+ */
+async function post(
+  ctx: MutationCtx,
+  c: Doc<"conversations">,
+  senderId: string,
+  fields: MessageFields,
+  emailLater = true,
+) {
   const now = Date.now();
   const messageId = await ctx.db.insert("messages", { conversationId: c._id, senderId, ...fields });
+  if (emailLater && emailEnabled()) {
+    await ctx.scheduler.runAfter(MESSAGE_EMAIL_DELAY_MS, internal.emails.messageDue, {
+      conversationId: c._id,
+      senderId,
+      sentAt: now,
+    });
+  }
   await ctx.db.patch(c._id, {
     lastMessage: preview(fields),
     lastMessageAt: now,
@@ -149,7 +168,7 @@ export const makeOffer = mutation({
       .filter((f) => f.eq(f.field("offerStatus"), "pending"))
       .collect();
     for (const m of pending) await ctx.db.patch(m._id, { offerStatus: "declined" });
-    await post(ctx, c, user.id, { body: "", kind: "offer", offerAmount: amount, offerStatus: "pending" });
+    await post(ctx, c, user.id, { body: "", kind: "offer", offerAmount: amount, offerStatus: "pending" }, false);
     await notify(ctx, {
       userId: listing.sellerId,
       kind: "offer",
@@ -182,11 +201,17 @@ export const respondToOffer = mutation({
       listingId: c.listingId,
       conversationId: c._id,
     });
-    await post(ctx, c, user.id, {
-      body: args.accept
-        ? `Am acceptat oferta de ${amount}. Hai să stabilim cum facem predarea.`
-        : `Mulțumesc pentru ofertă, dar ${amount} e prea puțin pentru mine.`,
-    });
+    await post(
+      ctx,
+      c,
+      user.id,
+      {
+        body: args.accept
+          ? `Am acceptat oferta de ${amount}. Hai să stabilim cum facem predarea.`
+          : `Mulțumesc pentru ofertă, dar ${amount} e prea puțin pentru mine.`,
+      },
+      false,
+    );
   },
 });
 
