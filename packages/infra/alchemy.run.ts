@@ -13,6 +13,11 @@ export default Alchemy.Stack(
   Effect.gen(function* () {
     const webWorker = yield* Cloudflare.Website.Vite("web", {
       rootDir: "../../apps/web",
+      // The Worker beside the files (apps/web/worker): a page's <head> for search engines and
+      // link previews, the sitemap, and 404 for a file that is not there. No address is routed
+      // to it first (`runWorkerFirst`): files, and the app's HTML for a browser opening a page,
+      // are served without it, so people's visits never depend on the Workers allowance.
+      main: "worker/index.ts",
       assets: {
         htmlHandling: "auto-trailing-slash",
         notFoundHandling: "single-page-application",

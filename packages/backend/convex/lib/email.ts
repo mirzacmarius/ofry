@@ -35,7 +35,8 @@ export type Email = {
   unsubscribeUrl?: string;
 };
 
-const escape = (text: string) =>
+/** For text placed in HTML, attributes included. */
+export const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c] ?? c);
 
 /** One line, at most `max` characters, for a subject or a preview. */
@@ -60,12 +61,12 @@ export function renderEmail(e: Email) {
   ].join("\n");
   const html = `<!doctype html><html lang="ro"><body style="margin:0;padding:24px;background:#f3f4f9;font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;color:#151628">
 <div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:28px">
-<p style="margin:0 0 20px;font-size:18px;font-weight:700;color:${BRAND}">${escape(name)}</p>
-<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${escape(e.heading)}</h1>
-${e.lines.map((line) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${escape(line)}</p>`).join("\n")}
-${e.action ? `<p style="margin:20px 0 4px"><a href="${escape(e.action.url)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:999px">${escape(e.action.label)}</a></p>` : ""}
+<p style="margin:0 0 20px;font-size:18px;font-weight:700;color:${BRAND}">${escapeHtml(name)}</p>
+<h1 style="margin:0 0 12px;font-size:20px;line-height:1.3">${escapeHtml(e.heading)}</h1>
+${e.lines.map((line) => `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${escapeHtml(line)}</p>`).join("\n")}
+${e.action ? `<p style="margin:20px 0 4px"><a href="${escapeHtml(e.action.url)}" style="display:inline-block;background:${BRAND};color:#ffffff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 20px;border-radius:999px">${escapeHtml(e.action.label)}</a></p>` : ""}
 </div>
-<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6b6d80;text-align:center">${escape(footer)}${e.unsubscribeUrl ? ` <a href="${escape(e.unsubscribeUrl)}" style="color:#6b6d80">Nu mai vreau emailuri</a>` : ""}</p>
+<p style="max-width:520px;margin:16px auto 0;font-size:12px;line-height:1.5;color:#6b6d80;text-align:center">${escapeHtml(footer)}${e.unsubscribeUrl ? ` <a href="${escapeHtml(e.unsubscribeUrl)}" style="color:#6b6d80">Nu mai vreau emailuri</a>` : ""}</p>
 </body></html>`;
   return { html, text };
 }

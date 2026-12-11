@@ -6,8 +6,9 @@ import { VitePWA } from "vite-plugin-pwa";
 
 import { agents } from "./agents.ts";
 import { budgets } from "./budgets.ts";
+import { crawlers } from "./crawlers.ts";
 import { firstView } from "./first-view.ts";
-import { assetsOnFirstUse, precacheShellOnly, pwaOutDir } from "./pwa.ts";
+import { assetsOnFirstUse, browserOnly, precacheShellOnly, pwaOutDir } from "./pwa.ts";
 
 export default defineConfig({
   server: {
@@ -24,7 +25,7 @@ export default defineConfig({
     }),
     react(),
     pwaOutDir(),
-    VitePWA({
+    ...VitePWA({
       registerType: "autoUpdate",
       // Registers the service worker after the page is parsed: the default script in <head> held up the first paint.
       injectRegister: "script-defer",
@@ -43,8 +44,9 @@ export default defineConfig({
       },
       pwaAssets: { disabled: false, config: true },
       devOptions: { enabled: true },
-    }),
+    }).map((plugin) => browserOnly(plugin)),
     agents(),
+    crawlers(),
     firstView(),
     budgets(),
   ],

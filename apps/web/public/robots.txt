@@ -1,4 +1,5 @@
 # Listings, search and sellers are public. Pages that need an account only show a sign-in form.
+# The build adds the sitemap's address as the last line (apps/web/crawlers.ts).
 User-agent: *
 Allow: /
 Disallow: /account

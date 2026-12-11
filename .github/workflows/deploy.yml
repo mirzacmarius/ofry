@@ -3,6 +3,7 @@ name: Deploy
 # Deploys Convex functions and the web app (Cloudflare Workers via Alchemy) after CI passes on main.
 # Required repository secrets: CONVEX_DEPLOY_KEY, CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ALCHEMY_PASSWORD
 # Required repository variables: VITE_CONVEX_URL, VITE_CONVEX_SITE_URL
+# Optional repository variable: SITE_URL (the site's own address, once it has a domain)
 
 on:
   # After the CI workflow finishes on main; the job below continues only when it passed.
@@ -82,5 +83,8 @@ jobs:
           ALCHEMY_PASSWORD: ${{ secrets.ALCHEMY_PASSWORD }}
           VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
           VITE_CONVEX_SITE_URL: ${{ vars.VITE_CONVEX_SITE_URL }}
+          # The site's address, written into robots.txt and the files for agents. Empty until
+          # the variable is set: the build then uses the workers.dev address (apps/web/agents.ts).
+          SITE_URL: ${{ vars.SITE_URL }}
           NODE_ENV: production
         run: bunx alchemy deploy --stage prod --yes --no-input

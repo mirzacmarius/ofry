@@ -27,6 +27,7 @@ import type * as lib_profile from "../lib/profile.js";
 import type * as lib_searchMatch from "../lib/searchMatch.js";
 import type * as lib_searchText from "../lib/searchText.js";
 import type * as lib_seedData from "../lib/seedData.js";
+import type * as lib_seo from "../lib/seo.js";
 import type * as lib_session from "../lib/session.js";
 import type * as listings from "../listings.js";
 import type * as messages from "../messages.js";
@@ -37,6 +38,7 @@ import type * as reports from "../reports.js";
 import type * as reviews from "../reviews.js";
 import type * as savedSearches from "../savedSearches.js";
 import type * as seed from "../seed.js";
+import type * as seo from "../seo.js";
 
   /**
    * A utility for referencing Convex functions in your app's API.
@@ -65,6 +67,7 @@ import type * as seed from "../seed.js";
 "lib/searchMatch": typeof lib_searchMatch,
 "lib/searchText": typeof lib_searchText,
 "lib/seedData": typeof lib_seedData,
+"lib/seo": typeof lib_seo,
 "lib/session": typeof lib_session,
 "listings": typeof listings,
 "messages": typeof messages,
@@ -75,6 +78,7 @@ import type * as seed from "../seed.js";
 "reviews": typeof reviews,
 "savedSearches": typeof savedSearches,
 "seed": typeof seed,
+"seo": typeof seo,
   }>;
   export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
   export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;

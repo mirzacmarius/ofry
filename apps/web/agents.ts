@@ -11,8 +11,8 @@ import type { Plugin } from "vite";
  * They are real files, so the single-page fallback never answers these addresses with HTML.
  */
 
-/** The site's address. Links in the catalog must be absolute; set SITE_URL when the domain changes. */
-const SITE = (process.env.SITE_URL || "https://ofry-web-prod-3ipqixvmzjxvhjfn.mirzacmarius.workers.dev").replace(
+/** The site's address, for links that must be absolute; set SITE_URL when the domain changes. */
+export const SITE = (process.env.SITE_URL || "https://ofry-web-prod-3ipqixvmzjxvhjfn.mirzacmarius.workers.dev").replace(
   /\/+$/,
   "",
 );
