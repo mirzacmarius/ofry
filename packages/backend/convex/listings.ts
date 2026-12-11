@@ -15,10 +15,12 @@ import {
   MAX_IMAGES,
   RENEW_WINDOW_DAYS,
 } from "./lib/constants";
+import { isModerator } from "./lib/moderation";
 import { notify } from "./lib/notify";
 import { publicProfile } from "./lib/profile";
+import { limit } from "./lib/rateLimit";
 import { buildSearchText, normalize } from "./lib/searchText";
-import { getUser, requireUser } from "./lib/session";
+import { getUser, requireActiveUser, requireUser } from "./lib/session";
 import { countView, deleteViews, viewsOf } from "./lib/views";
 import { ratingSummary } from "./reviews";
 import { listingFields, listingStatus } from "./schema";
@@ -296,7 +298,8 @@ export const get = query({
     if (!listing) return null;
     const user = await getUser(ctx);
     const isOwner = user?.id === listing.sellerId;
-    if (listing.status === "inactive" && !isOwner) return null;
+    // A moderator sees what reports or a suspension took off the site.
+    if (listing.status === "inactive" && !isOwner && !isModerator(user?.id)) return null;
 
     const images = await Promise.all(
       listing.images.map(async (storageId, i) => {
@@ -375,6 +378,7 @@ export const mine = query({
         views: await viewsOf(ctx, l),
         expiresAt: l.expiresAt,
         expiredAt: l.expiredAt,
+        hiddenAt: l.hiddenAt,
         favoriteCount: (
           await ctx.db
             .query("favorites")
@@ -492,7 +496,8 @@ export const viewCount = query({
 export const create = mutation({
   args: listingFields,
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "listing", user.id);
     validate(args);
     await checkFreshImages(ctx, [...args.images, ...(args.thumbs ?? []).filter((t) => t !== null)]);
     const id = await ctx.db.insert("listings", {
@@ -522,10 +527,18 @@ async function getOwned(ctx: QueryCtx, id: Id<"listings">) {
   return listing;
 }
 
+/** A hidden listing changes status only when a moderator shows it again (moderation.ts). */
+function checkNotHidden(listing: Doc<"listings">) {
+  if (listing.hiddenAt !== undefined) {
+    throw new ConvexError("Anunțul este ascuns până îl verifică un moderator.");
+  }
+}
+
 export const update = mutation({
   args: { id: v.id("listings"), ...listingFields },
   handler: async (ctx, { id, ...fields }) => {
     const listing = await getOwned(ctx, id);
+    await limit(ctx, "listingEdit", listing.sellerId);
     validate(fields);
     const thumbs = (fields.thumbs ?? []).filter((t) => t !== null);
     await checkFreshImages(ctx, [...fields.images, ...thumbs], filesOf(listing));
@@ -578,6 +591,7 @@ export const setStatus = mutation({
   args: { id: v.id("listings"), status: listingStatus },
   handler: async (ctx, args) => {
     const listing = await getOwned(ctx, args.id);
+    checkNotHidden(listing);
     const now = Date.now();
     // Turning an expired listing back on starts a new period.
     const restart = args.status === "active" && listing.expiresAt !== undefined && listing.expiresAt < now;
@@ -594,6 +608,7 @@ export const renew = mutation({
   args: { id: v.id("listings") },
   handler: async (ctx, args) => {
     const listing = await getOwned(ctx, args.id);
+    checkNotHidden(listing);
     const now = Date.now();
     if (listing.status === "sold") throw new ConvexError("Anunțul este marcat ca vândut.");
     const expired = listing.expiredAt !== undefined;

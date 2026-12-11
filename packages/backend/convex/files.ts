@@ -1,10 +1,12 @@
 import { mutation } from "./_generated/server";
-import { requireUser } from "./lib/session";
+import { limit } from "./lib/rateLimit";
+import { requireActiveUser } from "./lib/session";
 
 export const generateUploadUrl = mutation({
   args: {},
   handler: async (ctx) => {
-    await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "upload", user.id);
     return await ctx.storage.generateUploadUrl();
   },
 });

@@ -2,12 +2,14 @@ import { v } from "convex/values";
 
 import { mutation, query } from "./_generated/server";
 import { toCard } from "./lib/cards";
+import { limit } from "./lib/rateLimit";
 import { getUser, requireUser } from "./lib/session";
 
 export const toggle = mutation({
   args: { listingId: v.id("listings") },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    await limit(ctx, "favorite", user.id);
     const existing = await ctx.db
       .query("favorites")
       .withIndex("by_user_listing", (i) => i.eq("userId", user.id).eq("listingId", args.listingId))

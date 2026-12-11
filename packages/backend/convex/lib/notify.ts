@@ -15,20 +15,29 @@ const EMAIL_ACTION: Record<Doc<"notifications">["kind"], string> = {
   price_drop: "Vezi anunțul",
   saved_search: "Vezi anunțurile noi",
   expiring: "Reînnoiește anunțul",
+  moderation: "Vezi detaliile",
+  review: "Deschide moderarea",
 };
 
 /** The same news by email, for a user who is not on the site (off until email is configured). */
 async function email(ctx: MutationCtx, n: NewNotification) {
   if (!emailEnabled()) return;
-  const actionPath = n.conversationId
-    ? `/messages/${n.conversationId}`
-    : n.savedSearchId
-      ? "/saved-searches"
-      : n.kind === "expiring"
-        ? "/my-ads"
-        : n.listingId
-          ? `/listing/${n.listingId}`
-          : "/notifications";
+  const actionPath =
+    n.kind === "review"
+      ? "/moderation"
+      : n.kind === "moderation"
+        ? n.listingId
+          ? "/my-ads"
+          : "/account"
+        : n.conversationId
+          ? `/messages/${n.conversationId}`
+          : n.savedSearchId
+            ? "/saved-searches"
+            : n.kind === "expiring"
+              ? "/my-ads"
+              : n.listingId
+                ? `/listing/${n.listingId}`
+                : "/notifications";
   await ctx.scheduler.runAfter(0, internal.emails.send, {
     userId: n.userId,
     subject: `${n.title} ${n.body}`.trim(),

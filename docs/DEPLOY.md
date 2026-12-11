@@ -68,6 +68,14 @@ Without email the site works, but nobody can reset a forgotten password, address
 
 Nothing needs deploying: from the next request, the sign-in form offers "Ai uitat parola?", new accounts get a confirmation email, **Contul meu** shows the email settings, and unread messages, offers, price drops, saved-search matches and expiring listings are emailed. Every email has a one-press unsubscribe link. Remove `RESEND_API_KEY` to switch it all off again.
 
+## Optional: moderators
+
+Reporting a listing, blocking someone in chat and the limits on how often one account can publish or write need no setup. To review what people report, add in Convex (Production → **Settings** → **Environment Variables**):
+
+- `MODERATOR_IDS`: the user ids of the accounts that moderate, separated by commas. An account's id is the last part of its public profile's address: **Contul meu** → **Vezi profilul public** → `/seller/<id>`.
+
+Nothing needs deploying: from the next request those accounts find **Moderare** in **Contul meu**, with the reported listings (keep or hide), the hidden listings, the messages from the contact page and the suspended accounts, and they are notified of a new report or contact message. From then on a listing reported by three different people leaves the site until a moderator has looked at it. While `MODERATOR_IDS` is empty nothing is hidden on its own, because nobody could show it again.
+
 ## Search engines and link previews
 
 Nothing to set up. A small Worker (`apps/web/worker`) is deployed beside the site's files. A browser opening a page gets the files straight from Cloudflare, as before, without running it. Search engines and link previews (a link pasted in WhatsApp, Facebook or Slack) do not run the app, so the Worker fills in the title, description and photo of a listing, a seller or a search from Convex, answers 404 for a listing that is gone, and serves `/sitemap.xml`. `/robots.txt` names the sitemap.
@@ -91,3 +99,4 @@ Nothing to set up. A small Worker (`apps/web/worker`) is deployed beside the sit
 | `SITE_URL`              | **Convex** env var | The site's address (workers.dev URL for now, later `https://ofry.ro`)                                   |
 | `RESEND_API_KEY`        | **Convex** env var | Optional, for email: Resend → API Keys                                                                  |
 | `EMAIL_FROM`            | **Convex** env var | Optional, for email: the sender on a domain verified in Resend, e.g. `Ofry <noreply@ofry.ro>`           |
+| `MODERATOR_IDS`         | **Convex** env var | Optional, for moderation: the user ids of the moderators, separated by commas                           |

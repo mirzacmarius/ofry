@@ -4,11 +4,13 @@ import { ConvexError, v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { mutation, type MutationCtx, query } from "./_generated/server";
+import { blockBetween } from "./lib/blocks";
 import { thumbOf } from "./lib/cards";
 import { formatLei } from "./lib/constants";
 import { emailEnabled, MESSAGE_EMAIL_DELAY_MS } from "./lib/email";
 import { notify } from "./lib/notify";
-import { getUser, requireUser, type SessionUser } from "./lib/session";
+import { limit } from "./lib/rateLimit";
+import { getUser, requireActiveUser, requireUser, type SessionUser } from "./lib/session";
 
 function cleanBody(body: string) {
   const text = body.trim();
@@ -34,15 +36,24 @@ function preview(m: MessageFields) {
   return m.body;
 }
 
+/** Refuses when either person blocked the other (blocks.ts). */
+async function checkNotBlocked(ctx: MutationCtx, user: SessionUser, otherId: string) {
+  const block = await blockBetween(ctx, user.id, otherId);
+  if (block === "mine") throw new ConvexError("Ai blocat acest utilizator. Deblochează-l ca să îi poți scrie.");
+  if (block === "theirs") throw new ConvexError("Nu îi mai poți scrie acestui utilizator.");
+}
+
 /** Finds the buyer's conversation about a listing, or starts one. */
 async function conversationFor(ctx: MutationCtx, listing: Doc<"listings">, user: SessionUser) {
   if (listing.status !== "active") throw new ConvexError("Anunțul nu mai este disponibil.");
   if (listing.sellerId === user.id) throw new ConvexError("Nu îți poți trimite mesaje ție.");
+  await checkNotBlocked(ctx, user, listing.sellerId);
   const existing = await ctx.db
     .query("conversations")
     .withIndex("by_listing_buyer", (i) => i.eq("listingId", listing._id).eq("buyerId", user.id))
     .unique();
   if (existing) return existing;
+  await limit(ctx, "conversation", user.id);
   const now = Date.now();
   const id = await ctx.db.insert("conversations", {
     listingId: listing._id,
@@ -60,12 +71,13 @@ async function conversationFor(ctx: MutationCtx, listing: Doc<"listings">, user:
   return (await ctx.db.get(id))!;
 }
 
-/** The conversation, if the user takes part in it. */
+/** The conversation, if the user takes part in it and may still write in it. */
 async function ownConversation(ctx: MutationCtx, conversationId: Id<"conversations">, user: SessionUser) {
   const c = await ctx.db.get(conversationId);
   if (!c || (c.buyerId !== user.id && c.sellerId !== user.id)) {
     throw new ConvexError("Conversația nu a fost găsită.");
   }
+  await checkNotBlocked(ctx, user, c.buyerId === user.id ? c.sellerId : c.buyerId);
   return c;
 }
 
@@ -112,7 +124,8 @@ function cleanAmount(amount: number, listing: Doc<"listings">) {
 export const contactSeller = mutation({
   args: { listingId: v.id("listings"), body: v.string() },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "message", user.id);
     const body = cleanBody(args.body);
     const listing = await ctx.db.get(args.listingId);
     if (!listing) throw new ConvexError("Anunțul nu mai este disponibil.");
@@ -125,7 +138,8 @@ export const contactSeller = mutation({
 export const send = mutation({
   args: { conversationId: v.id("conversations"), body: v.string() },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "message", user.id);
     const body = cleanBody(args.body);
     const c = await ownConversation(ctx, args.conversationId, user);
     await post(ctx, c, user.id, { body });
@@ -136,7 +150,8 @@ export const send = mutation({
 export const sendImage = mutation({
   args: { conversationId: v.id("conversations"), storageId: v.id("_storage"), body: v.optional(v.string()) },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "message", user.id);
     const c = await ownConversation(ctx, args.conversationId, user);
     const file = await ctx.db.system.get("_storage", args.storageId);
     if (!file || file._creationTime < Date.now() - 60 * 60 * 1000) throw new ConvexError("Încarcă fotografia din nou.");
@@ -156,7 +171,8 @@ export const sendImage = mutation({
 export const makeOffer = mutation({
   args: { listingId: v.id("listings"), amount: v.number() },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
+    await limit(ctx, "offer", user.id);
     const listing = await ctx.db.get(args.listingId);
     if (!listing) throw new ConvexError("Anunțul nu mai este disponibil.");
     const amount = cleanAmount(args.amount, listing);
@@ -185,7 +201,7 @@ export const makeOffer = mutation({
 export const respondToOffer = mutation({
   args: { messageId: v.id("messages"), accept: v.boolean() },
   handler: async (ctx, args) => {
-    const user = await requireUser(ctx);
+    const user = await requireActiveUser(ctx);
     const m = await ctx.db.get(args.messageId);
     if (!m || m.kind !== "offer") throw new ConvexError("Oferta nu a fost găsită.");
     const c = await ownConversation(ctx, m.conversationId, user);
@@ -297,6 +313,7 @@ export const thread = query({
     if (!c || (c.buyerId !== user.id && c.sellerId !== user.id)) return null;
     const listing = await ctx.db.get(c.listingId);
     const thumb = listing ? thumbOf(listing) : undefined;
+    const block = await blockBetween(ctx, user.id, c.buyerId === user.id ? c.sellerId : c.buyerId);
     const messages = await ctx.db
       .query("messages")
       .withIndex("by_conversation", (i) => i.eq("conversationId", id))
@@ -313,6 +330,9 @@ export const thread = query({
       role: c.buyerId === user.id ? ("buyer" as const) : ("seller" as const),
       /** When the other person last opened the conversation, for read ticks. */
       otherReadAt: c.buyerId === user.id ? c.sellerLastReadAt : c.buyerLastReadAt,
+      /** Whether the user blocked the other person, and whether either may still write here. */
+      blocked: block === "mine",
+      canWrite: block === null,
       me: user.id,
       messages: await Promise.all(
         messages.map(async (m) => ({

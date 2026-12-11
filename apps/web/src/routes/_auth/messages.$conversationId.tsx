@@ -1,13 +1,15 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
 import { ChatComposer, DateDivider, MessageBubble, OfferBubble, QuickReplies } from "@ofry/ui/components/ofry-chat";
+import { Alert } from "@ofry/ui/components/ofry-feedback";
 import { Avatar } from "@ofry/ui/components/ofry-market";
 import { cn } from "@ofry/ui/lib/utils";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation, useQuery } from "convex/react";
-import { ArrowLeft, HandCoins, ImageOff, Loader2, Star } from "lucide-react";
+import { ArrowLeft, Ban, HandCoins, ImageOff, Loader2, Star } from "lucide-react";
 import { Fragment, useEffect, useRef, useState } from "react";
 
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import Loader from "@/components/loader";
 import { OfferDialog } from "@/components/offer-dialog";
 import { ReviewDialog } from "@/components/review-dialog";
@@ -34,6 +36,8 @@ function ConversationPage() {
   const generateUploadUrl = useMutation(api.files.generateUploadUrl);
   const respond = useMutation(api.messages.respondToOffer);
   const markRead = useMutation(api.messages.markRead);
+  const setBlocked = useMutation(api.blocks.set);
+  const [blocking, setBlocking] = useState(false);
   const [body, setBody] = useState("");
   const [offering, setOffering] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -88,8 +92,18 @@ function ConversationPage() {
     }
   };
 
+  const block = async (blocked: boolean) => {
+    try {
+      await setBlocked({ conversationId: thread._id, blocked });
+      toast.success(blocked ? "Utilizator blocat" : "Utilizator deblocat");
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
   const active = thread.listingStatus === "active";
-  const canOffer = thread.role === "buyer" && active && thread.listingNegotiable && (thread.listingPrice ?? 0) > 0;
+  const canOffer =
+    thread.canWrite && thread.role === "buyer" && active && thread.listingNegotiable && (thread.listingPrice ?? 0) > 0;
   const otherReadAt = thread.otherReadAt;
   const last = thread.messages.at(-1);
   // Offer quick replies when it's your turn to answer and you haven't started typing.
@@ -118,7 +132,30 @@ function ConversationPage() {
             <Star className="size-3.5 fill-rating text-rating" /> {review.review.rating}/5
           </span>
         )}
+        {!thread.blocked && (
+          <button
+            type="button"
+            aria-label="Blochează utilizatorul"
+            title="Blochează utilizatorul"
+            className="btn btn-ghost btn-icon -mr-1 shrink-0 text-muted-foreground"
+            onClick={() => setBlocking(true)}
+          >
+            <Ban />
+          </button>
+        )}
       </div>
+      <ConfirmDialog
+        open={blocking}
+        onClose={() => setBlocking(false)}
+        onConfirm={() => block(true)}
+        icon={<Ban />}
+        title={`Blochezi utilizatorul ${thread.otherName}?`}
+        confirmLabel="Blochează"
+        danger
+      >
+        Nu vă veți mai putea scrie unul altuia. Conversația rămâne, iar blocarea o poți anula oricând de aici sau din
+        Contul meu.
+      </ConfirmDialog>
       {review?.canReview && (
         <ReviewDialog
           open={reviewing}
@@ -167,7 +204,7 @@ function ConversationPage() {
                   listPrice={thread.listingPrice}
                   status={m.offerStatus}
                   actions={
-                    !m.mine && thread.role === "seller" && active ? (
+                    !m.mine && thread.role === "seller" && active && thread.canWrite ? (
                       <>
                         <button
                           type="button"
@@ -227,49 +264,69 @@ function ConversationPage() {
         <div ref={bottomRef} />
       </div>
 
-      <div className="space-y-2 border-t border-border p-3">
-        {showReplies && <QuickReplies replies={[...REPLIES[thread.role]]} onPick={setBody} />}
-        <ChatComposer
-          value={body}
-          onValueChange={setBody}
-          onSubmit={submit}
-          disabled={!body.trim()}
-          maxLength={2000}
-          onAttach={uploading ? undefined : () => fileRef.current?.click()}
-          start={
-            <>
-              {uploading && (
-                <Loader2
-                  className="size-5 shrink-0 animate-spin text-muted-foreground"
-                  aria-label="Se trimite fotografia"
-                />
-              )}
-              {canOffer && (
-                <button
-                  type="button"
-                  aria-label="Fă o ofertă"
-                  title="Fă o ofertă"
-                  className="btn btn-ghost btn-icon shrink-0 rounded-full text-brand-ink"
-                  onClick={() => setOffering(true)}
-                >
-                  <HandCoins />
+      {thread.canWrite ? (
+        <div className="space-y-2 border-t border-border p-3">
+          {showReplies && <QuickReplies replies={[...REPLIES[thread.role]]} onPick={setBody} />}
+          <ChatComposer
+            value={body}
+            onValueChange={setBody}
+            onSubmit={submit}
+            disabled={!body.trim()}
+            maxLength={2000}
+            onAttach={uploading ? undefined : () => fileRef.current?.click()}
+            start={
+              <>
+                {uploading && (
+                  <Loader2
+                    className="size-5 shrink-0 animate-spin text-muted-foreground"
+                    aria-label="Se trimite fotografia"
+                  />
+                )}
+                {canOffer && (
+                  <button
+                    type="button"
+                    aria-label="Fă o ofertă"
+                    title="Fă o ofertă"
+                    className="btn btn-ghost btn-icon shrink-0 rounded-full text-brand-ink"
+                    onClick={() => setOffering(true)}
+                  >
+                    <HandCoins />
+                  </button>
+                )}
+              </>
+            }
+          />
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void attach(file);
+              e.target.value = "";
+            }}
+          />
+        </div>
+      ) : (
+        <div className="border-t border-border p-3">
+          <Alert
+            tone="warning"
+            title={thread.blocked ? `Ai blocat utilizatorul ${thread.otherName}` : "Nu mai poți scrie aici"}
+            action={
+              thread.blocked ? (
+                <button type="button" className="btn btn-secondary btn-sm" onClick={() => block(false)}>
+                  Deblochează
                 </button>
-              )}
-            </>
-          }
-        />
-        <input
-          ref={fileRef}
-          type="file"
-          accept="image/*"
-          hidden
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) void attach(file);
-            e.target.value = "";
-          }}
-        />
-      </div>
+              ) : undefined
+            }
+          >
+            {thread.blocked
+              ? "Niciunul dintre voi nu îi mai poate scrie celuilalt."
+              : "Această persoană nu mai primește mesaje de la tine."}
+          </Alert>
+        </div>
+      )}
       {canOffer && thread.listingPrice !== undefined && (
         <OfferDialog
           open={offering}

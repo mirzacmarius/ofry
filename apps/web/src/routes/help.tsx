@@ -53,6 +53,14 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "Apasă „Raportează anunțul” în partea de jos a paginii anunțului. Vânzătorul nu află cine a raportat.",
   },
   {
+    q: "Cineva mă deranjează în mesaje. Ce fac?",
+    a: "Deschide conversația și apasă butonul de blocare din dreapta numelui. Nu vă mai puteți scrie unul altuia, iar blocarea o poți anula oricând din conversație sau din Contul meu.",
+  },
+  {
+    q: "De ce este ascuns anunțul meu?",
+    a: "Un anunț raportat de mai multe persoane iese de pe site până îl verifică un moderator. Dacă respectă regulile, revine; între timp îl poți edita.",
+  },
+  {
     q: "Cum îmi șterg contul?",
     a: (
       <>

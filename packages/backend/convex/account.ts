@@ -5,7 +5,9 @@ import { internalMutation, mutation, type MutationCtx, query } from "./_generate
 import { filesOf } from "./lib/cards";
 import { COUNTIES, DAY_MS } from "./lib/constants";
 import { emailEnabled } from "./lib/email";
-import { getProfile } from "./lib/profile";
+import { isModerator } from "./lib/moderation";
+import { getProfile, setProfile } from "./lib/profile";
+import { limit } from "./lib/rateLimit";
 import { getUser, requireUser } from "./lib/session";
 import { deleteViews, viewsOf } from "./lib/views";
 
@@ -33,25 +35,23 @@ export const me = query({
       /** Whether email is configured: the account shows the address's status and the email switch only then. */
       emailEnabled: emailEnabled(),
       emailNotifications: profile?.emailNotifications !== false,
+      /** Whether the account shows the way to the moderation page. */
+      isModerator: isModerator(user.id),
+      suspended: profile?.suspendedAt !== undefined,
     };
   },
 });
-
-async function upsertProfile(ctx: MutationCtx, userId: string, patch: Record<string, unknown>) {
-  const existing = await getProfile(ctx, userId);
-  if (existing) await ctx.db.patch(existing._id, patch);
-  else await ctx.db.insert("profiles", { userId, ...patch });
-}
 
 export const updateProfile = mutation({
   args: { phone: v.string(), county: v.string(), city: v.string(), bio: v.string() },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    await limit(ctx, "profile", user.id);
     const phone = args.phone.trim();
     if (phone && !/^\+?[\d\s.-]{9,16}$/.test(phone)) throw new ConvexError("Numărul de telefon nu pare valid.");
     if (args.county && !COUNTIES.includes(args.county)) throw new ConvexError("Județul nu este valid.");
     if (args.bio.length > 500) throw new ConvexError("Descrierea poate avea cel mult 500 de caractere.");
-    await upsertProfile(ctx, user.id, {
+    await setProfile(ctx, user.id, {
       phone: phone || undefined,
       county: args.county || undefined,
       city: args.city.trim().slice(0, 80) || undefined,
@@ -65,7 +65,7 @@ export const setEmailNotifications = mutation({
   args: { on: v.boolean() },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
-    await upsertProfile(ctx, user.id, { emailNotifications: args.on });
+    await setProfile(ctx, user.id, { emailNotifications: args.on });
   },
 });
 
@@ -73,7 +73,7 @@ export const setEmailNotifications = mutation({
 export const markEmailVerified = internalMutation({
   args: { userId: v.string() },
   handler: async (ctx, { userId }) => {
-    await upsertProfile(ctx, userId, { emailVerified: true });
+    await setProfile(ctx, userId, { emailVerified: true });
   },
 });
 
@@ -82,6 +82,7 @@ export const setAvatar = mutation({
   args: { storageId: v.union(v.id("_storage"), v.null()) },
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    await limit(ctx, "profile", user.id);
     if (args.storageId) {
       const file = await ctx.db.system.get("_storage", args.storageId);
       // Only a file uploaded just now, so nobody can claim (and later delete) someone else's photo.
@@ -93,7 +94,7 @@ export const setAvatar = mutation({
     }
     const existing = await getProfile(ctx, user.id);
     if (existing?.avatarId && existing.avatarId !== args.storageId) await ctx.storage.delete(existing.avatarId);
-    await upsertProfile(ctx, user.id, { avatarId: args.storageId ?? undefined });
+    await setProfile(ctx, user.id, { avatarId: args.storageId ?? undefined });
   },
 });
 
@@ -276,6 +277,22 @@ export const purgeUserData = internalMutation({
         .withIndex("by_reviewer", (i) => i.eq("reviewerId", userId))
         .collect(),
     );
+    await deleteAll(
+      ctx,
+      "blocks",
+      await ctx.db
+        .query("blocks")
+        .withIndex("by_pair", (i) => i.eq("blockerId", userId))
+        .collect(),
+    );
+    await deleteAll(
+      ctx,
+      "blocks",
+      await ctx.db
+        .query("blocks")
+        .withIndex("by_blocked", (i) => i.eq("blockedId", userId))
+        .collect(),
+    );
     const profile = await getProfile(ctx, userId);
     if (profile) {
       if (profile.avatarId) await ctx.storage.delete(profile.avatarId);
@@ -285,7 +302,7 @@ export const purgeUserData = internalMutation({
   },
 });
 
-async function deleteAll<T extends "favorites" | "reports" | "savedSearches" | "notifications" | "reviews">(
+async function deleteAll<T extends "favorites" | "reports" | "savedSearches" | "notifications" | "reviews" | "blocks">(
   ctx: MutationCtx,
   _table: T,
   rows: { _id: Id<T> }[],

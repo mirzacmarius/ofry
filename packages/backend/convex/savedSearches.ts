@@ -3,6 +3,7 @@ import { ConvexError, v } from "convex/values";
 import { internalMutation, mutation, query } from "./_generated/server";
 import { getCategory } from "./lib/constants";
 import { notifyGrouped } from "./lib/notify";
+import { limit } from "./lib/rateLimit";
 import { filterKey, matchesSearch } from "./lib/searchMatch";
 import { getUser, requireUser } from "./lib/session";
 import { searchParams } from "./schema";
@@ -27,6 +28,7 @@ export const save = mutation({
   args: searchParams,
   handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    await limit(ctx, "savedSearch", user.id);
     const params = { ...args, q: args.q?.trim() || undefined };
     if (!Object.values(params).some((x) => x !== undefined)) {
       throw new ConvexError("Alege cel puțin un filtru sau scrie ce cauți.");
