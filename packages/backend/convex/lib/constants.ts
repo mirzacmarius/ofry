@@ -183,6 +183,11 @@ export const COUNTIES = [
   "Vrancea",
 ];
 
+/** The subcategory whose listings have a make and a model (lib/cars.ts). */
+export const CARS_SUBCATEGORY = "autoturisme";
+/** The make of a car whose make is not in the list. */
+export const OTHER_MAKE = "Altă marcă";
+
 export const FUELS = ["Benzină", "Motorină", "GPL", "Hibrid", "Electric"];
 export const GEARBOXES = ["Manuală", "Automată"];
 

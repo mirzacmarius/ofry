@@ -1,3 +1,5 @@
+import { OTHER_MAKE } from "@ofry/backend/convex/lib/constants";
+
 import { categoryName, formatNumber, formatPrice, subcategoryName } from "./format";
 
 export type SearchFilters = {
@@ -16,6 +18,9 @@ export type SearchFilters = {
   minRooms?: number;
   minArea?: number;
   maxArea?: number;
+  make?: string;
+  model?: string;
+  city?: string;
 };
 
 /** Short labels for each active filter, in reading order. */
@@ -24,7 +29,10 @@ export function filterLabels(p: SearchFilters) {
   if (p.q) out.push({ key: "q", label: `„${p.q}”` });
   if (p.category) out.push({ key: "category", label: categoryName(p.category) });
   if (p.category && p.subcategory) out.push({ key: "subcategory", label: subcategoryName(p.category, p.subcategory) });
+  if (p.make) out.push({ key: "make", label: p.make });
+  if (p.make && p.model) out.push({ key: "model", label: p.model });
   if (p.county) out.push({ key: "county", label: p.county });
+  if (p.county && p.city) out.push({ key: "city", label: p.city });
   if (p.maxPrice === 0) out.push({ key: "maxPrice", label: "Gratuite" });
   else {
     if (p.minPrice !== undefined) out.push({ key: "minPrice", label: `de la ${formatPrice(p.minPrice)}` });
@@ -45,6 +53,7 @@ export function filterLabels(p: SearchFilters) {
 /** A name for a saved search: the query, else the most specific category. */
 export function searchTitle(p: SearchFilters) {
   if (p.q) return p.q;
+  if (p.make && p.make !== OTHER_MAKE) return p.model ? `${p.make} ${p.model}` : p.make;
   if (p.category && p.subcategory) return subcategoryName(p.category, p.subcategory);
   if (p.category) return categoryName(p.category);
   if (p.maxPrice === 0) return "Lucruri gratuite";
@@ -70,6 +79,9 @@ export function filterKey(s: SearchFilters) {
       s.minRooms,
       s.minArea,
       s.maxArea,
+      s.make,
+      s.model,
+      s.city,
     ].map((x) => x ?? null),
   ]);
 }
@@ -91,6 +103,9 @@ export function pickFilters(s: SearchFilters): SearchFilters {
     minRooms,
     minArea,
     maxArea,
+    make,
+    model,
+    city,
   } = s;
   return {
     q,
@@ -108,5 +123,8 @@ export function pickFilters(s: SearchFilters): SearchFilters {
     minRooms,
     minArea,
     maxArea,
+    make,
+    model,
+    city,
   };
 }

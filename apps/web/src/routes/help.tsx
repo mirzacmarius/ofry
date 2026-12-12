@@ -45,6 +45,10 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     a: "Vânzătorul a redus prețul. Dacă ai salvat anunțul la favorite, ți-am trimis și o notificare.",
   },
   {
+    q: "Ce înseamnă „Analiză preț”?",
+    a: "Arată unde se află prețul față de anunțuri active asemănătoare: la mașini aceeași marcă și același model, de vârstă apropiată; la locuințe și terenuri prețul pe m² din aceeași localitate sau din județ; la restul anunțuri cu titlu asemănător, în aceeași stare. Sub cinci anunțuri de comparat nu apare nimic. E orientativă, nu o evaluare.",
+  },
+  {
     q: "Cum las o recenzie?",
     a: "După ce vânzătorul îți răspunde în mesaje, apare butonul „Evaluează” în conversație. Poți lăsa o singură recenzie pentru fiecare conversație.",
   },

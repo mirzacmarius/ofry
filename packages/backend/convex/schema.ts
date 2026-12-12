@@ -40,6 +40,10 @@ export const searchParams = {
   minRooms: v.optional(v.number()),
   minArea: v.optional(v.number()),
   maxArea: v.optional(v.number()),
+  make: v.optional(v.string()),
+  model: v.optional(v.string()),
+  /** A town of `county`, as lib/localities.ts spells it. */
+  city: v.optional(v.string()),
 };
 export const listingCondition = v.union(v.literal("new"), v.literal("used"));
 
@@ -65,6 +69,9 @@ export const listingFields = {
   gearbox: v.optional(v.string()),
   rooms: v.optional(v.number()),
   area: v.optional(v.number()),
+  /** Cars only (lib/cars.ts): a make from the list or "Altă marcă", and its model. */
+  make: v.optional(v.string()),
+  model: v.optional(v.string()),
 };
 
 export default defineSchema({
@@ -121,6 +128,8 @@ export default defineSchema({
     .index("by_seller", ["sellerId"])
     .index("by_seller_status", ["sellerId", "status"])
     .index("by_status_expires", ["status", "expiresAt"])
+    .index("by_status_make", ["status", "make"])
+    .index("by_status_make_model", ["status", "make", "model"])
     .index("by_hidden", ["hiddenAt"])
     .searchIndex("search_text", {
       searchField: "searchText",

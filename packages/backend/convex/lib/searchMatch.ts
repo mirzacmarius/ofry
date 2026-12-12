@@ -18,6 +18,9 @@ export type SearchFilters = Pick<
   | "minRooms"
   | "minArea"
   | "maxArea"
+  | "make"
+  | "model"
+  | "city"
 >;
 
 const within = (value: number | undefined, min: number | undefined, max: number | undefined) =>
@@ -42,6 +45,9 @@ export function matchesSearch(l: Doc<"listings">, s: SearchFilters) {
   if (!within(l.area, s.minArea, s.maxArea)) return false;
   if (s.fuel && l.fuel !== s.fuel) return false;
   if (s.gearbox && l.gearbox !== s.gearbox) return false;
+  if (s.make && l.make !== s.make) return false;
+  if (s.model && l.model !== s.model) return false;
+  if (s.city && l.city !== s.city) return false;
   const q = s.q?.trim();
   if (q) {
     const words = new Set(normalize(l.searchText).split(/[^\p{L}\p{N}]+/u));
@@ -72,6 +78,9 @@ export function filterKey(s: SearchFilters) {
       s.minRooms,
       s.minArea,
       s.maxArea,
+      s.make,
+      s.model,
+      s.city,
     ].map((x) => x ?? null),
   ]);
 }

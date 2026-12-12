@@ -1,4 +1,4 @@
-import { getCategory, getSubcategory } from "./constants";
+import { getCategory, getSubcategory, OTHER_MAKE } from "./constants";
 
 /** Lowercase without diacritics, so "bicicleta" finds "bicicletă" and "iasi" finds "Iași". */
 export function normalize(text: string) {
@@ -55,6 +55,8 @@ type Searched = {
   subcategory: string;
   fuel?: string;
   gearbox?: string;
+  make?: string;
+  model?: string;
 };
 
 /**
@@ -67,8 +69,10 @@ export function buildSearchText(l: Searched) {
   const names = `${getSubcategory(l.category, l.subcategory)?.name ?? ""} ${getCategory(l.category)?.name ?? ""}`
     .split(/[\s,]+/)
     .filter((word) => word.length > 2);
+  // "Altă marcă" is not a make to find a car by.
+  const make = l.make === OTHER_MAKE ? undefined : l.make;
   return normalize(
-    [l.title, l.description, l.city, l.county, ...names, EXTRA_WORDS[l.subcategory], l.fuel, l.gearbox]
+    [l.title, l.description, l.city, l.county, ...names, EXTRA_WORDS[l.subcategory], l.fuel, l.gearbox, make, l.model]
       .filter(Boolean)
       .join(" "),
   );

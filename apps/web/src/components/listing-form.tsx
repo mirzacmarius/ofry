@@ -1,6 +1,17 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
-import { CATEGORIES, COUNTIES, FUELS, GEARBOXES, getCategory, MAX_IMAGES } from "@ofry/backend/convex/lib/constants";
+import { CAR_MAKES } from "@ofry/backend/convex/lib/cars";
+import {
+  CARS_SUBCATEGORY,
+  CATEGORIES,
+  COUNTIES,
+  FUELS,
+  GEARBOXES,
+  getCategory,
+  MAX_IMAGES,
+  OTHER_MAKE,
+} from "@ofry/backend/convex/lib/constants";
+import { LOCALITIES } from "@ofry/backend/convex/lib/localities";
 import { ProgressBar } from "@ofry/ui/components/ofry-feedback";
 import { ChoiceTile, PhotoUploader } from "@ofry/ui/components/ofry-flows";
 import { AffixField, RadioCards, Switch } from "@ofry/ui/components/ofry-forms";
@@ -10,6 +21,7 @@ import { type ReactNode, useRef, useState } from "react";
 
 import { CategoryIcon, categoryShortName, categoryTintName } from "@/components/category-icon";
 import { errorMessage, uploadErrorMessage } from "@/lib/format";
+import { listOf } from "@/lib/lists";
 import { toast } from "@/lib/toast";
 import { uploadPhoto } from "@/lib/upload";
 
@@ -34,6 +46,8 @@ export type ListingFormValues = {
   gearbox: string;
   rooms: string;
   area: string;
+  make: string;
+  model: string;
 };
 
 export const emptyListingForm: ListingFormValues = {
@@ -54,6 +68,8 @@ export const emptyListingForm: ListingFormValues = {
   gearbox: "",
   rooms: "",
   area: "",
+  make: "",
+  model: "",
 };
 
 function num(value: string) {
@@ -65,6 +81,7 @@ function num(value: string) {
 export function toListingArgs(v: ListingFormValues) {
   const attrs = getCategory(v.category)?.attributes ?? [];
   const has = (a: (typeof attrs)[number]) => attrs.includes(a);
+  const car = v.subcategory === CARS_SUBCATEGORY && v.make !== "";
   return {
     title: v.title,
     description: v.description,
@@ -84,6 +101,9 @@ export function toListingArgs(v: ListingFormValues) {
     gearbox: has("gearbox") ? v.gearbox || undefined : undefined,
     rooms: has("rooms") ? num(v.rooms) : undefined,
     area: has("area") ? num(v.area) : undefined,
+    // With no make chosen, the server reads it from the title.
+    make: car ? v.make : undefined,
+    model: car ? v.model.trim() || undefined : undefined,
   };
 }
 
@@ -104,6 +124,7 @@ function completeness(v: ListingFormValues) {
   const steps: [boolean, string][] = [
     [v.title.trim().length >= 3, "Scrie un titlu"],
     [!!v.category && !!v.subcategory, "Alege categoria"],
+    [v.subcategory !== CARS_SUBCATEGORY || !!v.make, "Alege marca mașinii"],
     [v.images.length > 0, "Adaugă o poză"],
     [v.price.trim() !== "", "Pune un preț"],
     [!!v.county && !!v.city.trim(), "Spune unde se află"],
@@ -164,6 +185,89 @@ function ImageUploader({ images, onChange }: { images: UploadedImage[]; onChange
   );
 }
 
+const OTHER_MODEL = "Alt model";
+
+// The two lists come with the form, not when a field is opened as on the search page: a fetch
+// that fails there reloads the page (main.tsx), and here that would lose what the seller typed.
+const MAKES = Object.keys(CAR_MAKES);
+
+/** A car's make and model: from the list, or typed when the list does not have it. */
+function CarFields({
+  make,
+  model,
+  onChange,
+}: {
+  make: string;
+  model: string;
+  onChange: (car: { make: string; model: string }) => void;
+}) {
+  const models = listOf(CAR_MAKES, make);
+  // Typed rather than picked: asked for with "Alt model", or a model the list does not have.
+  const [typing, setTyping] = useState(false);
+  const typed = make === OTHER_MAKE || typing || (model !== "" && !models.includes(model));
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <div>
+        <label className="label" htmlFor="make">
+          Marcă
+        </label>
+        <select
+          id="make"
+          className="field"
+          value={make}
+          onChange={(e) => {
+            setTyping(false);
+            onChange({ make: e.target.value, model: "" });
+          }}
+        >
+          <option value="">Alege</option>
+          {MAKES.map((name) => (
+            <option key={name}>{name}</option>
+          ))}
+          <option>{OTHER_MAKE}</option>
+        </select>
+      </div>
+      {make && make !== OTHER_MAKE && (
+        <div>
+          <label className="label" htmlFor="model">
+            Model
+          </label>
+          <select
+            id="model"
+            className="field"
+            value={typed ? OTHER_MODEL : model}
+            onChange={(e) => {
+              setTyping(e.target.value === OTHER_MODEL);
+              onChange({ make, model: e.target.value === OTHER_MODEL ? "" : e.target.value });
+            }}
+          >
+            <option value="">Alege</option>
+            {models.map((name) => (
+              <option key={name}>{name}</option>
+            ))}
+            <option>{OTHER_MODEL}</option>
+          </select>
+        </div>
+      )}
+      {make && typed && (
+        <div>
+          <label className="label" htmlFor="model-typed">
+            {make === OTHER_MAKE ? "Marcă și model" : "Scrie modelul"}
+          </label>
+          <input
+            id="model-typed"
+            className="field"
+            maxLength={40}
+            placeholder={make === OTHER_MAKE ? "ex. Lada Niva" : undefined}
+            value={model}
+            onChange={(e) => onChange({ make, model: e.target.value })}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function ListingForm({
   initial,
   submitLabel,
@@ -182,6 +286,7 @@ export function ListingForm({
   const attrs = category?.attributes ?? [];
   const showCondition = !["imobiliare", "locuri-de-munca", "servicii", "animale"].includes(v.category);
   const progress = completeness(v);
+  const towns = listOf(LOCALITIES, v.county);
 
   return (
     <form
@@ -307,6 +412,10 @@ export function ListingForm({
               ]}
             />
           </div>
+        )}
+
+        {v.subcategory === CARS_SUBCATEGORY && (
+          <CarFields make={v.make} model={v.model} onChange={(car) => setV((prev) => ({ ...prev, ...car }))} />
         )}
 
         {attrs.length > 0 && (
@@ -463,7 +572,22 @@ export function ListingForm({
             <label className="label" htmlFor="city">
               Localitate
             </label>
-            <input id="city" className="field" required value={v.city} onChange={(e) => set("city", e.target.value)} />
+            <input
+              id="city"
+              className="field"
+              required
+              // The county's towns as suggestions; a village or a commune is typed.
+              list="city-towns"
+              autoComplete="off"
+              placeholder={towns[0] ? `ex. ${towns[0]}` : undefined}
+              value={v.city}
+              onChange={(e) => set("city", e.target.value)}
+            />
+            <datalist id="city-towns">
+              {towns.map((town) => (
+                <option key={town}>{town}</option>
+              ))}
+            </datalist>
           </div>
           <div>
             <label className="label" htmlFor="phone">

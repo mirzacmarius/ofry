@@ -13,7 +13,9 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { type ActionCtx, internalAction, internalMutation } from "./_generated/server";
+import { carOf } from "./lib/carMatch";
 import { getSubcategory } from "./lib/constants";
+import { canonicalCity } from "./lib/localityMatch";
 import { placeholderSvg } from "./lib/placeholder";
 import { buildSearchText } from "./lib/searchText";
 import { priceInRon, SEED_LISTINGS, SEED_SELLERS, type SeedListing } from "./lib/seedData";
@@ -109,6 +111,8 @@ export const run = internalAction({
         }
         const seller = SEED_SELLERS[l.seller];
         const price = priceInRon(l);
+        const car = carOf(l);
+        const city = canonicalCity(l.county, l.city);
         batch.push({
           title: l.title,
           description: l.description,
@@ -118,7 +122,7 @@ export const run = internalAction({
           subcategory: l.subcategory,
           condition: l.condition,
           county: l.county,
-          city: l.city,
+          city,
           images: await storePhotos(ctx, l, index, args.photos ?? "placeholder"),
           phone: seller.phone,
           year: l.year,
@@ -127,11 +131,12 @@ export const run = internalAction({
           gearbox: l.gearbox,
           rooms: l.rooms,
           area: l.area,
+          ...car,
           sellerId: `${SEED_PREFIX}${l.seller}`,
           sellerName: seller.name,
           status: l.status ?? "active",
           views: Math.floor(rand() * rand() * 1500) + 3,
-          searchText: buildSearchText(l),
+          searchText: buildSearchText({ ...l, ...car, city }),
         });
       }
       await ctx.runMutation(internal.seed.insertBatch, { listings: batch });

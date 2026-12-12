@@ -158,13 +158,16 @@ describe("migrations", () => {
 
     // Each batch schedules the next on a timer: with the test's own clock, run them all to the end.
     jest.useFakeTimers();
-    expect(await t.mutation(internal.migrations.run, {})).toEqual(["searchTextWithoutDiacritics"]);
+    expect(await t.mutation(internal.migrations.run, {})).toContain("searchTextWithoutDiacritics");
     await t.finishAllScheduledFunctions(() => jest.runAllTimers());
     const rows = await t.run((ctx) => ctx.db.query("listings").collect());
-    expect(rows.filter((l) => l.searchText === buildSearchText(CAR))).toHaveLength(120);
-    expect(await t.run((ctx) => ctx.db.query("migrations").collect())).toMatchObject([
-      { name: "searchTextWithoutDiacritics", done: true },
-    ]);
+    // As the listing is stored now: a later migration may have added to it (its make, say).
+    expect(rows.filter((l) => l.searchText === buildSearchText(l) && l.searchText.includes("masina"))).toHaveLength(
+      120,
+    );
+    expect(await t.run((ctx) => ctx.db.query("migrations").collect())).toContainEqual(
+      expect.objectContaining({ name: "searchTextWithoutDiacritics", done: true }),
+    );
 
     // A second deploy starts nothing.
     expect(await t.mutation(internal.migrations.run, {})).toEqual([]);

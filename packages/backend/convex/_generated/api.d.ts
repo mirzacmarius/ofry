@@ -20,12 +20,17 @@ import type * as files from "../files.js";
 import type * as healthCheck from "../healthCheck.js";
 import type * as http from "../http.js";
 import type * as lib_blocks from "../lib/blocks.js";
+import type * as lib_carMatch from "../lib/carMatch.js";
 import type * as lib_cards from "../lib/cards.js";
+import type * as lib_cars from "../lib/cars.js";
 import type * as lib_constants from "../lib/constants.js";
 import type * as lib_email from "../lib/email.js";
+import type * as lib_localities from "../lib/localities.js";
+import type * as lib_localityMatch from "../lib/localityMatch.js";
 import type * as lib_moderation from "../lib/moderation.js";
 import type * as lib_notify from "../lib/notify.js";
 import type * as lib_placeholder from "../lib/placeholder.js";
+import type * as lib_priceBand from "../lib/priceBand.js";
 import type * as lib_profile from "../lib/profile.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_searchMatch from "../lib/searchMatch.js";
@@ -66,12 +71,17 @@ import type * as seo from "../seo.js";
 "healthCheck": typeof healthCheck,
 "http": typeof http,
 "lib/blocks": typeof lib_blocks,
+"lib/carMatch": typeof lib_carMatch,
 "lib/cards": typeof lib_cards,
+"lib/cars": typeof lib_cars,
 "lib/constants": typeof lib_constants,
 "lib/email": typeof lib_email,
+"lib/localities": typeof lib_localities,
+"lib/localityMatch": typeof lib_localityMatch,
 "lib/moderation": typeof lib_moderation,
 "lib/notify": typeof lib_notify,
 "lib/placeholder": typeof lib_placeholder,
+"lib/priceBand": typeof lib_priceBand,
 "lib/profile": typeof lib_profile,
 "lib/rateLimit": typeof lib_rateLimit,
 "lib/searchMatch": typeof lib_searchMatch,

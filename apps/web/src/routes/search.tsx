@@ -1,5 +1,13 @@
 import { api } from "@ofry/backend/convex/_generated/api";
-import { CATEGORIES, COUNTIES, FUELS, GEARBOXES, getCategory } from "@ofry/backend/convex/lib/constants";
+import {
+  CARS_SUBCATEGORY,
+  CATEGORIES,
+  COUNTIES,
+  FUELS,
+  GEARBOXES,
+  getCategory,
+  OTHER_MAKE,
+} from "@ofry/backend/convex/lib/constants";
 import { SheetCard } from "@ofry/ui/components/ofry-feedback";
 import { AffixField, PriceRange, Segmented, Switch } from "@ofry/ui/components/ofry-forms";
 import { cn } from "@ofry/ui/lib/utils";
@@ -16,6 +24,7 @@ import { SaveSearchButton } from "@/components/save-search-button";
 import { useFirstView } from "@/lib/first-view";
 import { SEARCH_PAGE_SIZE } from "@/lib/first-view-queries";
 import { categoryName, formatNumber, formatPrice, subcategoryName } from "@/lib/format";
+import { listOf, useLists } from "@/lib/lists";
 import { rememberSearch } from "@/lib/local-history";
 
 type SearchParams = {
@@ -34,6 +43,9 @@ type SearchParams = {
   minRooms?: number;
   minArea?: number;
   maxArea?: number;
+  make?: string;
+  model?: string;
+  city?: string;
   sort?: "newest" | "price_asc" | "price_desc";
 };
 
@@ -62,12 +74,19 @@ function validateSearch(raw: Record<string, unknown>): SearchParams {
     minRooms: number(raw.minRooms, (n) => Number.isInteger(n) && n > 0),
     minArea: number(raw.minArea, atLeastZero),
     maxArea: number(raw.maxArea, atLeastZero),
+    make: text(raw.make),
+    model: text(raw.model),
+    city: text(raw.city),
     sort: oneOf(raw.sort, ["newest", "price_asc", "price_desc"]),
   };
 }
 
+/** A make and its model are a car's: cleared when the search leaves Autoturisme. */
+const CAR_FILTERS = { make: undefined, model: undefined };
+
 /** Filters that only make sense inside one category, cleared when it changes. */
 const CATEGORY_FILTERS = {
+  ...CAR_FILTERS,
   minYear: undefined,
   maxYear: undefined,
   maxMileage: undefined,
@@ -201,11 +220,89 @@ function PriceFilter({ params, update }: FilterProps) {
   );
 }
 
+/** The towns of the chosen county. A listing in a village is found by typing its name in the search box. */
+function LocalityFilter({ county, params, update }: FilterProps & { county: string }) {
+  const towns = listOf(useLists("localities", true), county);
+  return (
+    <div>
+      <label className="mb-2 block text-sm font-semibold" htmlFor="locality">
+        Localitate
+      </label>
+      <select
+        id="locality"
+        className="field"
+        value={params.city ?? ""}
+        onChange={(e) => update({ city: e.target.value || undefined })}
+      >
+        <option value="">Tot județul</option>
+        {/* The address's town first, so the choice shows before the list arrives. */}
+        {params.city && !towns.includes(params.city) && <option>{params.city}</option>}
+        {towns.map((town) => (
+          <option key={town}>{town}</option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+/** Make, then its models. Choosing a make narrows the search to Autoturisme. */
+function CarFilters({ params, update }: FilterProps) {
+  const makes = useLists("cars", true);
+  const models = listOf(makes, params.make);
+  return (
+    <>
+      <div>
+        <label className="mb-2 block text-sm font-semibold" htmlFor="make">
+          Marcă
+        </label>
+        <select
+          id="make"
+          className="field"
+          value={params.make ?? ""}
+          onChange={(e) =>
+            update({
+              make: e.target.value || undefined,
+              model: undefined,
+              ...(e.target.value ? { subcategory: CARS_SUBCATEGORY } : {}),
+            })
+          }
+        >
+          <option value="">Oricare</option>
+          {params.make && !makes && <option>{params.make}</option>}
+          {makes && Object.keys(makes).map((make) => <option key={make}>{make}</option>)}
+          {makes && <option>{OTHER_MAKE}</option>}
+        </select>
+      </div>
+      {params.make && params.make !== OTHER_MAKE && (
+        <div>
+          <label className="mb-2 block text-sm font-semibold" htmlFor="model">
+            Model
+          </label>
+          <select
+            id="model"
+            className="field"
+            value={params.model ?? ""}
+            onChange={(e) => update({ model: e.target.value || undefined })}
+          >
+            <option value="">Oricare</option>
+            {params.model && !models.includes(params.model) && <option>{params.model}</option>}
+            {models.map((model) => (
+              <option key={model}>{model}</option>
+            ))}
+          </select>
+        </div>
+      )}
+    </>
+  );
+}
+
 function CategoryFilters({ params, update }: FilterProps) {
   const attrs = getCategory(params.category)?.attributes ?? [];
   if (attrs.length === 0) return null;
+  const cars = params.category === "auto" && (!params.subcategory || params.subcategory === CARS_SUBCATEGORY);
   return (
     <div className="space-y-4">
+      {cars && <CarFilters params={params} update={update} />}
       {attrs.includes("year") && (
         <div>
           <h3 className="mb-2 text-sm font-semibold">An fabricație</h3>
@@ -356,7 +453,12 @@ function Filters({ params, update }: FilterProps) {
                           "w-full rounded-md px-2.5 py-1.5 text-left text-muted-foreground hover:bg-surface hover:text-foreground",
                           params.subcategory === s.slug && "font-semibold text-foreground",
                         )}
-                        onClick={() => update({ subcategory: params.subcategory === s.slug ? undefined : s.slug })}
+                        onClick={() =>
+                          update({
+                            subcategory: params.subcategory === s.slug ? undefined : s.slug,
+                            ...(s.slug === CARS_SUBCATEGORY && params.subcategory !== s.slug ? {} : CAR_FILTERS),
+                          })
+                        }
                       >
                         {s.name}
                       </button>
@@ -377,7 +479,7 @@ function Filters({ params, update }: FilterProps) {
           id="county"
           className="field"
           value={params.county ?? ""}
-          onChange={(e) => update({ county: e.target.value || undefined })}
+          onChange={(e) => update({ county: e.target.value || undefined, city: undefined })}
         >
           <option value="">Toată țara</option>
           {COUNTIES.map((c) => (
@@ -385,6 +487,8 @@ function Filters({ params, update }: FilterProps) {
           ))}
         </select>
       </div>
+
+      {params.county && <LocalityFilter county={params.county} params={params} update={update} />}
 
       <PriceFilter params={params} update={update} />
 
@@ -437,6 +541,9 @@ function SearchPage() {
       minRooms: params.minRooms,
       minArea: params.minArea,
       maxArea: params.maxArea,
+      make: params.make,
+      model: params.model,
+      city: params.city,
       sort: params.sort,
     },
     { initialNumItems: PAGE_SIZE },
@@ -456,8 +563,19 @@ function SearchPage() {
       clear: { category: undefined, subcategory: undefined, ...CATEGORY_FILTERS },
     });
   if (params.category && params.subcategory)
-    chips.push({ label: subcategoryName(params.category, params.subcategory), clear: { subcategory: undefined } });
-  if (params.county) chips.push({ label: params.county, clear: { county: undefined } });
+    chips.push({
+      label: subcategoryName(params.category, params.subcategory),
+      clear: { subcategory: undefined, ...CAR_FILTERS },
+    });
+  if (params.make) chips.push({ label: params.make, clear: CAR_FILTERS });
+  if (params.make && params.model) chips.push({ label: params.model, clear: { model: undefined } });
+  if (params.county) chips.push({ label: params.county, clear: { county: undefined, city: undefined } });
+  if (params.county && params.city)
+    chips.push({
+      // București is a county and a town: two chips must not read the same.
+      label: params.city === params.county ? `orașul ${params.city}` : params.city,
+      clear: { city: undefined },
+    });
   if (params.minPrice !== undefined)
     chips.push({ label: `de la ${formatPrice(params.minPrice)}`, clear: { minPrice: undefined } });
   if (params.maxPrice !== undefined)
@@ -479,13 +597,15 @@ function SearchPage() {
     chips.push({ label: `până la ${params.maxArea} m²`, clear: { maxArea: undefined } });
 
   const title =
-    params.subcategory && params.category
-      ? subcategoryName(params.category, params.subcategory)
-      : params.category
-        ? categoryName(params.category)
-        : params.q
-          ? `Rezultate pentru „${params.q}”`
-          : "Toate anunțurile";
+    params.make && params.make !== OTHER_MAKE
+      ? [params.make, params.model].filter(Boolean).join(" ")
+      : params.subcategory && params.category
+        ? subcategoryName(params.category, params.subcategory)
+        : params.category
+          ? categoryName(params.category)
+          : params.q
+            ? `Rezultate pentru „${params.q}”`
+            : "Toate anunțurile";
 
   return (
     <div className="container-page py-4 sm:py-6">
@@ -586,7 +706,8 @@ function SearchPage() {
             <div className="mb-4 flex flex-wrap items-center gap-2">
               {chips.map((c) => (
                 <button
-                  key={c.label}
+                  // What the chip clears names it: two filters can read the same (an address can say anything).
+                  key={Object.keys(c.clear).join(",")}
                   type="button"
                   onClick={() => {
                     if ("q" in c.clear) setQ("");
