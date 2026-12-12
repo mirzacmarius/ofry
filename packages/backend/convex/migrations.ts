@@ -10,6 +10,8 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Doc } from "./_generated/dataModel";
 import { internalMutation, type MutationCtx } from "./_generated/server";
+import { carOf } from "./lib/carMatch";
+import { canonicalCity } from "./lib/localityMatch";
 import { buildSearchText } from "./lib/searchText";
 
 const BATCH = 100;
@@ -25,6 +27,21 @@ const LISTING_MIGRATIONS = new Map<string, ListingMigration>([
     async (ctx, listing) => {
       const searchText = buildSearchText(listing);
       if (searchText !== listing.searchText) await ctx.db.patch(listing._id, { searchText });
+    },
+  ],
+  // December 2026: cars get the make and model their title names; towns are spelled as the list has them.
+  [
+    "makeModelAndTownNames",
+    async (ctx, listing) => {
+      const car = listing.make ? { make: listing.make, model: listing.model } : carOf(listing);
+      const next = { ...listing, ...car, city: canonicalCity(listing.county, listing.city) };
+      const searchText = buildSearchText(next);
+      const same =
+        next.make === listing.make &&
+        next.model === listing.model &&
+        next.city === listing.city &&
+        searchText === listing.searchText;
+      if (!same) await ctx.db.patch(listing._id, { make: next.make, model: next.model, city: next.city, searchText });
     },
   ],
 ]);

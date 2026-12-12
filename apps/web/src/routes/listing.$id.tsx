@@ -1,5 +1,6 @@
 import { api } from "@ofry/backend/convex/_generated/api";
 import type { Id } from "@ofry/backend/convex/_generated/dataModel";
+import { OTHER_MAKE } from "@ofry/backend/convex/lib/constants";
 import { ImageDots, SectionHeader } from "@ofry/ui/components/ofry";
 import { Alert, SafetyTip } from "@ofry/ui/components/ofry-feedback";
 import {
@@ -35,6 +36,7 @@ import {
   Share,
   Sparkles,
   Store,
+  Tag,
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
@@ -394,7 +396,11 @@ function ListingPage() {
     );
   }
 
+  // "Altă marcă" says nothing on its own: then the model the seller typed names the car.
+  const make = listing.make === OTHER_MAKE ? undefined : listing.make;
+  const car = [make, listing.model].filter(Boolean).join(" ");
   const specs: { icon: ReactNode; label: string; value: string }[] = [];
+  if (car) specs.push({ icon: <Tag />, label: make && listing.model ? "Marcă și model" : "Marcă", value: car });
   if (listing.condition)
     specs.push({ icon: <Sparkles />, label: "Stare", value: listing.condition === "new" ? "Nou" : "Folosit" });
   if (listing.year) specs.push({ icon: <CalendarDays />, label: "An fabricație", value: String(listing.year) });
@@ -501,6 +507,20 @@ function ListingPage() {
               >
                 {subcategoryName(listing.category, listing.subcategory)}
               </Link>
+              {make && (
+                <Link
+                  to="/search"
+                  search={{
+                    category: listing.category,
+                    subcategory: listing.subcategory,
+                    make,
+                    model: listing.model,
+                  }}
+                  className="badge hover:bg-surface-strong"
+                >
+                  {car}
+                </Link>
+              )}
               {listing.condition && <span className="badge">{listing.condition === "new" ? "Nou" : "Folosit"}</span>}
               {listing.price === 0 && <span className="badge badge-highlight">Gratuit</span>}
             </div>
@@ -530,8 +550,9 @@ function ListingPage() {
             <section>
               <FairPriceMeter price={listing.price} low={stats.low} high={stats.high} />
               <p className="mt-2 px-1 text-xs text-muted-foreground">
-                Comparat cu {stats.count} anunțuri active din {subcategoryName(listing.category, listing.subcategory)}.
-                Orientativ, nu o evaluare.
+                Comparat cu {stats.count}
+                {stats.count % 100 >= 20 || (stats.count >= 100 && stats.count % 100 === 0) ? " de" : ""} anunțuri
+                active: {stats.basis}. Orientativ, nu o evaluare.
               </p>
             </section>
           )}

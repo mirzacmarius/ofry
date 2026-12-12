@@ -67,7 +67,7 @@ describe("listing page", () => {
     for (const price of [800, 900, 1000, 1100, 1200]) await listing(t, { price });
     for (let i = 0; i < 10; i++) await listing(t, { subcategory: "pescuit", price: 50 });
     const page = await t.query(api.listings.get, { id });
-    expect(page?.priceStats).toEqual({ low: 900, high: 1100, count: 5 });
+    expect(page?.priceStats).toMatchObject({ low: 900, high: 1100, count: 5 });
   });
 
   test("the seller's active count and first listing date", async () => {

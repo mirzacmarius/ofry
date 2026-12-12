@@ -6,6 +6,7 @@ import { internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, mutation, query, type QueryCtx } from "./_generated/server";
 import { filesOf, toCard } from "./lib/cards";
+import { carOf } from "./lib/carMatch";
 import {
   DAY_MS,
   formatLei,
@@ -15,8 +16,10 @@ import {
   MAX_IMAGES,
   RENEW_WINDOW_DAYS,
 } from "./lib/constants";
+import { canonicalCity } from "./lib/localityMatch";
 import { isModerator } from "./lib/moderation";
 import { notify } from "./lib/notify";
+import { priceBand } from "./lib/priceBand";
 import { publicProfile } from "./lib/profile";
 import { limit } from "./lib/rateLimit";
 import { buildSearchText, normalize } from "./lib/searchText";
@@ -75,31 +78,18 @@ function validate(input: {
 }
 
 /**
- * Typical price band (25th to 75th percentile) of other active listings in the
- * same subcategory, or null when there are too few to say anything useful.
+ * A listing's words as they are stored: trimmed, the town spelled as the list has it
+ * (lib/localityMatch.ts), and for a car its make and model (lib/carMatch.ts).
  */
-async function similarPriceRange(
-  ctx: QueryCtx,
-  listing: { _id: Id<"listings">; category: string; subcategory: string },
-) {
-  // Only the subcategory's range: a change elsewhere in the category doesn't re-run the listing page.
-  const similar = await ctx.db
-    .query("listings")
-    .withIndex("by_status_category_subcategory", (i) =>
-      i.eq("status", "active").eq("category", listing.category).eq("subcategory", listing.subcategory),
-    )
-    .order("desc")
-    .take(400);
-  const prices = similar
-    .filter((l) => l._id !== listing._id && l.price > 0)
-    .map((l) => l.price)
-    .sort((a, b) => a - b);
-  if (prices.length < 5) return null;
-  const at = (q: number) => prices[Math.min(prices.length - 1, Math.floor(q * (prices.length - 1)))];
-  const low = at(0.25);
-  const high = at(0.75);
-  if (high <= low) return null;
-  return { low, high, count: prices.length };
+function tidy<T extends ObjectType<typeof listingFields>>(fields: T) {
+  return {
+    ...fields,
+    title: fields.title.trim(),
+    description: fields.description.trim(),
+    city: canonicalCity(fields.county, fields.city),
+    price: Math.round(fields.price),
+    ...carOf(fields),
+  };
 }
 
 const searchArgs = {
@@ -120,6 +110,11 @@ const searchArgs = {
   minRooms: v.optional(v.number()),
   minArea: v.optional(v.number()),
   maxArea: v.optional(v.number()),
+  // Cars
+  make: v.optional(v.string()),
+  model: v.optional(v.string()),
+  /** A town of `county`. */
+  city: v.optional(v.string()),
   sort: v.optional(sortValidator),
 };
 
@@ -130,7 +125,7 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
   // As `searchText` is stored (lib/searchText.ts): lowercase, without diacritics.
   const q = normalize(args.q ?? "").trim();
   const sort = args.sort ?? "newest";
-  const { category, county, minPrice, maxPrice } = args;
+  const { category, county, minPrice, maxPrice, make, model } = args;
 
   let base;
   if (q) {
@@ -142,12 +137,19 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
       return f;
     });
   } else if (sort === "newest") {
+    // A make is the narrowest of the filters: read only its cars, not the whole category.
     base = (
-      category
+      make && model
         ? ctx.db
             .query("listings")
-            .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
-        : ctx.db.query("listings").withIndex("by_status", (i) => i.eq("status", "active"))
+            .withIndex("by_status_make_model", (i) => i.eq("status", "active").eq("make", make).eq("model", model))
+        : make
+          ? ctx.db.query("listings").withIndex("by_status_make", (i) => i.eq("status", "active").eq("make", make))
+          : category
+            ? ctx.db
+                .query("listings")
+                .withIndex("by_status_category", (i) => i.eq("status", "active").eq("category", category))
+            : ctx.db.query("listings").withIndex("by_status", (i) => i.eq("status", "active"))
     ).order("desc");
   } else {
     const order = sort === "price_asc" ? "asc" : "desc";
@@ -168,7 +170,12 @@ function buildSearch(ctx: QueryCtx, args: SearchArgs) {
 
   return base.filter((f) => {
     const conds = [];
+    // The category again, for the reads above that start from a make.
+    if (category && make) conds.push(f.eq(f.field("category"), category));
     if (args.subcategory) conds.push(f.eq(f.field("subcategory"), args.subcategory));
+    if (make) conds.push(f.eq(f.field("make"), make));
+    if (model) conds.push(f.eq(f.field("model"), model));
+    if (args.city) conds.push(f.eq(f.field("city"), args.city));
     if (county && !q) conds.push(f.eq(f.field("county"), county));
     if (args.condition) conds.push(f.eq(f.field("condition"), args.condition));
     if (minPrice !== undefined) conds.push(f.gte(f.field("price"), minPrice));
@@ -331,7 +338,7 @@ export const get = query({
       .withIndex("by_seller", (i) => i.eq("sellerId", listing.sellerId))
       .first();
     const sellerSince = first?._creationTime ?? listing._creationTime;
-    const priceStats = listing.price > 0 ? await similarPriceRange(ctx, listing) : null;
+    const priceStats = await priceBand(ctx, listing);
     const favoriteCount = isOwner
       ? (
           await ctx.db
@@ -499,18 +506,15 @@ export const create = mutation({
     const user = await requireActiveUser(ctx);
     await limit(ctx, "listing", user.id);
     validate(args);
+    const stored = tidy(args);
     await checkFreshImages(ctx, [...args.images, ...(args.thumbs ?? []).filter((t) => t !== null)]);
     const id = await ctx.db.insert("listings", {
-      ...args,
-      title: args.title.trim(),
-      description: args.description.trim(),
-      city: args.city.trim(),
-      price: Math.round(args.price),
+      ...stored,
       sellerId: user.id,
       sellerName: user.name,
       status: "active",
       views: 0,
-      searchText: buildSearchText(args),
+      searchText: buildSearchText(stored),
       expiresAt: Date.now() + LISTING_DAYS * DAY_MS,
     });
     await ctx.scheduler.runAfter(0, internal.savedSearches.onListingCreated, { listingId: id });
@@ -540,9 +544,10 @@ export const update = mutation({
     const listing = await getOwned(ctx, id);
     await limit(ctx, "listingEdit", listing.sellerId);
     validate(fields);
+    const stored = tidy(fields);
     const thumbs = (fields.thumbs ?? []).filter((t) => t !== null);
     await checkFreshImages(ctx, [...fields.images, ...thumbs], filesOf(listing));
-    const price = Math.round(fields.price);
+    const { price } = stored;
     // Remember the old price when it goes down so buyers see the reduction.
     const reference = listing.previousPrice ?? listing.price;
     const priceChange =
@@ -557,15 +562,11 @@ export const update = mutation({
       if (!kept.has(old)) await ctx.storage.delete(old);
     }
     await ctx.db.patch(id, {
-      ...fields,
+      ...stored,
       // Set even when absent, so an older client's edit cannot leave copies of photos it removed.
       thumbs: fields.thumbs,
-      title: fields.title.trim(),
-      description: fields.description.trim(),
-      city: fields.city.trim(),
-      price,
       ...priceChange,
-      searchText: buildSearchText(fields),
+      searchText: buildSearchText(stored),
     });
     if (price < listing.price && listing.status === "active") {
       // Tell everyone who saved the listing.
@@ -579,7 +580,7 @@ export const update = mutation({
           userId: f.userId,
           kind: "price_drop",
           title: "Preț redus",
-          body: `la un anunț salvat: ${fields.title.trim()}, acum ${formatLei(price)}`,
+          body: `la un anunț salvat: ${stored.title}, acum ${formatLei(price)}`,
           listingId: id,
         });
       }

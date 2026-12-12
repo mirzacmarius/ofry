@@ -44,6 +44,8 @@ function EditListingPage() {
     gearbox: listing.gearbox ?? "",
     rooms: str(listing.rooms),
     area: str(listing.area),
+    make: listing.make ?? "",
+    model: listing.model ?? "",
   };
 
   return (
