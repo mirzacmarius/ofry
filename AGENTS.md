@@ -8,7 +8,7 @@ Until 24 December 2026, every test failure you fix gets a row in `docs/TEST-LOG.
 
 Work is done when `bun run verify` passes on a branch that holds the latest `main`. Build it with the CI placeholders `VITE_CONVEX_URL=https://ci-placeholder-1.convex.cloud` and `VITE_CONVEX_SITE_URL=https://ci-placeholder-1.convex.site` so sizes match CI.
 
-CI is GitHub Actions (`docs/CI.md`): three jobs side by side on each pull request, `lint, format, types`, `build` and `test`, each failing above its time budget. Read them with `gh api repos/mirzacmarius/ofry/commits/<sha>/check-runs`. A new check goes in `.github/workflows/ci.yml` and in `bun run verify`; checks and lint rules are only ever added. `main` takes a pull request only when the three are green on a branch that holds the latest `main` (a ruleset, `docs/CI.md`): if a merge is refused for being behind, update the branch and wait for them again. Heavy's `ci-cd/gate` status no longer gates Ofry: ignore it.
+CI is GitHub Actions (`docs/CI.md`): three jobs side by side on each pull request, `lint, format, types`, `build` and `test`, each failing above its time budget. Read them with `gh api repos/mirzacmarius/ofry/commits/<sha>/check-runs`. A new check goes in `.github/workflows/ci.yml` and in `bun run verify`; checks and lint rules are only ever added. `main` takes a pull request only when the three are green on a branch that holds the latest `main` (a ruleset, `docs/CI.md`): if a merge is refused for being behind, update the branch and wait for them again.
 
 Pages are built from the parts in `packages/ui`; `docs/DESIGN.md` says what each is for and `/design` shows them live.
 
