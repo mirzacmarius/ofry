@@ -74,6 +74,14 @@ jobs:
         env:
           CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
         run: bunx convex run migrations:run
+      # The key pair that names this server to the browsers' push services (convex/pushNode.ts):
+      # created on the first run, left alone after it.
+      - name: Create the notification keys if there are none
+        if: steps.config.outputs.ready == 'true'
+        working-directory: packages/backend
+        env:
+          CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+        run: bunx convex run pushNode:ensureKeys
       - name: Deploy web app to Cloudflare
         if: steps.config.outputs.ready == 'true'
         working-directory: packages/infra

@@ -76,6 +76,14 @@ Reporting a listing, blocking someone in chat and the limits on how often one ac
 
 Nothing needs deploying: from the next request those accounts find **Moderare** in **Contul meu**, with the reported listings (keep or hide), the hidden listings, the messages from the contact page and the suspended accounts, and they are notified of a new report or contact message. From then on a listing reported by three different people leaves the site until a moderator has looked at it. While `MODERATOR_IDS` is empty nothing is hidden on its own, because nobody could show it again.
 
+## Notifications on the device
+
+Nothing to set up. Someone who switches on **Notificări pe acest dispozitiv** in **Contul meu** gets messages, offers, price drops, saved-search matches and expiring listings as notifications of their phone or computer, even with the site closed (web push). On an iPhone the switch appears once Ofry is added to the home screen.
+
+- The deploy creates the server's key pair once (the step **Create the notification keys if there are none**, `pushNode:ensureKeys`) and keeps it in the Convex table `pushKeys`. Browsers subscribe with its public half, so the row must stay: deleting it silences every device until each person switches notifications on again.
+- A device belongs to the address of the site it was switched on at. When the site moves to its own domain, people switch notifications on again there.
+- A notification is encrypted for the one browser it goes to and sent through that browser's own service (Google, Mozilla, Apple or Microsoft). No account with any of them is needed.
+
 ## Search engines and link previews
 
 Nothing to set up. A small Worker (`apps/web/worker`) is deployed beside the site's files. A browser opening a page gets the files straight from Cloudflare, as before, without running it. Search engines and link previews (a link pasted in WhatsApp, Facebook or Slack) do not run the app, so the Worker fills in the title, description and photo of a listing, a seller or a search from Convex, answers 404 for a listing that is gone, and serves `/sitemap.xml`. `/robots.txt` names the sitemap.

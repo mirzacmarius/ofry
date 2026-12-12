@@ -1,8 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { runInNewContext } from "node:vm";
 
 import type { Plugin } from "vite";
 import type { VitePWAOptions } from "vite-plugin-pwa";
+
+import { pushWorker, type WorkerScope } from "./push-worker.ts";
 
 type Workbox = NonNullable<VitePWAOptions["workbox"]>;
 type ManifestTransform = NonNullable<Workbox["manifestTransforms"]>[number];
@@ -81,6 +84,118 @@ export function workerTakesOver(): Plugin {
           this.error(
             `${file} must call skipWaiting() and clientsClaim() on its own: set workbox.skipWaiting and workbox.clientsClaim in vite.config.ts.`,
           );
+        }
+      },
+    },
+  };
+}
+
+/** The file with the service worker's part of web push (push-worker.ts), loaded by sw.js. */
+export const PUSH_WORKER = "push-sw.js";
+
+const pushWorkerSource = `(${pushWorker.toString()})(self);\n`;
+
+type Shown = { title: string; options: Record<string, unknown> };
+
+/**
+ * Runs the text of push-sw.js as a browser would, in a scope of our own, and answers what a
+ * push showed and what a press on that notification opened.
+ */
+async function tryPushWorker(source: string, pushed: unknown, hasWindow = false) {
+  const work: Promise<unknown>[] = [];
+  const listeners = new Map<string, (event: object) => void>();
+  const shown: Shown[] = [];
+  const opened: string[] = [];
+  const window = {
+    focus: () => Promise.resolve(),
+    navigate(url: string) {
+      opened.push(`the open window: ${url}`);
+      return Promise.resolve();
+    },
+  };
+  const self = {
+    location: { origin: "https://ofry.test" },
+    registration: {
+      showNotification(title: string, options: Record<string, unknown>) {
+        shown.push({ title, options });
+        return Promise.resolve();
+      },
+    },
+    clients: {
+      matchAll: () => Promise.resolve(hasWindow ? [window] : []),
+      openWindow(url: string) {
+        opened.push(`a new window: ${url}`);
+        return Promise.resolve();
+      },
+    },
+    addEventListener: (type: string, listener: (event: object) => void) => listeners.set(type, listener),
+  } satisfies Record<keyof WorkerScope, unknown>;
+  const waitUntil = (promise: Promise<unknown>) => work.push(promise);
+  runInNewContext(source, { self, URL });
+  listeners.get("push")?.({ data: { json: () => pushed }, waitUntil });
+  await Promise.all(work);
+  listeners.get("notificationclick")?.({
+    notification: { close() {}, data: shown.at(0)?.options.data },
+    waitUntil,
+  });
+  await Promise.all(work);
+  return { shown, opened };
+}
+
+/**
+ * Writes push-sw.js, and fails the build when the service worker would not show the
+ * notifications the server sends: the browser then shows its own "this site was updated in the
+ * background" for each, and Safari withdraws the permission after a few of those.
+ */
+export function pushWorkerFile(): Plugin {
+  return {
+    name: "ofry-pwa-push-worker",
+    applyToEnvironment: (environment) => environment.name === "client",
+    // The dev server's service worker loads the file too.
+    configureServer(server) {
+      server.middlewares.use(`/${PUSH_WORKER}`, (_request, response) => {
+        response.setHeader("Content-Type", "text/javascript");
+        response.end(pushWorkerSource);
+      });
+    },
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: PUSH_WORKER, source: pushWorkerSource });
+    },
+    closeBundle: {
+      // After the PWA plugin, which writes sw.js in its own closeBundle.
+      sequential: true,
+      order: "post",
+      async handler() {
+        if (this.environment.config.command !== "build") return;
+        const { root, build } = this.environment.config;
+        const file = (name: string) => resolve(root, build.outDir, name);
+        const read = (name: string) => (existsSync(file(name)) ? readFileSync(file(name), "utf8") : "");
+        if (!read("sw.js").includes(`importScripts("${PUSH_WORKER}")`)) {
+          this.error(`sw.js must load ${PUSH_WORKER}: set workbox.importScripts in vite.config.ts.`);
+        }
+        const source = read(PUSH_WORKER);
+        const message = { title: "Ana", body: "Salut", path: "/messages/1", tag: "chat:1" };
+        const ours = await tryPushWorker(source, message);
+        const withWindow = await tryPushWorker(source, message, true);
+        const theirs = await tryPushWorker(source, { path: "https://example.com/x" });
+        const told = ours.shown.at(0);
+        if (
+          told?.title !== "Ana" ||
+          told.options.body !== "Salut" ||
+          told.options.tag !== "chat:1" ||
+          ours.opened.join("") !== "a new window: https://ofry.test/messages/1" ||
+          withWindow.opened.join("") !== "the open window: https://ofry.test/messages/1" ||
+          theirs.shown.at(0)?.title !== "Ofry" ||
+          theirs.opened.join("") !== "a new window: https://ofry.test/"
+        ) {
+          this.error(
+            `${PUSH_WORKER} must show each push as a notification and open only pages of this site (push-worker.ts): ${JSON.stringify({ ours, withWindow, theirs })}`,
+          );
+        }
+        for (const name of [told.options.icon, told.options.badge]) {
+          if (typeof name !== "string" || !existsSync(file(name.slice(1)))) {
+            this.error(`${PUSH_WORKER} names the picture ${String(name)}, which the build did not write.`);
+          }
         }
       },
     },

@@ -41,6 +41,20 @@ const FAQ: { q: string; a: React.ReactNode }[] = [
     ),
   },
   {
+    q: "Cum primesc notificări pe telefon?",
+    a: (
+      <>
+        Deschide{" "}
+        <Link to="/account" className="font-medium text-brand-ink underline">
+          Contul meu
+        </Link>{" "}
+        pe telefon și pornește „Notificări pe acest dispozitiv”. Mesajele, ofertele și anunțurile noi pentru căutările
+        salvate apar apoi ca notificări, chiar și când Ofry e închis. Pe iPhone, adaugă întâi Ofry pe ecranul principal
+        (în Safari: Partajează, apoi „Adaugă pe ecranul principal”). Le oprești din același loc.
+      </>
+    ),
+  },
+  {
     q: "De ce văd un preț tăiat?",
     a: "Vânzătorul a redus prețul. Dacă ai salvat anunțul la favorite, ți-am trimis și o notificare.",
   },

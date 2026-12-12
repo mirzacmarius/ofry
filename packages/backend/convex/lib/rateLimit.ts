@@ -47,6 +47,7 @@ export const LIMITS = {
   favorite: { told: "Ai salvat prea multe anunțuri", windows: [{ max: 60, per: MINUTE }] },
   savedSearch: { told: "Ai salvat prea multe căutări", windows: [{ max: 30, per: HOUR }] },
   profile: { told: "Ți-ai modificat profilul de prea multe ori", windows: [{ max: 30, per: HOUR }] },
+  device: { told: "Ai schimbat notificările de prea multe ori", windows: [{ max: 30, per: HOUR }] },
   contact: { told: "Ne-ai scris de prea multe ori", windows: [{ max: 5, per: HOUR }] },
   /** Everyone without an account together, so the contact form cannot be used to fill the database. */
   contactVisitors: { told: "Am primit prea multe mesaje", windows: [{ max: 60, per: HOUR }] },

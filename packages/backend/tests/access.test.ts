@@ -372,6 +372,14 @@ const NEEDS_ACCOUNT: Record<
     );
     return await t.mutation(api.notifications.markRead, { id });
   },
+  "push:subscribe": ({ t }) =>
+    t.mutation(api.push.subscribe, {
+      endpoint: "https://fcm.googleapis.com/fcm/send/abc",
+      p256dh: `B${"a".repeat(86)}`,
+      auth: "a".repeat(22),
+    }),
+  "push:unsubscribe": ({ t }) =>
+    t.mutation(api.push.unsubscribe, { endpoint: "https://fcm.googleapis.com/fcm/send/abc" }),
   "reports:create": ({ t }, { listingId }) => t.mutation(api.reports.create, { listingId, reason: "fraud" }),
   "reviews:create": ({ t }, { conversationId }) =>
     t.mutation(api.reviews.create, { conversationId, rating: 5, text: "" }),

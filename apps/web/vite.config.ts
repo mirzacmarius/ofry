@@ -8,7 +8,15 @@ import { agents } from "./agents.ts";
 import { budgets } from "./budgets.ts";
 import { crawlers } from "./crawlers.ts";
 import { firstView } from "./first-view.ts";
-import { assetsOnFirstUse, browserOnly, precacheShellOnly, pwaOutDir, workerTakesOver } from "./pwa.ts";
+import {
+  assetsOnFirstUse,
+  browserOnly,
+  precacheShellOnly,
+  PUSH_WORKER,
+  pushWorkerFile,
+  pwaOutDir,
+  workerTakesOver,
+} from "./pwa.ts";
 
 export default defineConfig({
   server: {
@@ -36,6 +44,8 @@ export default defineConfig({
         // files the deploy has removed.
         skipWaiting: true,
         clientsClaim: true,
+        // Shows the notifications the server sends (web push): push-worker.ts, written out by pushWorkerFile.
+        importScripts: [PUSH_WORKER],
         globPatterns: ["**/*.{js,css,html,png,svg,ico}"],
         manifestTransforms: [precacheShellOnly],
         runtimeCaching: [assetsOnFirstUse],
@@ -52,6 +62,7 @@ export default defineConfig({
       devOptions: { enabled: true },
     }).map((plugin) => browserOnly(plugin)),
     workerTakesOver(),
+    pushWorkerFile(),
     agents(),
     crawlers(),
     firstView(),
