@@ -11,7 +11,7 @@ function PrivacyPage() {
   return (
     <StaticPage
       title="Politica de confidențialitate"
-      updated="6 noiembrie 2026"
+      updated="12 decembrie 2026"
       intro="Ce date păstrăm, de ce, și cum le poți șterge."
     >
       <Block title="Ce date colectăm">
@@ -20,6 +20,10 @@ function PrivacyPage() {
           <li>Profilul, dacă îl completezi: poza, telefonul, județul, localitatea și descrierea.</li>
           <li>Ce publici: anunțurile, pozele, mesajele, ofertele și recenziile.</li>
           <li>Ce salvezi: favoritele și căutările salvate.</li>
+          <li>
+            Dacă pornești notificările pe un dispozitiv: adresa pe care browserul tău ne-o dă ca să i le putem trimite.
+            O ștergem când le oprești, când ieși din cont pe acel dispozitiv sau când îți ștergi contul.
+          </li>
           <li>Statistici despre anunțuri: câte vizualizări are fiecare, pe zile, fără să știm cine le-a văzut.</li>
         </ul>
       </Block>
@@ -38,6 +42,10 @@ function PrivacyPage() {
           <li>
             Folosim furnizori pentru găzduire și bază de date (Cloudflare, Convex), care prelucrează datele doar ca să
             ne ofere aceste servicii.
+          </li>
+          <li>
+            Notificările de pe dispozitiv ajung prin serviciul browserului tău (Google, Mozilla, Apple sau Microsoft),
+            criptate astfel încât doar browserul tău le poate citi.
           </li>
         </ul>
       </Block>

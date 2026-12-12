@@ -8,9 +8,11 @@ import {
   DropdownMenuTrigger,
 } from "@ofry/ui/components/dropdown-menu";
 import { useNavigate } from "@tanstack/react-router";
+import { useConvex } from "convex/react";
 import type { ReactNode } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { pushOffBeforeSignOut } from "@/lib/push";
 
 /** The account menu itself, loaded on intent by UserMenu, which passes the trigger's look and the user. */
 export default function UserMenuContent({
@@ -27,6 +29,7 @@ export default function UserMenuContent({
   children: ReactNode;
 }) {
   const navigate = useNavigate();
+  const convex = useConvex();
 
   return (
     <DropdownMenu defaultOpen={defaultOpen}>
@@ -49,8 +52,10 @@ export default function UserMenuContent({
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
-            onClick={() => {
-              void authClient.signOut({
+            onClick={async () => {
+              // Before the session ends: this browser stops getting the account's notifications.
+              await pushOffBeforeSignOut(convex);
+              await authClient.signOut({
                 fetchOptions: { onSuccess: () => navigate({ to: "/" }) },
               });
             }}

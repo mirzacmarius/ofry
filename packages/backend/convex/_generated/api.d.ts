@@ -32,6 +32,7 @@ import type * as lib_notify from "../lib/notify.js";
 import type * as lib_placeholder from "../lib/placeholder.js";
 import type * as lib_priceBand from "../lib/priceBand.js";
 import type * as lib_profile from "../lib/profile.js";
+import type * as lib_push from "../lib/push.js";
 import type * as lib_rateLimit from "../lib/rateLimit.js";
 import type * as lib_searchMatch from "../lib/searchMatch.js";
 import type * as lib_searchText from "../lib/searchText.js";
@@ -45,6 +46,8 @@ import type * as migrations from "../migrations.js";
 import type * as moderation from "../moderation.js";
 import type * as notifications from "../notifications.js";
 import type * as photos from "../photos.js";
+import type * as push from "../push.js";
+import type * as pushNode from "../pushNode.js";
 import type * as reports from "../reports.js";
 import type * as reviews from "../reviews.js";
 import type * as savedSearches from "../savedSearches.js";
@@ -83,6 +86,7 @@ import type * as seo from "../seo.js";
 "lib/placeholder": typeof lib_placeholder,
 "lib/priceBand": typeof lib_priceBand,
 "lib/profile": typeof lib_profile,
+"lib/push": typeof lib_push,
 "lib/rateLimit": typeof lib_rateLimit,
 "lib/searchMatch": typeof lib_searchMatch,
 "lib/searchText": typeof lib_searchText,
@@ -96,6 +100,8 @@ import type * as seo from "../seo.js";
 "moderation": typeof moderation,
 "notifications": typeof notifications,
 "photos": typeof photos,
+"push": typeof push,
+"pushNode": typeof pushNode,
 "reports": typeof reports,
 "reviews": typeof reviews,
 "savedSearches": typeof savedSearches,

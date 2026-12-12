@@ -4,7 +4,7 @@ import { Alert, DialogCard, ProgressRing } from "@ofry/ui/components/ofry-feedba
 import { AffixField, Switch } from "@ofry/ui/components/ofry-forms";
 import { Avatar } from "@ofry/ui/components/ofry-market";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMutation, useQuery } from "convex/react";
+import { useConvex, useMutation, useQuery } from "convex/react";
 import {
   Bell,
   BellRing,
@@ -27,6 +27,7 @@ import Loader from "@/components/loader";
 import { Modal, sheetOnPhone } from "@/components/modal";
 import { loadAuthClient } from "@/lib/auth";
 import { errorMessage, timeAgo, uploadErrorMessage } from "@/lib/format";
+import { needsHomeScreen, pushOffBeforeSignOut, usePush } from "@/lib/push";
 import { toast } from "@/lib/toast";
 import { THUMB, uploadImage } from "@/lib/upload";
 
@@ -241,6 +242,43 @@ function EmailSettings({ me }: { me: Me }) {
   );
 }
 
+/** Notifications on this device (lib/push.ts). Nothing shows in a browser that cannot have them, except the way there on an iPhone. */
+function PushSettings() {
+  const push = usePush();
+  const [busy, setBusy] = useState(false);
+  if (needsHomeScreen()) {
+    return (
+      <Section title="Notificări">
+        <p className="text-sm text-muted-foreground">
+          Pe iPhone și iPad, notificările merg după ce adaugi Ofry pe ecranul principal: în Safari, apasă Partajează,
+          apoi „Adaugă pe ecranul principal”, și deschide Ofry de acolo.
+        </p>
+      </Section>
+    );
+  }
+  if (!push.available) return null;
+  return (
+    <Section title="Notificări">
+      <Switch
+        checked={push.on}
+        disabled={busy}
+        onCheckedChange={async (on) => {
+          setBusy(true);
+          try {
+            const refused = await push.set(on);
+            if (refused) toast.error(refused);
+          } catch (error) {
+            toast.error(errorMessage(error));
+          }
+          setBusy(false);
+        }}
+        label="Notificări pe acest dispozitiv"
+        description="Mesaje, oferte, reduceri la favorite și anunțuri noi pentru căutările salvate, chiar și când Ofry e închis."
+      />
+    </Section>
+  );
+}
+
 function PasswordForm() {
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -416,6 +454,7 @@ const LINKS = [
 function AccountPage() {
   const me = useMe();
   const navigate = useNavigate();
+  const convex = useConvex();
   if (me === undefined) return <Loader />;
   if (me === null) return null;
   const c = completeness(me);
@@ -509,6 +548,8 @@ function AccountPage() {
         </Section>
       )}
 
+      <PushSettings />
+
       <Section title="Parolă">
         <PasswordForm />
       </Section>
@@ -518,9 +559,12 @@ function AccountPage() {
       <button
         type="button"
         className="btn btn-secondary w-full"
-        onClick={() =>
-          void loadAuthClient().then((c) => c.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } }))
-        }
+        onClick={async () => {
+          // Before the session ends: this browser stops getting the account's notifications.
+          await pushOffBeforeSignOut(convex);
+          const client = await loadAuthClient();
+          await client.signOut({ fetchOptions: { onSuccess: () => navigate({ to: "/" }) } });
+        }}
       >
         <LogOut /> Ieși din cont
       </button>

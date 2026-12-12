@@ -49,7 +49,15 @@ function ConversationPage() {
   const threadId = thread?._id;
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ block: "end" });
-    if (threadId) markRead({ conversationId: threadId }).catch(() => {});
+    if (!threadId) return;
+    // Read means seen: a conversation left open in a tab in the background stays unread, so its
+    // messages still reach the person as a notification or an email.
+    const seen = () => {
+      if (document.visibilityState === "visible") markRead({ conversationId: threadId }).catch(() => {});
+    };
+    seen();
+    document.addEventListener("visibilitychange", seen);
+    return () => document.removeEventListener("visibilitychange", seen);
   }, [count, threadId, markRead]);
 
   if (thread === undefined) return <Loader />;

@@ -293,6 +293,14 @@ export const purgeUserData = internalMutation({
         .withIndex("by_blocked", (i) => i.eq("blockedId", userId))
         .collect(),
     );
+    await deleteAll(
+      ctx,
+      "pushSubscriptions",
+      await ctx.db
+        .query("pushSubscriptions")
+        .withIndex("by_user", (i) => i.eq("userId", userId))
+        .collect(),
+    );
     const profile = await getProfile(ctx, userId);
     if (profile) {
       if (profile.avatarId) await ctx.storage.delete(profile.avatarId);
@@ -302,10 +310,8 @@ export const purgeUserData = internalMutation({
   },
 });
 
-async function deleteAll<T extends "favorites" | "reports" | "savedSearches" | "notifications" | "reviews" | "blocks">(
-  ctx: MutationCtx,
-  _table: T,
-  rows: { _id: Id<T> }[],
-) {
+async function deleteAll<
+  T extends "favorites" | "reports" | "savedSearches" | "notifications" | "reviews" | "blocks" | "pushSubscriptions",
+>(ctx: MutationCtx, _table: T, rows: { _id: Id<T> }[]) {
   for (const r of rows) await ctx.db.delete(r._id);
 }

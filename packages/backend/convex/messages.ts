@@ -7,8 +7,9 @@ import { mutation, type MutationCtx, query } from "./_generated/server";
 import { blockBetween } from "./lib/blocks";
 import { thumbOf } from "./lib/cards";
 import { formatLei } from "./lib/constants";
-import { emailEnabled, MESSAGE_EMAIL_DELAY_MS } from "./lib/email";
+import { clip, emailEnabled, MESSAGE_EMAIL_DELAY_MS } from "./lib/email";
 import { notify } from "./lib/notify";
+import { hasDevice, MESSAGE_PUSH_DELAY_MS } from "./lib/push";
 import { limit } from "./lib/rateLimit";
 import { getUser, requireActiveUser, requireUser, type SessionUser } from "./lib/session";
 
@@ -83,24 +84,28 @@ async function ownConversation(ctx: MutationCtx, conversationId: Id<"conversatio
 
 /**
  * Adds a message and moves the conversation to the top of both inboxes. A message still unread a
- * few minutes later is emailed to the other person (emails.ts), unless `emailLater` is false: an
- * offer and its answer already send their own notification.
+ * little later reaches the other person outside the site: on their devices after a few seconds
+ * (push.ts), by email after a few minutes (emails.ts). Not when `tellLater` is false: an offer
+ * and its answer already send their own notification.
  */
 async function post(
   ctx: MutationCtx,
   c: Doc<"conversations">,
   senderId: string,
   fields: MessageFields,
-  emailLater = true,
+  tellLater = true,
 ) {
   const now = Date.now();
   const messageId = await ctx.db.insert("messages", { conversationId: c._id, senderId, ...fields });
-  if (emailLater && emailEnabled()) {
-    await ctx.scheduler.runAfter(MESSAGE_EMAIL_DELAY_MS, internal.emails.messageDue, {
-      conversationId: c._id,
-      senderId,
-      sentAt: now,
-    });
+  if (tellLater) {
+    const due = { conversationId: c._id, senderId, sentAt: now };
+    if (await hasDevice(ctx, c.buyerId === senderId ? c.sellerId : c.buyerId)) {
+      await ctx.scheduler.runAfter(MESSAGE_PUSH_DELAY_MS, internal.push.messageDue, {
+        ...due,
+        text: clip(preview(fields), 160),
+      });
+    }
+    if (emailEnabled()) await ctx.scheduler.runAfter(MESSAGE_EMAIL_DELAY_MS, internal.emails.messageDue, due);
   }
   await ctx.db.patch(c._id, {
     lastMessage: preview(fields),

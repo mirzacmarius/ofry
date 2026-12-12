@@ -297,4 +297,27 @@ export default defineSchema({
   })
     .index("by_key", ["key"])
     .index("by_window", ["windowStart"]),
+
+  /**
+   * The key pair that names this server to the browsers' push services (pushNode.ts): one row,
+   * created by the deploy, read only by internal functions. The public half goes to browsers.
+   */
+  pushKeys: defineTable({
+    /** The P-256 public key, uncompressed, base64url: what a browser subscribes with. */
+    publicKey: v.string(),
+    /** The private key, base64url. Never leaves the server. */
+    privateKey: v.string(),
+  }),
+
+  /** A browser on a device where the user switched notifications on (push.ts). */
+  pushSubscriptions: defineTable({
+    userId: v.string(),
+    /** The address the browser's push service gave this browser. */
+    endpoint: v.string(),
+    /** The browser's keys, base64url: a notification is encrypted so only this browser can read it. */
+    p256dh: v.string(),
+    auth: v.string(),
+  })
+    .index("by_user", ["userId"])
+    .index("by_endpoint", ["endpoint"]),
 });
